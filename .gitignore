@@ -1,0 +1,35 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Assessment source document (keep out of the Git repository)
+/intermediate Full Stack Developer project.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+staticfiles/
+Backend/media/
+*.egg-info/
+
+# Node and frontend build output
+node_modules/
+dist/
+coverage/
+Front End/.vite/
+
+# Logs, OS files, and editor state
+*.log
+npm-debug.log*
+.DS_Store
+.idea/
