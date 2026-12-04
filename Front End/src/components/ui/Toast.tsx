@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              'pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lift ring-1 ring-white/10',
+              'pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-md px-4 py-3 text-sm text-white shadow-lg',
               item.tone === 'success' ? 'bg-slate-900' : 'bg-red-600',
             )}
           >

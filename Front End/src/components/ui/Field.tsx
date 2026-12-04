@@ -2,11 +2,11 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const control =
-  'block w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 ' +
-  'transition-colors shadow-sm focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:bg-slate-50 disabled:text-slate-500'
+  'block w-full rounded-md border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 ' +
+  'transition-colors focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:bg-slate-50 disabled:text-slate-500'
 
 function controlClass(invalid: boolean, extra?: string) {
-  return cn(control, invalid ? 'border-red-400 focus:border-red-500' : 'border-slate-200 hover:border-slate-300 focus:border-brand-500', extra)
+  return cn(control, invalid ? 'border-red-400 focus:border-red-500' : 'border-slate-300 focus:border-brand-500', extra)
 }
 
 interface FieldProps {

@@ -25,13 +25,13 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
       <table className="w-full text-left text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
-          <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+          <tr className="border-b border-slate-200 text-xs text-slate-500">
             {columns.map((column) => (
               <th
                 key={column.header}
                 scope="col"
                 className={cn(
-                  'px-5 py-3 font-semibold whitespace-nowrap',
+                  'px-5 py-2.5 font-medium whitespace-nowrap',
                   column.align === 'right' && 'text-right',
                   column.hideOnMobile && 'hidden md:table-cell',
                   column.className,
@@ -47,7 +47,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
             <tr
               key={rowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn('text-slate-700', 'transition-colors', onRowClick && 'cursor-pointer hover:bg-brand-50/50')}
+              className={cn('text-slate-700', 'transition-colors', onRowClick && 'cursor-pointer hover:bg-slate-50')}
             >
               {columns.map((column) => (
                 <td
