@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import Role
 from apps.accounts.permissions import roles
 from apps.core.exceptions import ForbiddenError
+from apps.core.money import money_to_str
 from apps.events.selectors import events_managed_by
 from apps.staff.selectors import get_pos_account, get_scanner_account
 
@@ -33,7 +34,7 @@ class DashboardView(APIView):
                 data = selectors.scanner_dashboard(get_scanner_account(user))
             case _:
                 raise ForbiddenError()
-        return Response(data)
+        return Response(money_to_str(data))
 
 
 @extend_schema(tags=["events"])
@@ -45,4 +46,4 @@ class EventStatisticsView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request, pk: int):
         event = get_object_or_404(events_managed_by(request.user), pk=pk)
-        return Response(selectors.event_statistics(event))
+        return Response(money_to_str(selectors.event_statistics(event)))

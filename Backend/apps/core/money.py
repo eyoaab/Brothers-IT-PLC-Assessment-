@@ -5,6 +5,7 @@ calculation goes through :func:`to_money` so floats never enter the system.
 """
 
 from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
 
 from django.db import models
 
@@ -26,3 +27,18 @@ def money_field(**kwargs) -> models.DecimalField:
     kwargs.setdefault("max_digits", MONEY_MAX_DIGITS)
     kwargs.setdefault("decimal_places", MONEY_DECIMAL_PLACES)
     return models.DecimalField(**kwargs)
+
+
+def money_to_str(data: Any) -> Any:
+    """Recursively render ``Decimal`` values as fixed two-decimal strings.
+
+    DRF's JSON encoder would turn bare ``Decimal`` objects into floats; use this
+    on hand-built response payloads so money never passes through a float.
+    """
+    if isinstance(data, Decimal):
+        return f"{to_money(data):.2f}"
+    if isinstance(data, dict):
+        return {key: money_to_str(value) for key, value in data.items()}
+    if isinstance(data, list | tuple):
+        return [money_to_str(value) for value in data]
+    return data

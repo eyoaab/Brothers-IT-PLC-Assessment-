@@ -49,7 +49,7 @@ class EventOwnershipTests(ApiTestCase):
 
         self.assertEqual([r.status_code for r in responses], [404, 404, 404])
         self.event.refresh_from_db()
-        self.assertEqual(self.event.title, self.event.title)
+        self.assertNotEqual(self.event.title, "Hijacked")
         self.assertEqual(self.event.status, EventStatus.DRAFT)
 
     def test_other_organizer_cannot_change_ticket_prices(self):
