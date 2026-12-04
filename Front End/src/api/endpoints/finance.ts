@@ -1,4 +1,4 @@
-import { download, request, type Query } from '../client'
+import { download, request, requestAll, type Query } from '../client'
 import type {
   Balance,
   FinancialTransaction,
@@ -13,7 +13,7 @@ import type {
 export const organizerFinanceApi = {
   balance: () => request<Balance>('organizer/balance/'),
   transactions: (filters: Query = {}) => request<Page<FinancialTransaction>>('organizer/transactions/', { query: filters }),
-  payoutAccounts: () => request<Page<PayoutAccount>>('organizer/payout-accounts/', { query: { page_size: 100 } }),
+  payoutAccounts: () => requestAll<PayoutAccount>('organizer/payout-accounts/'),
   createPayoutAccount: (data: PayoutAccountInput) =>
     request<PayoutAccount>('organizer/payout-accounts/', { method: 'POST', body: data }),
   updatePayoutAccount: (id: number, data: Partial<PayoutAccountInput>) =>

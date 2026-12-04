@@ -1,6 +1,7 @@
 import { API_BASE_URL } from './config'
 import { ApiError, isApiErrorBody } from './errors'
 import { tokens } from './tokens'
+import type { Page } from './types'
 
 type QueryValue = string | number | boolean | null | undefined
 export type Query = Record<string, QueryValue>
@@ -110,6 +111,22 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 /** Download an authenticated file (PDF, CSV) and hand it to the browser. */
+/** Largest page the API serves (StandardPagination.max_page_size). */
+export const MAX_PAGE_SIZE = 100
+
+/**
+ * Every row of a paginated list, for option lists (selects, pickers) that must
+ * not silently stop at one page. Reads page 1, then the remaining pages in
+ * parallel, and returns them as a single page so callers keep the same shape.
+ */
+export async function requestAll<T>(path: string, query: Query = {}): Promise<Page<T>> {
+  const fetchPage = (page: number) => request<Page<T>>(path, { query: { ...query, page, page_size: MAX_PAGE_SIZE } })
+  const first = await fetchPage(1)
+  const rest = await Promise.all(Array.from({ length: Math.max(0, first.total_pages - 1) }, (_, i) => fetchPage(i + 2)))
+  const results = [first, ...rest].flatMap((page) => page.results)
+  return { count: first.count, total_pages: 1, page: 1, page_size: results.length, next: null, previous: null, results }
+}
+
 export async function download(path: string, fallbackName: string, query?: Query): Promise<void> {
   const response = await sendWithRefresh(path, { query })
   if (!response.ok) throw await toError(response)

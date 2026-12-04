@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { organizerFinanceApi, queryKeys, reportsApi } from '@/api'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { DownloadButton } from '@/components/ui/DownloadButton'
@@ -22,6 +23,7 @@ export function OrganizerFinancePage() {
     placeholderData: keepPreviousData,
   })
 
+  usePageRecovery(transactions.error, page, setPage)
   return (
     <div>
       <PageHeader

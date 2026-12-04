@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { useState } from 'react'
 import { adminFinanceApi, queryKeys, type PayoutRequest } from '@/api'
 import { Button } from '@/components/ui/Button'
@@ -36,6 +37,7 @@ export function AdminPayoutsPage() {
     },
   })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader title="Payout requests" description="Approving writes a single payout entry to the organizer's ledger; rejecting leaves the balance untouched." />

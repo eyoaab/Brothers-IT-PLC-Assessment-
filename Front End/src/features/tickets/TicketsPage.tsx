@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { queryKeys, ticketsApi } from '@/api'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -15,6 +16,7 @@ export function TicketsPage() {
   const filters = { status: values.status, page, page_size: 12 }
   const query = useQuery({ queryKey: queryKeys.tickets.list(filters), queryFn: () => ticketsApi.list(filters), placeholderData: keepPreviousData })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader

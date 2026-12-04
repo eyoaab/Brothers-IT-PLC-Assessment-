@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { useNavigate } from 'react-router-dom'
 import { eventsApi, queryKeys } from '@/api'
 import { useCurrentUser } from '@/auth/useAuth'
@@ -26,6 +27,7 @@ export function ManageEventsPage() {
   const filters = { ...values, page, mine: user.role === 'organizer' ? true : undefined, ordering: '-start_at' }
   const query = useQuery({ queryKey: queryKeys.events.list(filters), queryFn: () => eventsApi.list(filters), placeholderData: keepPreviousData })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader

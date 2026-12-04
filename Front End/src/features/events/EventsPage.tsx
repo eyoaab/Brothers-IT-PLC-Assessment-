@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { isRecoveringPage, usePageRecovery } from '@/hooks/usePageRecovery'
 import { eventsApi, queryKeys } from '@/api'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState, ErrorState, PageLoader } from '@/components/ui/States'
@@ -18,6 +19,7 @@ export function EventsPage() {
     placeholderData: keepPreviousData,
   })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <section className="mb-12 max-w-3xl">
@@ -33,7 +35,7 @@ export function EventsPage() {
       <div className="mb-10 border-t border-line pt-6">
         <EventFilters values={values} onChange={setFilter} />
       </div>
-      {query.isPending ? (
+      {query.isPending || isRecoveringPage(query.error, page) ? (
         <PageLoader label="Loading events…" />
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />

@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { useEffect, useState } from 'react'
 import { adminApi, queryKeys, type AdminOrganizer } from '@/api'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -46,6 +47,7 @@ export function OrganizersPage() {
     },
   })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader title="Organizers" description="Review organizer applications. Only approved organizers can create events and sell tickets." />

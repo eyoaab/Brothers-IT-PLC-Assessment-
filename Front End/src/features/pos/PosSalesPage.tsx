@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { useEffect, useState } from 'react'
 import { posApi, queryKeys } from '@/api'
 import { ButtonLink } from '@/components/ui/Button'
@@ -23,6 +24,7 @@ export function PosSalesPage() {
   const filters = { search: values.search, page }
   const query = useQuery({ queryKey: queryKeys.pos.sales(filters), queryFn: () => posApi.sales(filters), placeholderData: keepPreviousData })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader title="My sales" description="Cash sales recorded by this point-of-sale account." actions={<ButtonLink to="/app/pos/sell">New sale</ButtonLink>} />

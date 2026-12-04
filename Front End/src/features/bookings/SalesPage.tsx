@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { useEffect, useState } from 'react'
 import { bookingsApi, eventsApi, queryKeys, reportsApi } from '@/api'
 import { useCurrentUser } from '@/auth/useAuth'
@@ -30,11 +31,12 @@ export function SalesPage() {
   const filters = { search: values.search, status: values.status, channel: values.channel, event: values.event ? Number(values.event) : undefined, page }
   const query = useQuery({ queryKey: queryKeys.bookings.list(filters), queryFn: () => bookingsApi.list(filters), placeholderData: keepPreviousData })
   const events = useQuery({
-    queryKey: queryKeys.events.list({ mine: true, page_size: 100 }),
-    queryFn: () => eventsApi.list({ mine: user.role === 'organizer' ? true : undefined, page_size: 100, ordering: '-start_at' }),
+    queryKey: queryKeys.events.list({ mine: true, options: true }),
+    queryFn: () => eventsApi.options({ mine: user.role === 'organizer' ? true : undefined, ordering: '-start_at' }),
   })
   const exportFilters = { status: values.status, channel: values.channel, event: values.event }
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader

@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { queryKeys, staffEventsApi, ticketsApi } from '@/api'
 import { useCurrentUser } from '@/auth/useAuth'
 import { Card } from '@/components/ui/Card'
@@ -19,6 +20,7 @@ export function CheckInsPage() {
   const query = useQuery({ queryKey: queryKeys.checkIns(filters), queryFn: () => ticketsApi.checkIns(filters), placeholderData: keepPreviousData })
   const events = useQuery({ queryKey: queryKeys.scanner.events, queryFn: staffEventsApi.scanner, enabled: user.role === 'scanner' })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader

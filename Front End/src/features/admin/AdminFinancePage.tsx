@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { useState } from 'react'
 import { adminFinanceApi, queryKeys, reportsApi } from '@/api'
 import { Card, CardHeader } from '@/components/ui/Card'
@@ -45,6 +46,7 @@ export function AdminFinancePage() {
 function Balances() {
   const [page, setPage] = useState(1)
   const query = useQuery({ queryKey: queryKeys.finance.balances({ page }), queryFn: () => adminFinanceApi.balances({ page }), placeholderData: keepPreviousData })
+  usePageRecovery(query.error, page, setPage)
   return (
     <Card>
       <QueryView query={query}>
@@ -81,6 +83,7 @@ function Ledger() {
   const [type, setType] = useState('')
   const filters = { page, type }
   const query = useQuery({ queryKey: queryKeys.finance.transactions('admin', filters), queryFn: () => adminFinanceApi.transactions(filters), placeholderData: keepPreviousData })
+  usePageRecovery(query.error, page, setPage)
   return (
     <Card>
       <CardHeader

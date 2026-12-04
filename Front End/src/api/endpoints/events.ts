@@ -1,4 +1,4 @@
-import { request, type Query } from '../client'
+import { request, requestAll, type Query } from '../client'
 import type {
   Event,
   EventCancellationResult,
@@ -27,6 +27,8 @@ export type TicketTypeRow = TicketTypePublic & Partial<Pick<TicketTypeManage, 'q
 
 export const eventsApi = {
   list: (filters: EventFilters = {}) => request<Page<Event>>('events/', { query: filters }),
+  /** All matching events, for pickers and filter dropdowns. */
+  options: (filters: Omit<EventFilters, 'page' | 'page_size'> = {}) => requestAll<Event>('events/', filters),
   get: (id: number) => request<EventDetail>(`events/${id}/`),
   create: (data: FormData) => request<EventDetail>('events/', { method: 'POST', body: data }),
   update: (id: number, data: FormData) => request<EventDetail>(`events/${id}/`, { method: 'PATCH', body: data }),
@@ -36,7 +38,7 @@ export const eventsApi = {
   stats: (id: number) => request<EventStatistics>(`events/${id}/stats/`),
 
   ticketTypes: (eventId: number) =>
-    request<Page<TicketTypeRow>>(`events/${eventId}/ticket-types/`, { query: { page_size: 100 } }),
+    requestAll<TicketTypeRow>(`events/${eventId}/ticket-types/`),
   createTicketType: (eventId: number, data: TicketTypeInput) =>
     request<TicketTypeManage>(`events/${eventId}/ticket-types/`, { method: 'POST', body: data }),
   updateTicketType: (eventId: number, id: number, data: Partial<TicketTypeInput>) =>

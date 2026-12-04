@@ -1,4 +1,4 @@
-import { download, request, type Query } from '../client'
+import { download, request, requestAll, type Query } from '../client'
 import type { AssignedEvent, AssignedEventWithTicketTypes, CheckIn, Page, Ticket, TicketDetail, TicketValidationResult } from '../types'
 
 export const ticketsApi = {
@@ -11,6 +11,6 @@ export const ticketsApi = {
 }
 
 export const staffEventsApi = {
-  pos: () => request<Page<AssignedEventWithTicketTypes>>('pos/events/', { query: { page_size: 100 } }),
-  scanner: () => request<Page<AssignedEvent>>('scanner/events/', { query: { page_size: 100 } }),
+  pos: () => requestAll<AssignedEventWithTicketTypes>('pos/events/'),
+  scanner: () => requestAll<AssignedEvent>('scanner/events/'),
 }

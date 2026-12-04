@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -31,6 +32,7 @@ export function StaffPage() {
   const [editing, setEditing] = useState<StaffAccount | 'new' | null>(null)
   const query = useQuery({ queryKey: queryKeys.staff(kind, { page }), queryFn: () => staffApi.list(kind, { page }), placeholderData: keepPreviousData })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader
@@ -112,8 +114,8 @@ function StaffDialog({ kind, account, onClose }: { kind: StaffKind; account?: St
   const notify = useToast()
   const [banner, setBanner] = useState<string[]>([])
   const events = useQuery({
-    queryKey: queryKeys.events.list({ mine: true, page_size: 100, assignable: true }),
-    queryFn: () => eventsApi.list({ mine: true, page_size: 100, ordering: 'start_at' }),
+    queryKey: queryKeys.events.list({ mine: true, options: true, assignable: true }),
+    queryFn: () => eventsApi.options({ mine: true, ordering: 'start_at' }),
   })
 
   const schema = z.object({

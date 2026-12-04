@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -39,6 +40,7 @@ export function PayoutsPage() {
     onError: () => notify('This request can no longer be withdrawn.', 'error'),
   })
 
+  usePageRecovery(payouts.error, page, setPage)
   return (
     <div>
       <PageHeader title="Payouts" description="Request your earnings. An administrator reviews every request." />

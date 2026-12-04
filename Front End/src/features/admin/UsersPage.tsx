@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePageRecovery } from '@/hooks/usePageRecovery'
 import { useEffect, useState } from 'react'
 import { adminApi, queryKeys, type Role } from '@/api'
 import { ROLE_LABELS } from '@/auth/roles'
@@ -39,6 +40,7 @@ export function UsersPage() {
     onError: () => notify('Could not change this account.', 'error'),
   })
 
+  usePageRecovery(query.error, page, setPage)
   return (
     <div>
       <PageHeader title="Users" description="Every account on the platform. Deactivating an account signs it out immediately." />
