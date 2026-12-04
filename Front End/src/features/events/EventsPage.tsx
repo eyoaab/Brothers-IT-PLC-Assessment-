@@ -21,8 +21,8 @@ export function EventsPage() {
   return (
     <div>
       <section className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">Find your next event</h1>
-        <p className="mt-2 text-zinc-500">Concerts, conferences, workshops and more — book in a few taps.</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Find your next event</h1>
+        <p className="mt-2 text-slate-500">Concerts, conferences, workshops and more — book in a few taps.</p>
       </section>
       <div className="mb-6">
         <EventFilters values={values} onChange={setFilter} />
@@ -41,7 +41,7 @@ export function EventsPage() {
             ))}
           </div>
           {query.data.total_pages > 1 && (
-            <div className="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+            <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
               <Pagination data={query.data} onPageChange={setPage} />
             </div>
           )}

@@ -19,7 +19,7 @@ export function TransactionsTable({ rows, showOrganizer }: { rows: FinancialTran
           header: 'Description',
           hideOnMobile: true,
           cell: (t) => (
-            <span className="block max-w-80 truncate text-zinc-500" title={t.description}>
+            <span className="block max-w-80 truncate text-slate-500" title={t.description}>
               {t.description}
             </span>
           ),
@@ -28,7 +28,7 @@ export function TransactionsTable({ rows, showOrganizer }: { rows: FinancialTran
           header: 'Amount',
           align: 'right',
           cell: (t) => (
-            <span className={cn('font-medium tabular-nums', t.amount.startsWith('-') ? 'text-zinc-700' : 'text-emerald-700')}>
+            <span className={cn('font-medium tabular-nums', t.amount.startsWith('-') ? 'text-slate-700' : 'text-emerald-700')}>
               {t.amount.startsWith('-') ? '' : '+'}
               {formatMoney(t.amount)}
             </span>

@@ -8,7 +8,7 @@ export function EventCover({ event, className }: { event: Pick<Event, 'image' | 
   }
   return (
     <div className={cn('flex h-full w-full items-end bg-gradient-to-br p-4', CATEGORY_GRADIENTS[event.category], className)}>
-      <span className="text-xs font-medium tracking-wider text-zinc-600/80 uppercase">{CATEGORY_LABELS[event.category]}</span>
+      <span className="text-xs font-medium tracking-wider text-slate-600/80 uppercase">{CATEGORY_LABELS[event.category]}</span>
     </div>
   )
 }

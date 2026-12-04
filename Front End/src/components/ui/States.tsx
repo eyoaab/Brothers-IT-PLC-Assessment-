@@ -7,7 +7,7 @@ import { Spinner } from './Spinner'
 
 export function PageLoader({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div role="status" className="flex min-h-48 items-center justify-center gap-3 text-sm text-zinc-500">
+    <div role="status" className="flex min-h-48 items-center justify-center gap-3 text-sm text-slate-500">
       <Spinner />
       {label}
     </div>
@@ -31,8 +31,8 @@ export function ErrorState({
         <Icon name="alert" />
       </span>
       <div>
-        <p className="font-medium text-zinc-900">{title}</p>
-        <p className="mt-1 text-sm text-zinc-500">{message ?? errorMessage(error)}</p>
+        <p className="font-medium text-slate-900">{title}</p>
+        <p className="mt-1 text-sm text-slate-500">{message ?? errorMessage(error)}</p>
       </div>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>
@@ -51,12 +51,12 @@ export function EmptyState({ title, message, action, icon = 'search' }: {
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <span className="flex size-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
+      <span className="flex size-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
         <Icon name={icon} />
       </span>
       <div>
-        <p className="font-medium text-zinc-900">{title}</p>
-        {message && <p className="mt-1 max-w-sm text-sm text-zinc-500">{message}</p>}
+        <p className="font-medium text-slate-900">{title}</p>
+        {message && <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>}
       </div>
       {action}
     </div>

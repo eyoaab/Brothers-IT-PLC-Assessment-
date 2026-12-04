@@ -55,7 +55,7 @@ export function CheckoutPanel({ booking }: { booking: BookingDetail }) {
       />
       <CardBody className="space-y-4">
         <div className="flex items-baseline justify-between">
-          <span className="text-sm text-zinc-500">Amount due</span>
+          <span className="text-sm text-slate-500">Amount due</span>
           <span className="text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(booking.total_amount)}</span>
         </div>
         {lastFailure && !openPayment && (
@@ -66,10 +66,10 @@ export function CheckoutPanel({ booking }: { booking: BookingDetail }) {
         <MutationError error={start.error ?? simulate.error ?? cancel.error} />
 
         {openPayment ? (
-          <div className="space-y-3 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 p-4">
+          <div className="space-y-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4">
             <div>
-              <p className="text-sm font-medium text-zinc-900">Simulated payment gateway</p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-sm font-medium text-slate-900">Simulated payment gateway</p>
+              <p className="text-xs text-slate-500">
                 Payment {openPayment.reference} · {formatMoney(openPayment.amount)}. Choose the result the gateway returns.
               </p>
             </div>

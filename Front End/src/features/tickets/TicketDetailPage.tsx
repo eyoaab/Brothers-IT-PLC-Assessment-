@@ -33,49 +33,49 @@ export function TicketDetailPage() {
 export function ETicket({ ticket }: { ticket: TicketDetail }) {
   const inactive = ticket.status !== 'valid'
   return (
-    <article className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm md:grid md:grid-cols-[minmax(0,1fr)_17rem]">
+    <article className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid md:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-semibold tracking-widest text-zinc-400 uppercase">Admission</p>
+          <p className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Admission</p>
           <StatusBadge status={ticket.status} />
         </div>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-900">{ticket.event.title}</h2>
+        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">{ticket.event.title}</h2>
         <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
           <div className="col-span-2">
-            <dt className="text-zinc-500">Venue</dt>
-            <dd className="font-medium text-zinc-900">{ticket.event.venue}</dd>
+            <dt className="text-slate-500">Venue</dt>
+            <dd className="font-medium text-slate-900">{ticket.event.venue}</dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-zinc-500">Date and time</dt>
-            <dd className="font-medium text-zinc-900">
+            <dt className="text-slate-500">Date and time</dt>
+            <dd className="font-medium text-slate-900">
               {formatDateTime(ticket.event.start_at)} – {formatTime(ticket.event.end_at)}
             </dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Ticket type</dt>
-            <dd className="font-medium text-zinc-900">{ticket.ticket_type}</dd>
+            <dt className="text-slate-500">Ticket type</dt>
+            <dd className="font-medium text-slate-900">{ticket.ticket_type}</dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Holder</dt>
-            <dd className="font-medium text-zinc-900">{ticket.holder_name || '—'}</dd>
+            <dt className="text-slate-500">Holder</dt>
+            <dd className="font-medium text-slate-900">{ticket.holder_name || '—'}</dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Ticket number</dt>
-            <dd className="font-mono font-medium text-zinc-900">{ticket.ticket_number}</dd>
+            <dt className="text-slate-500">Ticket number</dt>
+            <dd className="font-mono font-medium text-slate-900">{ticket.ticket_number}</dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Booking reference</dt>
-            <dd className="font-mono font-medium text-zinc-900">{ticket.booking_reference}</dd>
+            <dt className="text-slate-500">Booking reference</dt>
+            <dd className="font-mono font-medium text-slate-900">{ticket.booking_reference}</dd>
           </div>
         </dl>
       </div>
-      <div className="flex flex-col items-center justify-center gap-3 border-t border-dashed border-zinc-300 bg-zinc-50 p-6 md:border-t-0 md:border-l">
+      <div className="flex flex-col items-center justify-center gap-3 border-t border-dashed border-slate-300 bg-slate-50 p-6 md:border-t-0 md:border-l">
         <img
           src={ticket.qr_svg}
           alt={`QR code for ticket ${ticket.ticket_number}`}
           className={cn('size-52 rounded-lg bg-white p-2', inactive && 'opacity-30 grayscale')}
         />
-        <p className="text-center text-xs text-zinc-500">
+        <p className="text-center text-xs text-slate-500">
           {ticket.status === 'used'
             ? `Checked in ${formatDateTime(ticket.checked_in_at)}`
             : ticket.status === 'cancelled'

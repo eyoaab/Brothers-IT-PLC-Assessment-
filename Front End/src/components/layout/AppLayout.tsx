@@ -20,7 +20,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
           className={({ isActive }) =>
             cn(
               'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              isActive ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900',
+              isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
             )
           }
         >
@@ -38,23 +38,23 @@ export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="hidden border-r border-zinc-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <aside className="hidden border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="flex h-16 items-center px-5">
           <Logo />
         </div>
         <div className="flex-1 overflow-y-auto px-3 py-2">
-          <p className="px-3 pb-2 text-xs font-medium text-zinc-400 uppercase">{ROLE_LABELS[user.role]}</p>
+          <p className="px-3 pb-2 text-xs font-medium text-slate-400 uppercase">{ROLE_LABELS[user.role]}</p>
           <Navigation />
         </div>
       </aside>
 
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-zinc-950/30" onClick={() => setMenuOpen(false)} />
+          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-slate-950/30" onClick={() => setMenuOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-white shadow-xl">
             <div className="flex h-16 items-center justify-between px-5">
               <Logo />
-              <button type="button" onClick={() => setMenuOpen(false)} className="rounded-md p-1 text-zinc-500" aria-label="Close menu">
+              <button type="button" onClick={() => setMenuOpen(false)} className="rounded-md p-1 text-slate-500" aria-label="Close menu">
                 <Icon name="close" />
               </button>
             </div>
@@ -66,9 +66,9 @@ export function AppLayout() {
       )}
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-2 lg:hidden">
-            <button type="button" onClick={() => setMenuOpen(true)} className="rounded-md p-2 text-zinc-600 hover:bg-zinc-100" aria-label="Open menu">
+            <button type="button" onClick={() => setMenuOpen(true)} className="rounded-md p-2 text-slate-600 hover:bg-slate-100" aria-label="Open menu">
               <Icon name="menu" />
             </button>
             <Logo />

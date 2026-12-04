@@ -11,7 +11,7 @@ export function EventCard({ event, to }: { event: Event; to: string }) {
   return (
     <Link
       to={to}
-      className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="relative aspect-[16/9] overflow-hidden">
         <EventCover event={event} className="transition duration-300 group-hover:scale-[1.02]" />
@@ -24,22 +24,22 @@ export function EventCard({ event, to }: { event: Event; to: string }) {
       <div className="flex flex-1 gap-3 p-4">
         <DateBadge value={event.start_at} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-zinc-900">{event.title}</h3>
-          <p className="mt-1 flex items-center gap-1 truncate text-sm text-zinc-500">
+          <h3 className="truncate font-semibold text-slate-900">{event.title}</h3>
+          <p className="mt-1 flex items-center gap-1 truncate text-sm text-slate-500">
             <Icon name="map-pin" className="size-3.5" />
             {event.venue}
           </p>
-          <p className="mt-0.5 flex items-center gap-1 text-sm text-zinc-500">
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-slate-500">
             <Icon name="clock" className="size-3.5" />
             {formatDateTime(event.start_at)}
           </p>
         </div>
       </div>
-      <div className="flex items-center justify-between border-t border-zinc-100 px-4 py-3 text-sm">
-        <span className="text-zinc-500">
+      <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
+        <span className="text-slate-500">
           {event.min_price ? (
             <>
-              From <span className="font-semibold text-zinc-900">{formatMoney(event.min_price)}</span>
+              From <span className="font-semibold text-slate-900">{formatMoney(event.min_price)}</span>
             </>
           ) : (
             'No tickets yet'
@@ -48,7 +48,7 @@ export function EventCard({ event, to }: { event: Event; to: string }) {
         {soldOut ? (
           <span className="font-medium text-red-600">Sold out</span>
         ) : (
-          <span className="text-zinc-500">{event.tickets_available} left</span>
+          <span className="text-slate-500">{event.tickets_available} left</span>
         )}
       </div>
     </Link>

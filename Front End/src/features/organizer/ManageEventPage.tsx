@@ -116,7 +116,7 @@ function ManageEvent({ event }: { event: EventDetail }) {
       </Card>
 
       <div className="flex flex-wrap gap-3 text-sm">
-        <Link to={`/app/sales?event=${event.id}`} className="inline-flex items-center gap-1.5 text-zinc-600 hover:text-zinc-900">
+        <Link to={`/app/sales?event=${event.id}`} className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
           <Icon name="receipt" className="size-4" /> View sales for this event
         </Link>
       </div>
@@ -168,8 +168,8 @@ function TicketTypesTable({ event, rows, editable, revenue }: {
             header: 'Ticket',
             cell: (t) => (
               <div>
-                <p className="font-medium text-zinc-900">{t.name}</p>
-                <p className="text-xs text-zinc-500">
+                <p className="font-medium text-slate-900">{t.name}</p>
+                <p className="text-xs text-slate-500">
                   Sales {formatDateTime(t.sale_start_at)} → {formatDateTime(t.sale_end_at)} · max {t.max_per_purchase}/order
                 </p>
               </div>

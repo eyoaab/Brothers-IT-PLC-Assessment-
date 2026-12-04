@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={item.id}
             className={cn(
               'pointer-events-auto flex max-w-sm items-center gap-2 rounded-lg px-4 py-3 text-sm text-white shadow-lg',
-              item.tone === 'success' ? 'bg-zinc-900' : 'bg-red-600',
+              item.tone === 'success' ? 'bg-slate-900' : 'bg-red-600',
             )}
           >
             <Icon name={item.tone === 'success' ? 'check-circle' : 'alert'} className="size-4" />

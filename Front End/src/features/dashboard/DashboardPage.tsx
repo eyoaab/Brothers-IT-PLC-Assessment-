@@ -55,7 +55,7 @@ export function DashboardPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-3 text-sm font-semibold text-zinc-500">{title}</h2>
+      <h2 className="mb-3 text-sm font-semibold text-slate-500">{title}</h2>
       {children}
     </section>
   )
@@ -226,7 +226,7 @@ function ScannerView({ data }: { data: ScannerDashboard }) {
             rows={data.event_attendance}
             rowKey={(e) => e.id}
             columns={[
-              { header: 'Event', cell: (e) => <span className="font-medium text-zinc-900">{e.title}</span> },
+              { header: 'Event', cell: (e) => <span className="font-medium text-slate-900">{e.title}</span> },
               { header: 'Starts', hideOnMobile: true, cell: (e) => formatDateTime(e.start_at) },
               { header: 'Checked in', align: 'right', cell: (e) => e.checked_in },
             ]}

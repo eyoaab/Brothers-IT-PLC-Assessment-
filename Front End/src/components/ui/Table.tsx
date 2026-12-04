@@ -25,7 +25,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
       <table className="w-full text-left text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
-          <tr className="border-b border-zinc-100 text-xs tracking-wide text-zinc-500 uppercase">
+          <tr className="border-b border-slate-100 text-xs tracking-wide text-slate-500 uppercase">
             {columns.map((column) => (
               <th
                 key={column.header}
@@ -42,12 +42,12 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100">
+        <tbody className="divide-y divide-slate-100">
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn('text-zinc-700', onRowClick && 'cursor-pointer hover:bg-zinc-50')}
+              className={cn('text-slate-700', onRowClick && 'cursor-pointer hover:bg-slate-50')}
             >
               {columns.map((column) => (
                 <td

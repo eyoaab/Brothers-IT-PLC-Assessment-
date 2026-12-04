@@ -2,11 +2,11 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const control =
-  'block w-full rounded-lg border bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 ' +
-  'transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900/10 disabled:bg-zinc-50 disabled:text-zinc-500'
+  'block w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 ' +
+  'transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900/10 disabled:bg-slate-50 disabled:text-slate-500'
 
 function controlClass(invalid: boolean, extra?: string) {
-  return cn(control, invalid ? 'border-red-400 focus:border-red-500' : 'border-zinc-200 focus:border-zinc-400', extra)
+  return cn(control, invalid ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-slate-400', extra)
 }
 
 interface FieldProps {
@@ -23,7 +23,7 @@ export function Field({ label, error, hint, className, children }: FieldProps) {
   const messageId = `${id}-message`
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={id} className="block text-sm font-medium text-zinc-700">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children({ id, invalid: !!error, describedBy: error || hint ? messageId : undefined })}
@@ -32,7 +32,7 @@ export function Field({ label, error, hint, className, children }: FieldProps) {
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="text-xs text-zinc-500">
+        <p id={messageId} className="text-xs text-slate-500">
           {hint}
         </p>
       ) : null}
@@ -103,8 +103,8 @@ export function Select({ className, ...select }: ComponentProps<'select'>) {
 
 export function Checkbox({ label, className, ...input }: Omit<ComponentProps<'input'>, 'type'> & { label: ReactNode }) {
   return (
-    <label className={cn('flex cursor-pointer items-center gap-2 text-sm text-zinc-700', className)}>
-      <input type="checkbox" className="size-4 rounded border-zinc-300 accent-zinc-900" {...input} />
+    <label className={cn('flex cursor-pointer items-center gap-2 text-sm text-slate-700', className)}>
+      <input type="checkbox" className="size-4 rounded border-slate-300 accent-slate-900" {...input} />
       {label}
     </label>
   )

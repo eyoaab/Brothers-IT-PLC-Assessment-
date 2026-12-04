@@ -16,5 +16,5 @@ export const CATEGORY_GRADIENTS: Record<EventCategory, string> = {
   conference: 'from-sky-100 via-indigo-50 to-violet-100',
   workshop: 'from-emerald-100 via-teal-50 to-cyan-100',
   sports: 'from-lime-100 via-emerald-50 to-teal-100',
-  other: 'from-zinc-100 via-stone-50 to-zinc-200',
+  other: 'from-slate-100 via-stone-50 to-slate-200',
 }

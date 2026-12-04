@@ -71,7 +71,7 @@ export function AdminPayoutsPage() {
                         </Button>
                       </div>
                     ) : (
-                      <span className="text-xs text-zinc-400">{p.reviewed_by ?? ''}</span>
+                      <span className="text-xs text-slate-400">{p.reviewed_by ?? ''}</span>
                     )
                   }
                 />

@@ -96,14 +96,14 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
               rows={booking.items}
               rowKey={(item) => item.id}
               columns={[
-                { header: 'Ticket', cell: (item) => <span className="font-medium text-zinc-900">{item.ticket_type_name}</span> },
+                { header: 'Ticket', cell: (item) => <span className="font-medium text-slate-900">{item.ticket_type_name}</span> },
                 { header: 'Price', align: 'right', cell: (item) => formatMoney(item.unit_price) },
                 { header: 'Qty', align: 'right', cell: (item) => item.quantity },
                 { header: 'Subtotal', align: 'right', cell: (item) => formatMoney(item.subtotal) },
               ]}
             />
-            <div className="flex items-center justify-between border-t border-zinc-100 px-5 py-4">
-              <span className="text-sm text-zinc-500">Total ({booking.ticket_count} tickets)</span>
+            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+              <span className="text-sm text-slate-500">Total ({booking.ticket_count} tickets)</span>
               <span className="text-lg font-semibold tabular-nums">{formatMoney(booking.total_amount)}</span>
             </div>
           </Card>
@@ -135,7 +135,7 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
           {isPayable && <CheckoutPanel booking={booking} />}
           <Card>
             <CardHeader title="Details" />
-            <dl className="divide-y divide-zinc-100 text-sm">
+            <dl className="divide-y divide-slate-100 text-sm">
               {[
                 ['Customer', booking.customer_name || '—'],
                 ['Email', booking.customer_email || '—'],
@@ -145,8 +145,8 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
                 ['Confirmed', formatDateTime(booking.confirmed_at)],
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4 px-5 py-2.5">
-                  <dt className="text-zinc-500">{label}</dt>
-                  <dd className="truncate text-right text-zinc-900">{value}</dd>
+                  <dt className="text-slate-500">{label}</dt>
+                  <dd className="truncate text-right text-slate-900">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -154,12 +154,12 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
           {booking.payments.length > 0 && (
             <Card>
               <CardHeader title="Payments" />
-              <ul className="divide-y divide-zinc-100 text-sm">
+              <ul className="divide-y divide-slate-100 text-sm">
                 {booking.payments.map((payment) => (
                   <li key={payment.id} className="flex items-center justify-between gap-3 px-5 py-3">
                     <div>
-                      <p className="font-mono text-xs text-zinc-700">{payment.reference}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="font-mono text-xs text-slate-700">{payment.reference}</p>
+                      <p className="text-xs text-slate-500">
                         {titleCase(payment.method)} · {formatDateTime(payment.processed_at ?? payment.created_at)}
                       </p>
                     </div>

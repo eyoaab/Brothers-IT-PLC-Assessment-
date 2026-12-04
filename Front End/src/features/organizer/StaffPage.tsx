@@ -71,8 +71,8 @@ export function StaffPage() {
                       header: 'Account',
                       cell: (a) => (
                         <div>
-                          <p className="font-medium text-zinc-900">{a.display_name}</p>
-                          <p className="text-xs text-zinc-500">{a.email}</p>
+                          <p className="font-medium text-slate-900">{a.display_name}</p>
+                          <p className="text-xs text-slate-500">{a.email}</p>
                         </div>
                       ),
                     },
@@ -80,7 +80,7 @@ export function StaffPage() {
                       header: 'Events',
                       cell: (a) =>
                         a.event_details.length === 0 ? (
-                          <span className="text-zinc-400">None</span>
+                          <span className="text-slate-400">None</span>
                         ) : (
                           <div className="flex max-w-80 flex-wrap gap-1">
                             {a.event_details.map((e) => (
@@ -190,20 +190,20 @@ function StaffDialog({ kind, account, onClose }: { kind: StaffKind; account?: St
           {...form.register('password')}
         />
         <fieldset>
-          <legend className="text-sm font-medium text-zinc-700">Assigned events</legend>
+          <legend className="text-sm font-medium text-slate-700">Assigned events</legend>
           <Controller
             control={form.control}
             name="events"
             render={({ field }) => (
-              <div className="mt-2 max-h-48 space-y-2 overflow-y-auto rounded-lg border border-zinc-200 p-3">
-                {events.isPending && <p className="text-sm text-zinc-500">Loading events…</p>}
-                {events.data?.results.length === 0 && <p className="text-sm text-zinc-500">Create an event first.</p>}
+              <div className="mt-2 max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-3">
+                {events.isPending && <p className="text-sm text-slate-500">Loading events…</p>}
+                {events.data?.results.length === 0 && <p className="text-sm text-slate-500">Create an event first.</p>}
                 {events.data?.results.map((event) => (
                   <Checkbox
                     key={event.id}
                     label={
                       <span>
-                        {event.title} <span className="text-xs text-zinc-500">· {formatDateTime(event.start_at)}</span>
+                        {event.title} <span className="text-xs text-slate-500">· {formatDateTime(event.start_at)}</span>
                       </span>
                     }
                     checked={field.value.includes(event.id)}
