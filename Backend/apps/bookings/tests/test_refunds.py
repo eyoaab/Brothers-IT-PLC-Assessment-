@@ -49,7 +49,9 @@ class RefundTests(ApiTestCase):
 
     def refund(self, booking=None, client=None):
         booking = booking or self.booking
-        return (client or self.client).post(f"/api/bookings/{booking.pk}/refund/", {"reason": "Customer request"})
+        return (client or self.client).post(
+            f"/api/bookings/{booking.pk}/refund/", {"reason": "Customer request"}
+        )
 
     def test_refund_reverses_everything_exactly(self):
         with self.captureOnCommitCallbacks(execute=True):
@@ -59,7 +61,9 @@ class RefundTests(ApiTestCase):
         self.assertEqual(response.json()["status"], BookingStatus.REFUNDED)
         self.booking.refresh_from_db()
         payment = self.booking.payments.get()
-        self.assertEqual((payment.status, payment.refund_reason), (PaymentStatus.REFUNDED, "Customer request"))
+        self.assertEqual(
+            (payment.status, payment.refund_reason), (PaymentStatus.REFUNDED, "Customer request")
+        )
         self.assertTrue(all(t.status == TicketStatus.CANCELLED for t in self.booking.tickets.all()))
         self.ticket_type.refresh_from_db()
         self.assertEqual(self.ticket_type.quantity_sold, 0)  # back on sale
@@ -129,7 +133,9 @@ class RefundTests(ApiTestCase):
         self.refund()
 
         self.assertEqual(get_organizer_balance(self.organizer).available_balance, Decimal("-180.00"))
-        response = self.client.post("/api/organizer/payouts/", {"payout_account": account.pk, "amount": "1.00"})
+        response = self.client.post(
+            "/api/organizer/payouts/", {"payout_account": account.pk, "amount": "1.00"}
+        )
         self.assertError(response, 400, "insufficient_balance")
 
 

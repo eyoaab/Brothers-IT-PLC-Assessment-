@@ -416,13 +416,17 @@ paths:
         schema:
           type: string
           enum:
+          - fee_refund
           - payout
           - platform_fee
+          - refund
           - ticket_sale
         description: |-
           * `ticket_sale` - Ticket sale
           * `platform_fee` - Platform fee
           * `payout` - Payout
+          * `refund` - Refund
+          * `fee_refund` - Platform fee refund
       tags:
       - admin
       security:
@@ -815,11 +819,13 @@ paths:
           - confirmed
           - expired
           - pending
+          - refunded
         description: |-
           * `pending` - Pending payment
           * `confirmed` - Confirmed
           * `cancelled` - Cancelled
           * `expired` - Expired
+          * `refunded` - Refunded
       tags:
       - bookings
       security:
@@ -937,6 +943,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/Payment'
           description: An open payment already existed.
+  /api/bookings/{id}/refund/:
+    post:
+      operationId: bookings_refund_create
+      description: Refund a paid booking (simulated). Event organizer or administrator
+        only.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDetail'
+          description: ''
   /api/bookings/{id}/tickets/download/:
     get:
       operationId: bookings_tickets_download_retrieve
@@ -1364,11 +1404,8 @@ paths:
   /api/events/{id}/cancel/:
     post:
       operationId: events_cancel_create
-      description: |-
-        Browse published events (public) and manage your own (approved organizers).
-
-        Search by title with ``?search=``; filter with ``category``, ``date_from``,
-        ``date_to``, ``status`` and ``mine=true``.
+      description: 'Cancel the event: pending bookings are cancelled and paid ones
+        refunded.'
       parameters:
       - in: path
         name: id
@@ -1378,6 +1415,17 @@ paths:
         required: true
       tags:
       - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCancelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventCancelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventCancelRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1385,7 +1433,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EventDetail'
+                $ref: '#/components/schemas/EventCancellationResult'
           description: ''
   /api/events/{id}/publish/:
     post:
@@ -2048,13 +2096,17 @@ paths:
         schema:
           type: string
           enum:
+          - fee_refund
           - payout
           - platform_fee
+          - refund
           - ticket_sale
         description: |-
           * `ticket_sale` - Ticket sale
           * `platform_fee` - Platform fee
           * `payout` - Payout
+          * `refund` - Refund
+          * `fee_refund` - Platform fee refund
       tags:
       - organizer
       security:
@@ -2116,11 +2168,13 @@ paths:
           enum:
           - failed
           - pending
+          - refunded
           - succeeded
         description: |-
           * `pending` - Pending
           * `succeeded` - Succeeded
           * `failed` - Failed
+          * `refunded` - Refunded
       tags:
       - bookings
       security:
@@ -2298,11 +2352,13 @@ paths:
           - confirmed
           - expired
           - pending
+          - refunded
         description: |-
           * `pending` - Pending payment
           * `confirmed` - Confirmed
           * `cancelled` - Cancelled
           * `expired` - Expired
+          * `refunded` - Refunded
       tags:
       - pos
       security:
@@ -2365,6 +2421,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookingDetail'
+          description: ''
+  /api/reports/sales/:
+    get:
+      operationId: reports_sales_retrieve
+      description: |-
+        CSV of paid and refunded bookings with fees and net amounts from the ledger.
+
+        Filters: ``event``, ``channel``, ``status``, ``point_of_sale``, ``created_from``, ``created_to``.
+        Organizers get their own events only.
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/reports/transactions/:
+    get:
+      operationId: reports_transactions_retrieve
+      description: |-
+        CSV of ledger entries (sales, fees, refunds, payouts). Organizers get their own ledger only.
+
+        Filters: ``type``, ``organizer``, ``channel``, ``created_from``, ``created_to``.
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/scanner/events/:
     get:
@@ -2724,6 +2819,11 @@ components:
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           readOnly: true
+        refunds:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
         platform_fees:
           type: string
           format: decimal
@@ -2763,6 +2863,7 @@ components:
       - paid_out
       - pending_payouts
       - platform_fees
+      - refunds
     Booking:
       type: object
       properties:
@@ -2834,6 +2935,11 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        refunded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -2854,6 +2960,7 @@ components:
       - point_of_sale
       - point_of_sale_name
       - reference
+      - refunded_at
       - status
       - ticket_count
       - total_amount
@@ -2928,6 +3035,11 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        refunded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -2953,6 +3065,7 @@ components:
       - point_of_sale
       - point_of_sale_name
       - reference
+      - refunded_at
       - status
       - ticket_count
       - tickets
@@ -3019,12 +3132,14 @@ components:
       - confirmed
       - cancelled
       - expired
+      - refunded
       type: string
       description: |-
         * `pending` - Pending payment
         * `confirmed` - Confirmed
         * `cancelled` - Cancelled
         * `expired` - Expired
+        * `refunded` - Refunded
     CategoryEnum:
       enum:
       - concert
@@ -3165,6 +3280,107 @@ components:
       - published_at
       - start_at
       - status
+      - tickets_available
+      - title
+      - updated_at
+      - venue
+    EventCancelRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 255
+    EventCancellationResult:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          readOnly: true
+        venue:
+          type: string
+          readOnly: true
+        start_at:
+          type: string
+          format: date-time
+          readOnly: true
+        end_at:
+          type: string
+          format: date-time
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        organizer:
+          allOf:
+          - $ref: '#/components/schemas/OrganizerSummary'
+          readOnly: true
+        min_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+        tickets_available:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        ticket_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketTypePublic'
+          readOnly: true
+        refunded_bookings:
+          type: integer
+          readOnly: true
+      required:
+      - cancelled_at
+      - category
+      - created_at
+      - description
+      - end_at
+      - id
+      - image
+      - min_price
+      - organizer
+      - published_at
+      - refunded_bookings
+      - start_at
+      - status
+      - ticket_types
       - tickets_available
       - title
       - updated_at
@@ -3428,6 +3644,11 @@ components:
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           readOnly: true
+        refunds:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
         platform_fees:
           type: string
           format: decimal
@@ -3473,6 +3694,7 @@ components:
       - paid_out
       - pending_payouts
       - platform_fees
+      - refunds
     OrganizerProfile:
       type: object
       properties:
@@ -4122,6 +4344,14 @@ components:
         failure_reason:
           type: string
           readOnly: true
+        refunded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        refund_reason:
+          type: string
+          readOnly: true
         processed_at:
           type: string
           format: date-time
@@ -4142,6 +4372,8 @@ components:
       - method
       - processed_at
       - reference
+      - refund_reason
+      - refunded_at
       - status
     PaymentMethodEnum:
       enum:
@@ -4156,11 +4388,13 @@ components:
       - pending
       - succeeded
       - failed
+      - refunded
       type: string
       description: |-
         * `pending` - Pending
         * `succeeded` - Succeeded
         * `failed` - Failed
+        * `refunded` - Refunded
     PayoutAccount:
       type: object
       properties:
@@ -4437,6 +4671,13 @@ components:
       required:
       - event
       - items
+    ReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 255
     ReviewNotesRequest:
       type: object
       properties:
@@ -4876,11 +5117,15 @@ components:
       - ticket_sale
       - platform_fee
       - payout
+      - refund
+      - fee_refund
       type: string
       description: |-
         * `ticket_sale` - Ticket sale
         * `platform_fee` - Platform fee
         * `payout` - Payout
+        * `refund` - Refund
+        * `fee_refund` - Platform fee refund
     User:
       type: object
       properties:

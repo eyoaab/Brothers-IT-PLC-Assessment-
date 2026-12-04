@@ -124,11 +124,24 @@ def sales_rows(bookings: QuerySet[Booking]) -> Iterator[list[Any]]:
         ]
 
 
-TRANSACTIONS_HEADER = ["created_at", "organizer", "type", "amount", "booking_reference", "channel", "payout_request", "description"]
+TRANSACTIONS_HEADER = [
+    "created_at",
+    "organizer",
+    "type",
+    "amount",
+    "booking_reference",
+    "channel",
+    "payout_request",
+    "description",
+]
 
 
 def transaction_rows(transactions: QuerySet[FinancialTransaction]) -> Iterator[list[Any]]:
-    for entry in transactions.select_related("organizer", "booking").order_by("created_at", "pk").iterator(chunk_size=500):
+    for entry in (
+        transactions.select_related("organizer", "booking")
+        .order_by("created_at", "pk")
+        .iterator(chunk_size=500)
+    ):
         yield [
             entry.created_at.isoformat(),
             entry.organizer.organization_name,

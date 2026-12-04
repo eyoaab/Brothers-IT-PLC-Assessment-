@@ -8,10 +8,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdmin, IsApprovedOrganizer
-from apps.core.views import UserScopedQuerysetMixin
 
 # Cancelling an event settles its bookings, so this view orchestrates the bookings app.
 from apps.bookings.services import cancel_event_and_refund
+from apps.core.views import UserScopedQuerysetMixin
 
 from . import selectors, services
 from .filters import EventFilter

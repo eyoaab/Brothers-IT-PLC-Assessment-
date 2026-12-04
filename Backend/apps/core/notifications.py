@@ -23,7 +23,7 @@ def send_notification(*, to: str | Iterable[str], subject: str, body: str) -> No
     def deliver() -> None:
         try:
             send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, recipients)
-        except Exception:  # noqa: BLE001 - delivery problems must not break the request
+        except Exception:
             logger.exception("Could not send notification %r to %s", subject, recipients)
 
     transaction.on_commit(deliver)

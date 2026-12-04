@@ -40,7 +40,9 @@ class SalesReportTests(ApiTestCase):
             customer=services.WalkInCustomer(name='=HYPERLINK("http://evil.test","click")'),
         )
         services.refund_booking(booking_id=self.cash.pk, reason="Changed mind")
-        services.create_online_booking(customer=make_user(), event_id=self.event.pk, lines=[line(self.ticket_type)])
+        services.create_online_booking(
+            customer=make_user(), event_id=self.event.pk, lines=[line(self.ticket_type)]
+        )
         buy_online(make_user(), make_ticket_type(make_event(make_organizer()), price="999.00"), 1)
         self.client = self.client_for(self.organizer.user)
 
@@ -51,21 +53,29 @@ class SalesReportTests(ApiTestCase):
         self.assertTrue(response["Content-Type"].startswith("text/csv"))
         self.assertIn("attachment", response["Content-Disposition"])
         rows = {row["booking_reference"]: row for row in read_csv(response)}
-        self.assertEqual(set(rows), {self.online.reference, self.cash.reference})  # no pending, no other organizer
+        self.assertEqual(
+            set(rows), {self.online.reference, self.cash.reference}
+        )  # no pending, no other organizer
         online = rows[self.online.reference]
         self.assertEqual(
             (online["tickets"], online["gross_amount"], online["platform_fee"], online["net_to_organizer"]),
             ("2", "200.00", "20.00", "180.00"),
         )
         cash = rows[self.cash.reference]
-        self.assertEqual((cash["status"], cash["channel"], cash["point_of_sale"]), ("refunded", "pos", self.desk.display_name))
-        self.assertEqual((cash["refunded_amount"], cash["fee_returned"], cash["net_to_organizer"]), ("100.00", "10.00", "0.00"))
+        self.assertEqual(
+            (cash["status"], cash["channel"], cash["point_of_sale"]),
+            ("refunded", "pos", self.desk.display_name),
+        )
+        self.assertEqual(
+            (cash["refunded_amount"], cash["fee_returned"], cash["net_to_organizer"]),
+            ("100.00", "10.00", "0.00"),
+        )
 
     def test_user_text_cannot_inject_spreadsheet_formulas(self):
         rows = read_csv(self.client.get("/api/reports/sales/"))
 
         names = [row["customer_name"] for row in rows]
-        self.assertIn("'=HYPERLINK(\"http://evil.test\",\"click\")", names)
+        self.assertIn('\'=HYPERLINK("http://evil.test","click")', names)
 
     def test_reports_can_be_filtered(self):
         rows = read_csv(self.client.get("/api/reports/sales/?channel=online"))

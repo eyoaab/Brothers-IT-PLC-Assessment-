@@ -172,7 +172,9 @@ def _finalize_paid_booking(booking: Booking, payment: Payment) -> None:
     notifications.booking_confirmed(booking)
 
 
-def _refund_locked(booking: Booking, inventory: Inventory, *, reason: str, at: datetime, allow_used: bool) -> None:
+def _refund_locked(
+    booking: Booking, inventory: Inventory, *, reason: str, at: datetime, allow_used: bool
+) -> None:
     """Refund a confirmed booking whose event inventory is already locked by the caller."""
     if booking.status != BookingStatus.CONFIRMED:
         raise ConflictError("Only confirmed bookings can be refunded.", code="booking_not_refundable")
@@ -389,7 +391,9 @@ def cancel_event_and_refund(*, event_id: int, reason: str = "") -> tuple[Event, 
         refunded = 0
         for booking in bookings:
             if booking.status == BookingStatus.PENDING:
-                _close_pending_booking(booking, inventory, status=BookingStatus.CANCELLED, reason=reason, at=now)
+                _close_pending_booking(
+                    booking, inventory, status=BookingStatus.CANCELLED, reason=reason, at=now
+                )
             else:
                 _refund_locked(booking, inventory, reason=reason, at=now, allow_used=True)
                 refunded += 1

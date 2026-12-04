@@ -123,7 +123,9 @@ def admin_dashboard() -> dict[str, Any]:
         "online_sales": sales[SalesChannel.ONLINE],
         "pos_sales": sales[SalesChannel.POINT_OF_SALE],
         # Revenue and fees are net of refunds (a refund reverses both).
-        "total_revenue": _sum(ledger.filter(type__in=[TransactionType.TICKET_SALE, TransactionType.REFUND]), "amount"),
+        "total_revenue": _sum(
+            ledger.filter(type__in=[TransactionType.TICKET_SALE, TransactionType.REFUND]), "amount"
+        ),
         "total_refunds": -_sum(ledger.filter(type=TransactionType.REFUND), "amount"),
         "total_platform_fees": -_sum(
             ledger.filter(type__in=[TransactionType.PLATFORM_FEE, TransactionType.FEE_REFUND]), "amount"

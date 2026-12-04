@@ -77,7 +77,9 @@ class FinancialConsistencyTests(ApiTestCase):
     def test_sales_ledger_matches_payments_and_bookings(self):
         confirmed = Booking.objects.filter(status=BookingStatus.CONFIRMED)
         ledger_sales = total(
-            FinancialTransaction.objects.filter(type__in=[TransactionType.TICKET_SALE, TransactionType.REFUND])
+            FinancialTransaction.objects.filter(
+                type__in=[TransactionType.TICKET_SALE, TransactionType.REFUND]
+            )
         )
 
         self.assertEqual(ledger_sales, total(Payment.objects.filter(status=PaymentStatus.SUCCEEDED)))
@@ -111,7 +113,9 @@ class FinancialConsistencyTests(ApiTestCase):
             types = sorted(booking.transactions.values_list("type", flat=True))
             self.assertEqual(types, [TransactionType.PLATFORM_FEE, TransactionType.TICKET_SALE])
         self.assertFalse(
-            FinancialTransaction.objects.exclude(booking__status__in=[BookingStatus.CONFIRMED, BookingStatus.REFUNDED])
+            FinancialTransaction.objects.exclude(
+                booking__status__in=[BookingStatus.CONFIRMED, BookingStatus.REFUNDED]
+            )
             .exclude(type=TransactionType.PAYOUT)
             .exists()
         )
