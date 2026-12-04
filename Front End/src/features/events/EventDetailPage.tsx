@@ -35,10 +35,12 @@ function EventDetailView({ event }: { event: EventDetail }) {
       </Link>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <article>
-          <div className="aspect-[2/1] overflow-hidden rounded-xl border border-slate-200">
-            <EventCover event={event} />
-          </div>
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+          {event.image && (
+            <div className="mb-8 aspect-[2/1] overflow-hidden rounded-lg">
+              <EventCover event={event} />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium text-slate-500">{CATEGORY_LABELS[event.category]}</span>
             {event.status !== 'published' && <StatusBadge status={event.status} />}
           </div>

@@ -6,7 +6,7 @@ export function Stat({ label, value, hint, emphasis }: { label: string; value: R
   return (
     <div className="bg-white px-5 py-4">
       <p className="text-sm text-slate-500">{label}</p>
-      <p className={cn('mt-1 text-2xl font-semibold tracking-tight tabular-nums', emphasis ? 'text-brand-700' : 'text-slate-900')}>{value}</p>
+      <p className={cn('mt-1 text-xl font-semibold sm:text-2xl tracking-tight tabular-nums', emphasis ? 'text-brand-700' : 'text-slate-900')}>{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-500 [&_a]:text-brand-600 [&_a]:hover:text-brand-700">{hint}</p>}
     </div>
   )

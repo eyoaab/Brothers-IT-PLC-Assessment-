@@ -37,16 +37,12 @@ export function TicketsPage() {
             </Card>
           ) : (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Card className="divide-y divide-slate-100 overflow-hidden">
                 {data.results.map((ticket) => (
                   <TicketCard key={ticket.id} ticket={ticket} />
                 ))}
-              </div>
-              {data.total_pages > 1 && (
-                <Card className="mt-6">
-                  <Pagination data={data} onPageChange={setPage} />
-                </Card>
-              )}
+                <Pagination data={data} onPageChange={setPage} />
+              </Card>
             </>
           )
         }

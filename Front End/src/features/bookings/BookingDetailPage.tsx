@@ -5,7 +5,7 @@ import { bookingsApi, queryKeys, type BookingDetail } from '@/api'
 import { useCurrentUser } from '@/auth/useAuth'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Card, CardHeader } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
 import { TextField } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/Icon'
@@ -122,11 +122,11 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
                   )
                 }
               />
-              <CardBody className="grid gap-3 sm:grid-cols-2">
+              <div className="divide-y divide-slate-100">
                 {booking.tickets.map((ticket) => (
                   <TicketCard key={ticket.id} ticket={ticket} />
                 ))}
-              </CardBody>
+              </div>
             </Card>
           )}
         </div>
@@ -150,10 +150,9 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
                 </div>
               ))}
             </dl>
-          </Card>
-          {booking.payments.length > 0 && (
-            <Card>
-              <CardHeader title="Payments" />
+            {booking.payments.length > 0 && (
+              <>
+              <h3 className="border-t border-slate-200 px-5 pt-5 pb-2 text-sm font-semibold text-slate-900">Payments</h3>
               <ul className="divide-y divide-slate-100 text-sm">
                 {booking.payments.map((payment) => (
                   <li key={payment.id} className="flex items-center justify-between gap-3 px-5 py-3">
@@ -170,8 +169,9 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
                   </li>
                 ))}
               </ul>
-            </Card>
-          )}
+              </>
+            )}
+          </Card>
         </div>
       </div>
     </div>

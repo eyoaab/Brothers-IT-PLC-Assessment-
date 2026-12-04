@@ -169,7 +169,7 @@ function AttendeeView({ data }: { data: AttendeeDashboard }) {
             page.results.length === 0 ? (
               <EmptyState title="No valid tickets" message="Find something to go to." action={<ButtonLink to="/">Browse events</ButtonLink>} />
             ) : (
-              <div className="grid gap-3 p-5 sm:grid-cols-2">
+              <div className="divide-y divide-slate-100">
                 {page.results.map((ticket) => (
                   <TicketCard key={ticket.id} ticket={ticket} />
                 ))}
