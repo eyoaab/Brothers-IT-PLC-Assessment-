@@ -112,7 +112,6 @@ class Command(BaseCommand):
             hours=3,
             ticket_types=[("General", "300.00", 100, None)],
         )
-        event_services.cancel_event(comedy)
         self._event(
             tech_hub,
             "Startup Pitch Workshop",
@@ -165,6 +164,10 @@ class Command(BaseCommand):
             lines=[line(regular.pk, 3)],
             customer=booking_services.WalkInCustomer(name="Selam Getachew", phone="+251911000000"),
         )
+        # A sold-then-cancelled event: cancelling refunds its paid bookings automatically.
+        (general,) = self._types(comedy, "General")
+        self._buy_online(attendee2, comedy, [line(general.pk, 2)])
+        booking_services.cancel_event_and_refund(event_id=comedy.pk, reason="Performer unavailable.")
 
         # Payouts: one approved, one pending.
         payout_account = finance_services.save_payout_account(

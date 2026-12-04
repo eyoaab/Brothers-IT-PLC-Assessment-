@@ -5,7 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.accounts.models import Role
-from apps.accounts.permissions import IsAttendee, IsPointOfSale, roles
+from apps.accounts.permissions import IsAdmin, IsApprovedOrganizer, IsAttendee, IsPointOfSale, roles
 from apps.core.exceptions import ConflictError
 from apps.core.views import UserScopedQuerysetMixin
 from apps.staff.selectors import get_pos_account
@@ -21,6 +21,7 @@ from .serializers import (
     OrderSerializer,
     PaymentSerializer,
     PosSaleSerializer,
+    ReasonSerializer,
     SimulatePaymentSerializer,
 )
 
@@ -44,6 +45,8 @@ class BookingViewSet(UserScopedQuerysetMixin, mixins.CreateModelMixin, viewsets.
     def get_permissions(self):
         if self.action in {"create", "payments", "cancel"}:
             return [IsAttendee()]
+        if self.action == "refund":
+            return [(IsAdmin | IsApprovedOrganizer)()]
         return [_BOOKING_READERS()]
 
     def get_user_queryset(self):
@@ -88,6 +91,17 @@ class BookingViewSet(UserScopedQuerysetMixin, mixins.CreateModelMixin, viewsets.
     def cancel(self, request, pk=None):
         """Abandon an unpaid booking and release its tickets."""
         booking = services.cancel_pending_booking(booking_id=int(pk), customer=request.user)
+        return Response(self._detail(booking))
+
+    @extend_schema(request=ReasonSerializer, responses=BookingDetailSerializer)
+    @action(detail=True, methods=["post"])
+    def refund(self, request, pk=None):
+        """Refund a paid booking (simulated). Event organizer or administrator only."""
+        serializer = ReasonSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        booking = services.refund_booking(
+            booking_id=self.get_object().pk, reason=serializer.validated_data["reason"]
+        )
         return Response(self._detail(booking))
 
     @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})

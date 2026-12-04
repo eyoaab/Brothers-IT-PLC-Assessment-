@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
 from apps.core.exceptions import ConflictError
+from apps.core.notifications import send_notification
 
 from .models import OrganizerProfile, OrganizerStatus, Role, User
 
@@ -50,6 +51,16 @@ def _review_organizer(
         profile.reviewed_at = timezone.now()
         profile.review_notes = notes
         profile.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_notes", "updated_at"])
+        send_notification(
+            to=profile.user.email,
+            subject=f"Your organizer account was {profile.status}",
+            body=(
+                f"Hello {profile.organization_name},\n\n"
+                f"An administrator {profile.status} your organizer account.\n"
+                f"Notes: {notes or '—'}"
+                + ("\n\nYou can now create events and sell tickets." if profile.is_approved else "")
+            ),
+        )
     return profile
 
 

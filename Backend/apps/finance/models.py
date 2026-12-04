@@ -61,14 +61,18 @@ class TransactionType(models.TextChoices):
     TICKET_SALE = "ticket_sale", "Ticket sale"
     PLATFORM_FEE = "platform_fee", "Platform fee"
     PAYOUT = "payout", "Payout"
+    REFUND = "refund", "Refund"
+    FEE_REFUND = "fee_refund", "Platform fee refund"
 
 
 class FinancialTransaction(models.Model):
     """Append-only ledger of everything that changes an organizer's balance.
 
     Amounts are signed from the organizer's point of view: sales are credits
-    (+), platform fees and payouts are debits (-). An organizer's balance is
-    always ``SUM(amount)`` — it is never stored, so it cannot drift.
+    (+), platform fees and payouts are debits (-). A refund never edits the
+    original rows; it adds an exact reversal (``refund`` = -sale,
+    ``fee_refund`` = +fee). An organizer's balance is always ``SUM(amount)`` —
+    it is never stored, so it cannot drift.
     """
 
     organizer = models.ForeignKey(OrganizerProfile, on_delete=models.PROTECT, related_name="transactions")
@@ -109,6 +113,8 @@ class FinancialTransaction(models.Model):
                     Q(type="ticket_sale", amount__gte=0, booking__isnull=False)
                     | Q(type="platform_fee", amount__lte=0, booking__isnull=False)
                     | Q(type="payout", amount__lt=0, payout_request__isnull=False)
+                    | Q(type="refund", amount__lte=0, booking__isnull=False)
+                    | Q(type="fee_refund", amount__gte=0, booking__isnull=False)
                 ),
                 name="fin_tx_sign_and_source_match_type",
             ),

@@ -15,6 +15,7 @@ from apps.accounts.models import OrganizerProfile, User
 from apps.bookings.models import Booking, Payment
 from apps.core.exceptions import ConflictError, DomainError, NotFoundError
 from apps.core.money import ZERO, to_money
+from apps.core.notifications import send_notification
 
 from .models import (
     FinancialTransaction,
@@ -67,6 +68,43 @@ def record_ticket_sale(
         ),
     )
     return sale, fee_entry
+
+
+def record_refund(*, booking: Booking, payment: Payment) -> tuple[FinancialTransaction, FinancialTransaction]:
+    """Reverse a booking's sale exactly: the sale amount is debited and the
+    platform fee charged on it is credited back to the organizer."""
+    original = dict(booking.transactions.values_list("type", "amount"))
+    if TransactionType.TICKET_SALE not in original:
+        raise ConflictError("This booking has no recorded sale to refund.", code="sale_not_recorded")
+    organizer = booking.event.organizer
+    refund = FinancialTransaction.objects.create(
+        organizer=organizer,
+        type=TransactionType.REFUND,
+        amount=-original[TransactionType.TICKET_SALE],
+        booking=booking,
+        payment=payment,
+        description=f"Refund of {booking.reference}",
+    )
+    fee_refund = FinancialTransaction.objects.create(
+        organizer=organizer,
+        type=TransactionType.FEE_REFUND,
+        amount=-original.get(TransactionType.PLATFORM_FEE, ZERO),
+        booking=booking,
+        payment=payment,
+        description=f"Platform fee returned on refund of {booking.reference}",
+    )
+    return refund, fee_refund
+
+
+def _notify_payout_reviewed(payout: PayoutRequest) -> None:
+    send_notification(
+        to=payout.organizer.user.email,
+        subject=f"Payout request #{payout.pk} {payout.status}",
+        body=(
+            f"Your payout request #{payout.pk} for {payout.amount} to {payout.payout_account} "
+            f"was {payout.status}.\n\nNotes from the administrator: {payout.admin_notes or '—'}"
+        ),
+    )
 
 
 def _lock_organizer(organizer_id: int) -> OrganizerProfile:
@@ -143,6 +181,7 @@ def approve_payout(*, payout_id: int, reviewer: User, notes: str = "") -> Payout
             payout_request=payout,
             description=f"Payout #{payout.pk} to {payout.payout_account}",
         )
+        _notify_payout_reviewed(payout)
     return payout
 
 
@@ -151,6 +190,7 @@ def reject_payout(*, payout_id: int, reviewer: User, notes: str = "") -> PayoutR
     with transaction.atomic():
         payout = _lock_pending_payout(payout_id)
         _close_review(payout, status=PayoutStatus.REJECTED, reviewer=reviewer, notes=notes)
+        _notify_payout_reviewed(payout)
     return payout
 
 

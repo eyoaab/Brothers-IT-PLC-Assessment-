@@ -29,11 +29,13 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.core.exceptions import ConflictError, DomainError, ForbiddenError, NotFoundError
 from apps.core.money import to_money
+from apps.events import services as event_services
 from apps.events.models import Event, EventStatus, TicketType
-from apps.finance.services import record_ticket_sale
+from apps.finance.services import record_refund, record_ticket_sale
 from apps.staff.models import PointOfSaleAccount
-from apps.tickets.services import issue_tickets
+from apps.tickets.services import cancel_tickets, issue_tickets
 
+from . import notifications
 from .models import Booking, BookingItem, BookingStatus, Payment, PaymentMethod, PaymentStatus, SalesChannel
 
 
@@ -164,9 +166,29 @@ def _build_items(
 
 
 def _finalize_paid_booking(booking: Booking, payment: Payment) -> None:
-    """Side effects of a successful payment: e-tickets and ledger entries."""
+    """Side effects of a successful payment: e-tickets, ledger entries, confirmation email."""
     issue_tickets(booking)
     record_ticket_sale(booking=booking, payment=payment)
+    notifications.booking_confirmed(booking)
+
+
+def _refund_locked(booking: Booking, inventory: Inventory, *, reason: str, at: datetime, allow_used: bool) -> None:
+    """Refund a confirmed booking whose event inventory is already locked by the caller."""
+    if booking.status != BookingStatus.CONFIRMED:
+        raise ConflictError("Only confirmed bookings can be refunded.", code="booking_not_refundable")
+    cancel_tickets(booking, allow_used=allow_used)
+    payment = booking.payments.select_for_update().get(status=PaymentStatus.SUCCEEDED)
+    payment.status = PaymentStatus.REFUNDED
+    payment.refunded_at = at
+    payment.refund_reason = reason
+    payment.save(update_fields=["status", "refunded_at", "refund_reason", "updated_at"])
+    booking.status = BookingStatus.REFUNDED
+    booking.refunded_at = at
+    booking.save(update_fields=["status", "refunded_at", "updated_at"])
+    for item in booking.items.all():
+        inventory[item.ticket_type_id].quantity_sold -= item.quantity  # back on sale
+    record_refund(booking=booking, payment=payment)
+    notifications.booking_refunded(booking, reason=reason)
 
 
 # --- Online sales ----------------------------------------------------------------
@@ -324,6 +346,55 @@ def cancel_pending_booking(*, booking_id: int, customer: User) -> Booking:
         )
         _save_inventory(inventory)
     return booking
+
+
+def refund_booking(*, booking_id: int, reason: str = "") -> Booking:
+    """Simulated refund of a paid booking (online or cash).
+
+    Tickets are cancelled, the stock goes back on sale, the payment is marked
+    refunded and the ledger gets an exact reversal of the sale and its fee.
+    Bookings whose tickets were already used cannot be refunded. The caller
+    is responsible for checking that the user may refund this booking.
+    """
+    event_id = Booking.objects.filter(pk=booking_id).values_list("event_id", flat=True).first()
+    if event_id is None:
+        raise NotFoundError("Booking not found.", code="booking_not_found")
+    now = timezone.now()
+    with transaction.atomic():
+        _, inventory = _lock_event_inventory(event_id)
+        booking = Booking.objects.select_for_update().prefetch_related("items").get(pk=booking_id)
+        _refund_locked(booking, inventory, reason=reason, at=now, allow_used=False)
+        _save_inventory(inventory)
+    return booking
+
+
+def cancel_event_and_refund(*, event_id: int, reason: str = "") -> tuple[Event, int]:
+    """Cancel an event and settle every booking in one transaction.
+
+    Unpaid bookings are cancelled and every paid booking (online or POS) is
+    refunded, so attendees are never left paying for an event that will not
+    happen. Returns the event and the number of refunded bookings.
+    """
+    reason = reason or "The event was cancelled."
+    now = timezone.now()
+    with transaction.atomic():
+        event, inventory = _lock_event_inventory(event_id)
+        event = event_services.cancel_event(event)
+        bookings = (
+            Booking.objects.select_for_update()
+            .filter(event=event, status__in=[BookingStatus.PENDING, BookingStatus.CONFIRMED])
+            .prefetch_related("items")
+            .order_by("pk")
+        )
+        refunded = 0
+        for booking in bookings:
+            if booking.status == BookingStatus.PENDING:
+                _close_pending_booking(booking, inventory, status=BookingStatus.CANCELLED, reason=reason, at=now)
+            else:
+                _refund_locked(booking, inventory, reason=reason, at=now, allow_used=True)
+                refunded += 1
+        _save_inventory(inventory)
+    return event, refunded
 
 
 def expire_stale_bookings(event_ids: Iterable[int] | None = None) -> int:

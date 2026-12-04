@@ -25,6 +25,20 @@ def issue_tickets(booking: Booking) -> list[Ticket]:
     return Ticket.objects.bulk_create(tickets)
 
 
+def cancel_tickets(booking: Booking, *, allow_used: bool = False) -> int:
+    """Invalidate every ticket of a booking (refunds). Must run inside the refund transaction.
+
+    Unless ``allow_used`` is set, a booking whose tickets were already used at
+    the entrance cannot be cancelled.
+    """
+    tickets = Ticket.objects.select_for_update().filter(booking=booking)
+    if not allow_used and tickets.filter(status=TicketStatus.USED).exists():
+        raise ConflictError(
+            "Tickets of this booking have already been used at the entrance.", code="tickets_already_used"
+        )
+    return tickets.exclude(status=TicketStatus.CANCELLED).update(status=TicketStatus.CANCELLED)
+
+
 def find_ticket_id(code: str) -> int:
     """Resolve a scanned QR token or a manually typed ticket number."""
     code = code.strip()

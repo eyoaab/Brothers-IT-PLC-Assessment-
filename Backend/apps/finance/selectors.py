@@ -30,8 +30,11 @@ def organizers_with_balances() -> QuerySet[OrganizerProfile]:
     ledger = FinancialTransaction.objects
     payouts = PayoutRequest.objects
     return OrganizerProfile.objects.select_related("user").annotate(
-        gross_revenue=_sum_subquery(ledger.filter(type=TransactionType.TICKET_SALE)),
-        fee_entries=_sum_subquery(ledger.filter(type=TransactionType.PLATFORM_FEE)),
+        sale_entries=_sum_subquery(ledger.filter(type=TransactionType.TICKET_SALE)),
+        refund_entries=_sum_subquery(ledger.filter(type=TransactionType.REFUND)),
+        fee_entries=_sum_subquery(
+            ledger.filter(type__in=[TransactionType.PLATFORM_FEE, TransactionType.FEE_REFUND])
+        ),
         payout_entries=_sum_subquery(ledger.filter(type=TransactionType.PAYOUT)),
         pending_payouts=_sum_subquery(payouts.filter(status=PayoutStatus.PENDING)),
     )
@@ -39,7 +42,11 @@ def organizers_with_balances() -> QuerySet[OrganizerProfile]:
 
 @dataclass(frozen=True)
 class OrganizerBalance:
+    """Organizer money figures. ``gross_revenue`` is ticket sales net of refunds;
+    ``platform_fees`` is net of fees returned on refunds."""
+
     gross_revenue: Decimal
+    refunds: Decimal
     platform_fees: Decimal
     net_income: Decimal
     paid_out: Decimal
@@ -49,13 +56,15 @@ class OrganizerBalance:
 
     @classmethod
     def from_annotated(cls, organizer: OrganizerProfile) -> "OrganizerBalance":
-        gross = organizer.gross_revenue
+        refunds = -organizer.refund_entries
+        gross = organizer.sale_entries - refunds
         fees = -organizer.fee_entries
         paid_out = -organizer.payout_entries
         net = gross - fees
         ledger_balance = net - paid_out
         return cls(
             gross_revenue=gross,
+            refunds=refunds,
             platform_fees=fees,
             net_income=net,
             paid_out=paid_out,

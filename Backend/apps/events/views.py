@@ -10,10 +10,15 @@ from rest_framework.response import Response
 from apps.accounts.permissions import IsAdmin, IsApprovedOrganizer
 from apps.core.views import UserScopedQuerysetMixin
 
+# Cancelling an event settles its bookings, so this view orchestrates the bookings app.
+from apps.bookings.services import cancel_event_and_refund
+
 from . import selectors, services
 from .filters import EventFilter
 from .models import Event, TicketType
 from .serializers import (
+    EventCancellationResultSerializer,
+    EventCancelSerializer,
     EventDetailSerializer,
     EventSerializer,
     TicketTypeManageSerializer,
@@ -82,11 +87,17 @@ class EventViewSet(
         event = services.publish_event(self.get_object())
         return Response(EventDetailSerializer(event, context=self.get_serializer_context()).data)
 
-    @extend_schema(request=None, responses=EventDetailSerializer)
+    @extend_schema(request=EventCancelSerializer, responses=EventCancellationResultSerializer)
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
-        event = services.cancel_event(self.get_object())
-        return Response(EventDetailSerializer(event, context=self.get_serializer_context()).data)
+        """Cancel the event: pending bookings are cancelled and paid ones refunded."""
+        serializer = EventCancelSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        event, refunded = cancel_event_and_refund(
+            event_id=self.get_object().pk, reason=serializer.validated_data["reason"]
+        )
+        event.refunded_bookings = refunded
+        return Response(EventCancellationResultSerializer(event, context=self.get_serializer_context()).data)
 
 
 @extend_schema(tags=["events"])

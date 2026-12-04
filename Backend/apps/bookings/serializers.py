@@ -41,6 +41,8 @@ class PaymentSerializer(serializers.ModelSerializer):
             "status",
             "amount",
             "failure_reason",
+            "refunded_at",
+            "refund_reason",
             "processed_at",
             "created_at",
         ]
@@ -76,6 +78,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "expires_at",
             "confirmed_at",
             "cancelled_at",
+            "refunded_at",
             "created_at",
         ]
         read_only_fields = fields
@@ -118,6 +121,10 @@ class PosSaleSerializer(OrderSerializer):
     def walk_in_customer(self) -> WalkInCustomer:
         data = self.validated_data
         return WalkInCustomer(data["customer_name"], data["customer_email"], data["customer_phone"])
+
+
+class ReasonSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
 
 
 class SimulatePaymentSerializer(serializers.Serializer):

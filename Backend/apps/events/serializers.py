@@ -139,9 +139,21 @@ class EventSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class EventCancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+
+
 class EventDetailSerializer(EventSerializer):
     ticket_types = TicketTypePublicSerializer(many=True, read_only=True)
 
     class Meta(EventSerializer.Meta):
         fields = [*EventSerializer.Meta.fields, "ticket_types"]
         read_only_fields = [*EventSerializer.Meta.read_only_fields, "ticket_types"]
+
+
+class EventCancellationResultSerializer(EventDetailSerializer):
+    refunded_bookings = serializers.IntegerField(read_only=True)
+
+    class Meta(EventDetailSerializer.Meta):
+        fields = [*EventDetailSerializer.Meta.fields, "refunded_bookings"]
+        read_only_fields = fields

@@ -40,6 +40,7 @@ class PlatformSettingsSerializer(serializers.ModelSerializer):
 class BalanceSerializer(serializers.Serializer):
     currency = serializers.CharField()
     gross_revenue = serializers.DecimalField(**_MONEY)
+    refunds = serializers.DecimalField(**_MONEY)
     platform_fees = serializers.DecimalField(**_MONEY)
     net_income = serializers.DecimalField(**_MONEY)
     paid_out = serializers.DecimalField(**_MONEY)
