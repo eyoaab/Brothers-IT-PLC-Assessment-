@@ -15,7 +15,13 @@ from apps.core.testing import (
     run_concurrently,
 )
 from apps.finance import services
-from apps.finance.models import FinancialTransaction, PayoutRequest, PayoutStatus, PlatformSettings, TransactionType
+from apps.finance.models import (
+    FinancialTransaction,
+    PayoutRequest,
+    PayoutStatus,
+    PlatformSettings,
+    TransactionType,
+)
 from apps.finance.selectors import get_organizer_balance
 
 
@@ -153,7 +159,9 @@ class PayoutConcurrencyTests(TransactionTestCase):
         self.assertGreaterEqual(get_organizer_balance(self.organizer).available_balance, Decimal("0"))
 
     def test_concurrent_approvals_pay_out_only_once(self):
-        payout = services.request_payout(organizer=self.organizer, payout_account=self.account, amount=Decimal("500"))
+        payout = services.request_payout(
+            organizer=self.organizer, payout_account=self.account, amount=Decimal("500")
+        )
 
         results = run_concurrently(
             lambda _: services.approve_payout(payout_id=payout.pk, reviewer=self.admin), workers=4

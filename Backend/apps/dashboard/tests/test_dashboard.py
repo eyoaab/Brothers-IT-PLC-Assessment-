@@ -37,7 +37,9 @@ class DashboardTests(ApiTestCase):
         sell_at_pos(self.desk, self.ticket_type, 1)
         check_in_ticket(scanner=self.scanner, code=online.tickets.first().qr_token)
         self.payout = finance_services.request_payout(
-            organizer=self.organizer, payout_account=make_payout_account(self.organizer), amount=Decimal("50.00")
+            organizer=self.organizer,
+            payout_account=make_payout_account(self.organizer),
+            amount=Decimal("50.00"),
         )
         # Another organizer's activity must not leak into this organizer's figures.
         other_type = make_ticket_type(make_event(make_organizer()), price="1000.00")

@@ -146,7 +146,7 @@ def run_concurrently(func: Callable[[int], Any], workers: int) -> list[Any]:
         try:
             barrier.wait()
             results[index] = func(index)
-        except Exception as exc:  # noqa: BLE001 - collected for the assertion
+        except Exception as exc:
             results[index] = exc
         finally:
             connection.close()
@@ -166,7 +166,7 @@ class ApiTestCase(APITestCase):
             client.force_authenticate(user)
         return client
 
-    def assertError(self, response, status_code: int, code: str | None = None) -> None:  # noqa: N802
+    def assertError(self, response, status_code: int, code: str | None = None) -> None:
         self.assertEqual(response.status_code, status_code, response.content)
         if code is not None:
             self.assertEqual(response.json()["error"]["code"], code, response.content)

@@ -45,20 +45,30 @@ class FinancialConsistencyTests(ApiTestCase):
         sell_at_pos(desk, self.regular, 2)
         sell_at_pos(desk, self.vip, 2)
         # A failed payment, an abandoned booking and an expired hold must leave no financial trace.
-        failed = booking_services.create_online_booking(customer=attendee, event_id=event.pk, lines=[line(self.vip)])
+        failed = booking_services.create_online_booking(
+            customer=attendee, event_id=event.pk, lines=[line(self.vip)]
+        )
         payment, _ = booking_services.initiate_online_payment(booking_id=failed.pk, customer=attendee)
         booking_services.simulate_payment_result(payment_id=payment.pk, customer=attendee, succeed=False)
-        abandoned = booking_services.create_online_booking(customer=attendee, event_id=event.pk, lines=[line(self.regular)])
+        abandoned = booking_services.create_online_booking(
+            customer=attendee, event_id=event.pk, lines=[line(self.regular)]
+        )
         booking_services.cancel_pending_booking(booking_id=abandoned.pk, customer=attendee)
-        expired = booking_services.create_online_booking(customer=attendee, event_id=event.pk, lines=[line(self.regular, 4)])
+        expired = booking_services.create_online_booking(
+            customer=attendee, event_id=event.pk, lines=[line(self.regular, 4)]
+        )
         Booking.objects.filter(pk=expired.pk).update(expires_at=timezone.now() - timedelta(minutes=1))
         booking_services.expire_stale_bookings()
         # One approved and one rejected payout.
         account = make_payout_account(self.organizer)
         admin = make_user("admin")
-        approved = finance_services.request_payout(organizer=self.organizer, payout_account=account, amount=Decimal("500"))
+        approved = finance_services.request_payout(
+            organizer=self.organizer, payout_account=account, amount=Decimal("500")
+        )
         finance_services.approve_payout(payout_id=approved.pk, reviewer=admin)
-        rejected = finance_services.request_payout(organizer=self.organizer, payout_account=account, amount=Decimal("200"))
+        rejected = finance_services.request_payout(
+            organizer=self.organizer, payout_account=account, amount=Decimal("200")
+        )
         finance_services.reject_payout(payout_id=rejected.pk, reviewer=admin)
 
     def test_sales_ledger_matches_payments_and_bookings(self):
@@ -82,7 +92,9 @@ class FinancialConsistencyTests(ApiTestCase):
     def test_balance_equals_sum_of_ledger(self):
         balance = get_organizer_balance(self.organizer)
 
-        self.assertEqual(balance.ledger_balance, total(FinancialTransaction.objects.filter(organizer=self.organizer)))
+        self.assertEqual(
+            balance.ledger_balance, total(FinancialTransaction.objects.filter(organizer=self.organizer))
+        )
         self.assertEqual(balance.paid_out, Decimal("500.00"))
         self.assertEqual(balance.net_income - balance.paid_out, balance.ledger_balance)
         self.assertEqual(balance.available_balance, balance.ledger_balance)  # nothing pending

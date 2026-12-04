@@ -34,7 +34,8 @@ class PlatformFeeTests(ApiTestCase):
         platform = PlatformSettings(platform_fee_percent=Decimal("7.50"), platform_fee_fixed=Decimal("50.00"))
 
         self.assertEqual(
-            calculate_platform_fee(gross=Decimal("33.33"), ticket_count=1, platform=platform), Decimal("33.33")
+            calculate_platform_fee(gross=Decimal("33.33"), ticket_count=1, platform=platform),
+            Decimal("33.33"),
         )
         platform.platform_fee_fixed = Decimal("0")
         self.assertEqual(

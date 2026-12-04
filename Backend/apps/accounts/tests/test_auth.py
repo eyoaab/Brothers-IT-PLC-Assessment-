@@ -19,7 +19,9 @@ class RegistrationTests(ApiTestCase):
     def test_duplicate_email_is_rejected_case_insensitively(self):
         make_user(email="taken@example.test")
 
-        response = self.client.post("/api/auth/register/", {"email": "TAKEN@example.test", "password": PASSWORD})
+        response = self.client.post(
+            "/api/auth/register/", {"email": "TAKEN@example.test", "password": PASSWORD}
+        )
 
         self.assertError(response, 400, "validation_error")
         self.assertIn("email", response.json()["error"]["details"])
@@ -141,7 +143,9 @@ class OrganizerApprovalTests(ApiTestCase):
         self.assertEqual(after.status_code, 201, after.content)
 
     def test_rejected_organizer_stays_blocked(self):
-        self.client_for(self.admin).post(f"/api/admin/organizers/{self.pending.pk}/reject/", {"notes": "No docs"})
+        self.client_for(self.admin).post(
+            f"/api/admin/organizers/{self.pending.pk}/reject/", {"notes": "No docs"}
+        )
 
         response = self.client_for(self.pending.user).post("/api/events/", self.event_payload, format="json")
 
@@ -152,7 +156,9 @@ class OrganizerApprovalTests(ApiTestCase):
     def test_only_admins_can_review_organizers(self):
         other_organizer = make_organizer()
 
-        response = self.client_for(other_organizer.user).post(f"/api/admin/organizers/{self.pending.pk}/approve/")
+        response = self.client_for(other_organizer.user).post(
+            f"/api/admin/organizers/{self.pending.pk}/approve/"
+        )
 
         self.assertEqual(response.status_code, 403)
 
@@ -198,7 +204,12 @@ class RolePermissionTests(ApiTestCase):
                 self.assertEqual(response.status_code, 403, f"{role} must be denied {url}")
 
     def test_admin_endpoints_are_admin_only(self):
-        for url in ["/api/admin/payouts/", "/api/admin/organizers/", "/api/admin/settings/", "/api/admin/users/"]:
+        for url in [
+            "/api/admin/payouts/",
+            "/api/admin/organizers/",
+            "/api/admin/settings/",
+            "/api/admin/users/",
+        ]:
             self.assert_allowed_only_for("get", url, {Role.ADMIN})
 
     def test_organizer_finance_is_organizer_only(self):

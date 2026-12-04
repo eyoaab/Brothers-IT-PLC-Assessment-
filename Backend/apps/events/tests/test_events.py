@@ -164,7 +164,10 @@ class EventBrowsingTests(ApiTestCase):
         self.organizer = make_organizer()
         self.concert = make_event(self.organizer, title="Teddy Afro Live", starts_in=timedelta(days=5))
         self.workshop = make_event(
-            self.organizer, title="Django Workshop", category=EventCategory.WORKSHOP, starts_in=timedelta(days=40)
+            self.organizer,
+            title="Django Workshop",
+            category=EventCategory.WORKSHOP,
+            starts_in=timedelta(days=40),
         )
         self.draft = make_event(self.organizer, title="Secret Draft", status=EventStatus.DRAFT)
         make_ticket_type(self.concert, price="300.00", quantity=50)
@@ -204,7 +207,9 @@ class EventBrowsingTests(ApiTestCase):
 
     def test_public_ticket_types_hide_internal_sales_counters(self):
         public = self.client.get(f"/api/events/{self.concert.pk}/ticket-types/").json()
-        owner = self.client_for(self.organizer.user).get(f"/api/events/{self.concert.pk}/ticket-types/").json()
+        owner = (
+            self.client_for(self.organizer.user).get(f"/api/events/{self.concert.pk}/ticket-types/").json()
+        )
 
         self.assertIn("quantity_available", public[0])
         self.assertNotIn("quantity_sold", public[0])

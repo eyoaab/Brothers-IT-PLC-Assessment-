@@ -53,7 +53,9 @@ class PointOfSaleTests(ApiTestCase):
 
         self.assertFalse(Booking.objects.filter(channel=SalesChannel.ONLINE).exists())
         self.assertFalse(
-            Booking.objects.filter(payments__method=PaymentMethod.ONLINE, channel=SalesChannel.POINT_OF_SALE).exists()
+            Booking.objects.filter(
+                payments__method=PaymentMethod.ONLINE, channel=SalesChannel.POINT_OF_SALE
+            ).exists()
         )
 
     def test_cannot_sell_for_an_unassigned_event(self):
@@ -120,8 +122,12 @@ class StaffAccountManagementTests(ApiTestCase):
     def test_organizer_creates_pos_account_assigned_to_own_event(self):
         response = self.client.post(
             "/api/organizer/pos-accounts/",
-            {"email": "desk@example.test", "password": "Desk-Pass-123!", "display_name": "Gate A",
-             "events": [self.event.pk]},
+            {
+                "email": "desk@example.test",
+                "password": "Desk-Pass-123!",
+                "display_name": "Gate A",
+                "events": [self.event.pk],
+            },
             format="json",
         )
 
@@ -137,8 +143,12 @@ class StaffAccountManagementTests(ApiTestCase):
 
         response = self.client.post(
             "/api/organizer/scanner-accounts/",
-            {"email": "gate@example.test", "password": "Gate-Pass-123!", "display_name": "Gate",
-             "events": [foreign_event.pk]},
+            {
+                "email": "gate@example.test",
+                "password": "Gate-Pass-123!",
+                "display_name": "Gate",
+                "events": [foreign_event.pk],
+            },
             format="json",
         )
 
@@ -155,7 +165,9 @@ class StaffAccountManagementTests(ApiTestCase):
     def test_organizer_can_deactivate_a_desk(self):
         desk = make_pos_account(self.organizer, events=[self.event])
 
-        response = self.client.patch(f"/api/organizer/pos-accounts/{desk.pk}/", {"is_active": False}, format="json")
+        response = self.client.patch(
+            f"/api/organizer/pos-accounts/{desk.pk}/", {"is_active": False}, format="json"
+        )
 
         self.assertEqual(response.status_code, 200, response.content)
         desk.user.refresh_from_db()

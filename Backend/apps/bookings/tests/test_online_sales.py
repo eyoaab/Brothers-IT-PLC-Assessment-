@@ -14,13 +14,19 @@ class OnlineBookingTests(ApiTestCase):
     def setUp(self):
         self.organizer = make_organizer()
         self.event = make_event(self.organizer)
-        self.regular = make_ticket_type(self.event, price="150.00", quantity=10, max_per_purchase=4, name="Regular")
+        self.regular = make_ticket_type(
+            self.event, price="150.00", quantity=10, max_per_purchase=4, name="Regular"
+        )
         self.vip = make_ticket_type(self.event, price="499.99", quantity=5, max_per_purchase=4, name="VIP")
         self.attendee = make_user()
         self.client = self.client_for(self.attendee)
 
     def book(self, *items, **extra):
-        payload = {"event": self.event.pk, "items": [{"ticket_type": t.pk, "quantity": q} for t, q in items], **extra}
+        payload = {
+            "event": self.event.pk,
+            "items": [{"ticket_type": t.pk, "quantity": q} for t, q in items],
+            **extra,
+        }
         return self.client.post("/api/bookings/", payload, format="json")
 
     def pay(self, booking_id, outcome="success"):
@@ -29,9 +35,7 @@ class OnlineBookingTests(ApiTestCase):
         return payment, result
 
     def test_total_is_computed_from_stored_prices_not_client_input(self):
-        response = self.book(
-            (self.regular, 2), (self.vip, 1), total_amount="1.00", unit_price="0.01"
-        )
+        response = self.book((self.regular, 2), (self.vip, 1), total_amount="1.00", unit_price="0.01")
 
         self.assertEqual(response.status_code, 201, response.content)
         body = response.json()
@@ -144,7 +148,8 @@ class OnlineBookingTests(ApiTestCase):
         Booking.objects.filter(pk=booking_id).update(expires_at=timezone.now() - timedelta(seconds=1))
 
         other = self.client_for(make_user()).post(
-            "/api/bookings/", {"event": self.event.pk, "items": [{"ticket_type": self.vip.pk, "quantity": 4}]},
+            "/api/bookings/",
+            {"event": self.event.pk, "items": [{"ticket_type": self.vip.pk, "quantity": 4}]},
             format="json",
         )
 

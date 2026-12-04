@@ -150,7 +150,9 @@ class Command(BaseCommand):
         check_in_ticket(scanner=scanner, code=confirmed.tickets.first().qr_token)
         self._buy_online(attendee2, summit, [line(student.pk, 1)])
         # A booking awaiting payment, and one whose payment failed.
-        booking_services.create_online_booking(customer=attendee2, event_id=jazz.pk, lines=[line(regular.pk, 1)])
+        booking_services.create_online_booking(
+            customer=attendee2, event_id=jazz.pk, lines=[line(regular.pk, 1)]
+        )
         failed = booking_services.create_online_booking(
             customer=attendee, event_id=summit.pk, lines=[line(student.pk, 2)]
         )
@@ -177,13 +179,21 @@ class Command(BaseCommand):
         approved = finance_services.request_payout(
             organizer=addis_live, payout_account=payout_account, amount=Decimal("1000.00")
         )
-        finance_services.approve_payout(payout_id=approved.pk, reviewer=admin, notes="Transferred (simulated).")
-        finance_services.request_payout(organizer=addis_live, payout_account=payout_account, amount=Decimal("500.00"))
+        finance_services.approve_payout(
+            payout_id=approved.pk, reviewer=admin, notes="Transferred (simulated)."
+        )
+        finance_services.request_payout(
+            organizer=addis_live, payout_account=payout_account, amount=Decimal("500.00")
+        )
 
     # ------------------------------------------------------------------
     def _organizer(self, email: str, name: str, admin: User) -> OrganizerProfile:
-        user = account_services.register_organizer(email=email, password=DEMO_PASSWORD, organization_name=name)
-        return account_services.approve_organizer(user.organizer_profile, reviewer=admin, notes="Demo account")
+        user = account_services.register_organizer(
+            email=email, password=DEMO_PASSWORD, organization_name=name
+        )
+        return account_services.approve_organizer(
+            user.organizer_profile, reviewer=admin, notes="Demo account"
+        )
 
     def _event(self, organizer, title, category, venue, start, *, hours, ticket_types, publish=True) -> Event:
         event = event_services.create_event(

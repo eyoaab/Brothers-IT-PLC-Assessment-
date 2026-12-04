@@ -36,7 +36,13 @@ class TicketGenerationTests(ApiTestCase):
     def test_qr_identifier_contains_no_customer_or_payment_data(self):
         payment = self.booking.payments.get()
         for ticket in self.booking.tickets.all():
-            for secret in (self.attendee.email, "Almaz", self.booking.reference, payment.reference, str(payment.amount)):
+            for secret in (
+                self.attendee.email,
+                "Almaz",
+                self.booking.reference,
+                payment.reference,
+                str(payment.amount),
+            ):
                 self.assertNotIn(secret, ticket.qr_token)
 
     def test_ticket_contains_required_details(self):
@@ -68,7 +74,9 @@ class TicketGenerationTests(ApiTestCase):
         from apps.bookings.services import create_online_booking
         from apps.core.testing import line
 
-        pending = create_online_booking(customer=self.attendee, event_id=self.event.pk, lines=[line(self.ticket_type)])
+        pending = create_online_booking(
+            customer=self.attendee, event_id=self.event.pk, lines=[line(self.ticket_type)]
+        )
 
         self.assertFalse(pending.tickets.exists())
 
@@ -113,7 +121,9 @@ class TicketValidationTests(ApiTestCase):
     def test_scanner_cannot_validate_tickets_of_unassigned_events(self):
         outsider = make_scanner_account(self.organizer, events=[make_event(self.organizer)])
 
-        response = self.client_for(outsider.user).post("/api/tickets/validate/", {"code": self.ticket.qr_token})
+        response = self.client_for(outsider.user).post(
+            "/api/tickets/validate/", {"code": self.ticket.qr_token}
+        )
 
         self.assertError(response, 403, "event_not_assigned")
         self.ticket.refresh_from_db()
@@ -161,5 +171,7 @@ class ConcurrentCheckInTests(TransactionTestCase):
         errors = [r for r in results if isinstance(r, Exception)]
         self.assertEqual(len(successes), 1)
         self.assertEqual(len(errors), 5)
-        self.assertTrue(all(isinstance(e, ConflictError) and e.error_code == "ticket_already_used" for e in errors))
+        self.assertTrue(
+            all(isinstance(e, ConflictError) and e.error_code == "ticket_already_used" for e in errors)
+        )
         self.assertEqual(TicketCheckIn.objects.filter(ticket=ticket).count(), 1)
