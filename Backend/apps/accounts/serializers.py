@@ -89,9 +89,12 @@ class LoginSerializer(TokenObtainPairSerializer):
         return data
 
 
-class LoginResponseSerializer(serializers.Serializer):
+class TokenPairSerializer(serializers.Serializer):
     access = serializers.CharField()
     refresh = serializers.CharField()
+
+
+class LoginResponseSerializer(TokenPairSerializer):
     user = UserSerializer()
 
 

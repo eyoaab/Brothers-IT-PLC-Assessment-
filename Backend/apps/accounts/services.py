@@ -1,6 +1,7 @@
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from django.utils import timezone
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
 from apps.core.exceptions import ConflictError
 
@@ -60,13 +61,32 @@ def reject_organizer(profile: OrganizerProfile, *, reviewer: User, notes: str = 
     return _review_organizer(profile, reviewer=reviewer, new_status=OrganizerStatus.REJECTED, notes=notes)
 
 
+def revoke_sessions(user: User) -> int:
+    """Blacklist every refresh token of ``user`` so all their sessions must log in again.
+
+    Access tokens are short-lived (``JWT_ACCESS_MINUTES``); inactive users are
+    additionally rejected on every request.
+    """
+    revoked = 0
+    for token in OutstandingToken.objects.filter(user=user).exclude(blacklistedtoken__isnull=False):
+        BlacklistedToken.objects.get_or_create(token=token)
+        revoked += 1
+    return revoked
+
+
+@transaction.atomic
 def change_password(user: User, *, new_password: str) -> None:
+    """Set a new password and sign the user out everywhere."""
     validate_password(new_password, user)
     user.set_password(new_password)
     user.save(update_fields=["password"])
+    revoke_sessions(user)
 
 
+@transaction.atomic
 def set_user_active(user: User, *, is_active: bool) -> User:
     user.is_active = is_active
     user.save(update_fields=["is_active"])
+    if not is_active:
+        revoke_sessions(user)
     return user

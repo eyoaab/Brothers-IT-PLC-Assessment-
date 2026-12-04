@@ -92,6 +92,19 @@ class PayoutAccountSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at"]
 
+    def validate(self, attrs):
+        request = self.context["request"]
+        provider = attrs.get("provider_name", getattr(self.instance, "provider_name", None))
+        number = attrs.get("account_number", getattr(self.instance, "account_number", None))
+        duplicates = PayoutAccount.objects.filter(
+            organizer__user=request.user, provider_name__iexact=provider, account_number=number
+        )
+        if self.instance is not None:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise serializers.ValidationError({"account_number": "This payout account is already registered."})
+        return attrs
+
 
 class PayoutRequestSerializer(serializers.ModelSerializer):
     organizer_name = serializers.CharField(source="organizer.organization_name", read_only=True)

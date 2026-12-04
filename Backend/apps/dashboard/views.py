@@ -25,7 +25,10 @@ class DashboardView(APIView):
             case Role.ADMIN:
                 data = selectors.admin_dashboard()
             case Role.ORGANIZER:
-                data = selectors.organizer_dashboard(user.organizer_profile)
+                profile = getattr(user, "organizer_profile", None)
+                if profile is None:
+                    raise ForbiddenError("This account has no organizer profile.", code="no_organizer_profile")
+                data = selectors.organizer_dashboard(profile)
             case Role.ATTENDEE:
                 data = selectors.attendee_dashboard(user)
             case Role.POINT_OF_SALE:

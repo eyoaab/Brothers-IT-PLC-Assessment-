@@ -1,6 +1,8 @@
 from django.db import connection
 from django.http import JsonResponse
 
+from .exceptions import error_body
+
 
 def health_check(request):
     """Liveness/readiness probe used by Docker. Verifies the database is reachable."""
@@ -10,6 +12,18 @@ def health_check(request):
     except Exception:
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "ok"})
+
+
+def api_not_found(request, *args, **kwargs):
+    """JSON 404 for any unknown path under ``/api/`` (instead of Django's HTML page)."""
+    return JsonResponse(
+        error_body("not_found", "Unknown API endpoint. Note that every API path ends with a slash."), status=404
+    )
+
+
+def server_error(request, *args, **kwargs):
+    """Production ``handler500``: never leak an HTML error page to API clients."""
+    return JsonResponse(error_body("server_error", "An unexpected error occurred."), status=500)
 
 
 class UserScopedQuerysetMixin:

@@ -27,6 +27,7 @@ from .serializers import (
     OrganizerRegistrationSerializer,
     ProfileUpdateSerializer,
     ReviewNotesSerializer,
+    TokenPairSerializer,
     UserSerializer,
 )
 
@@ -107,12 +108,15 @@ class MeView(APIView):
 
 
 class ChangePasswordView(APIView):
-    @extend_schema(request=ChangePasswordSerializer, responses={204: None}, tags=["auth"])
+    """Change the password. Every existing session is revoked; a fresh token pair is returned."""
+
+    @extend_schema(request=ChangePasswordSerializer, responses={200: TokenPairSerializer}, tags=["auth"])
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         services.change_password(request.user, new_password=serializer.validated_data["new_password"])
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        refresh = RefreshToken.for_user(request.user)
+        return Response({"access": str(refresh.access_token), "refresh": str(refresh)})
 
 
 @extend_schema(tags=["organizer"])

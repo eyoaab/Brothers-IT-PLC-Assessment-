@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from django.db import transaction
 
 from apps.accounts.models import OrganizerProfile, Role, User
+from apps.accounts.services import revoke_sessions
 from apps.events.models import Event
 
 from .models import PointOfSaleAccount, ScannerAccount
@@ -57,4 +58,6 @@ def update_staff_account(
         user_changes.append("password")
     if user_changes:
         account.user.save(update_fields=user_changes)
+        if password or is_active is False:
+            revoke_sessions(account.user)  # a reset or disabled login must not keep working
     return account

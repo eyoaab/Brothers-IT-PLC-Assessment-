@@ -5,14 +5,18 @@ Every error response has the same shape::
     {"error": {"code": "<machine_code>", "message": "<human text>", "details": {...}}}
 """
 
+import logging
 from typing import Any
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError
 from django.http import Http404
 from rest_framework import exceptions, status
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
+
+logger = logging.getLogger(__name__)
 
 
 class DomainError(exceptions.APIException):
@@ -76,7 +80,7 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
 
     response = exception_handler(exc, context)
     if response is None:
-        return None  # Unhandled: let Django return a 500 and log the traceback.
+        return _unhandled_error_response(exc, context)
 
     if isinstance(exc, DomainError):
         body = {"code": exc.error_code, "message": str(exc.detail), "details": exc.details}
@@ -100,3 +104,27 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
 
     response.data = {"error": body}
     return response
+
+
+def error_body(code: str, message: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
+    return {"error": {"code": code, "message": message, "details": details or {}}}
+
+
+def _unhandled_error_response(exc: Exception, context: dict[str, Any]) -> Response:
+    """Keep the error envelope even for errors no layer anticipated.
+
+    A database integrity error means a constraint caught a conflicting write
+    (e.g. a race lost to another request), so it is reported as 409. Anything
+    else is logged with its traceback and hidden behind a generic 500.
+    """
+    view = context.get("view").__class__.__name__ if context.get("view") else "unknown view"
+    if isinstance(exc, IntegrityError):
+        logger.warning("Integrity error in %s: %s", view, exc)
+        return Response(
+            error_body("conflict", "The request conflicts with existing data."), status=status.HTTP_409_CONFLICT
+        )
+    logger.exception("Unhandled error in %s", view, exc_info=exc)
+    return Response(
+        error_body("server_error", "An unexpected error occurred."),
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    )
