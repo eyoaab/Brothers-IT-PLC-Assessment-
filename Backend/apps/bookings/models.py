@@ -108,10 +108,15 @@ class BookingItem(models.Model):
     class Meta:
         ordering = ["id"]
         constraints = [
-            models.UniqueConstraint(fields=["booking", "ticket_type"], name="booking_item_unique_ticket_type"),
+            models.UniqueConstraint(
+                fields=["booking", "ticket_type"], name="booking_item_unique_ticket_type"
+            ),
             models.CheckConstraint(condition=Q(quantity__gte=1), name="booking_item_quantity_positive"),
             models.CheckConstraint(condition=Q(unit_price__gte=0), name="booking_item_price_non_negative"),
         ]
+
+    def __str__(self) -> str:
+        return f"{self.quantity} x {self.ticket_type_id} @ {self.unit_price}"
 
     @property
     def subtotal(self):
@@ -138,7 +143,11 @@ class Payment(TimeStampedModel):
     status = models.CharField(max_length=16, choices=PaymentStatus.choices, default=PaymentStatus.PENDING)
     amount = money_field()
     recorded_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="recorded_payments"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="recorded_payments",
     )
     processed_at = models.DateTimeField(null=True, blank=True)
     failure_reason = models.CharField(max_length=255, blank=True)

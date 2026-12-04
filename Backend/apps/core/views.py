@@ -7,6 +7,25 @@ def health_check(request):
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
-    except Exception:  # noqa: BLE001 - any DB failure means "not ready"
+    except Exception:
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "ok"})
+
+
+class UserScopedQuerysetMixin:
+    """For API views whose records depend on who is asking.
+
+    Subclasses implement :meth:`get_user_queryset`, which applies the
+    record-level access rules for ``request.user``. The class-level
+    ``queryset = Model.objects.none()`` only tells tooling (routers, the
+    OpenAPI generator) which model the view serves; it is what the schema
+    generator receives, because there is no real user while it runs.
+    """
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.queryset
+        return self.get_user_queryset()
+
+    def get_user_queryset(self):
+        raise NotImplementedError

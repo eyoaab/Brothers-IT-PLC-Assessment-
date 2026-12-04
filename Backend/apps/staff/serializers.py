@@ -19,7 +19,7 @@ class AssignedEventWithTicketTypesSerializer(AssignedEventSerializer):
     ticket_types = TicketTypePublicSerializer(many=True, read_only=True)
 
     class Meta(AssignedEventSerializer.Meta):
-        fields = AssignedEventSerializer.Meta.fields + ["ticket_types"]
+        fields = [*AssignedEventSerializer.Meta.fields, "ticket_types"]
         read_only_fields = fields
 
 
@@ -88,7 +88,7 @@ class StaffAccountSerializer(serializers.ModelSerializer):
 class PointOfSaleAccountSerializer(StaffAccountSerializer):
     class Meta(StaffAccountSerializer.Meta):
         model = PointOfSaleAccount
-        fields = StaffAccountSerializer.Meta.fields + ["location"]
+        fields = [*StaffAccountSerializer.Meta.fields, "location"]
 
 
 class ScannerAccountSerializer(StaffAccountSerializer):

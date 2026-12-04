@@ -8,10 +8,12 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import IsScanner, roles
+from apps.core.views import UserScopedQuerysetMixin
 from apps.staff.selectors import get_scanner_account
 
 from . import qr, selectors, services
 from .filters import CheckInFilter, TicketFilter
+from .models import Ticket, TicketCheckIn
 from .serializers import (
     CheckInSerializer,
     TicketDetailSerializer,
@@ -22,14 +24,16 @@ from .serializers import (
 
 
 @extend_schema(tags=["tickets"])
-class TicketViewSet(viewsets.ReadOnlyModelViewSet):
+class TicketViewSet(UserScopedQuerysetMixin, viewsets.ReadOnlyModelViewSet):
     """Electronic tickets. Attendees see only their own; organizers those of their events."""
+
+    queryset = Ticket.objects.none()
 
     filterset_class = TicketFilter
     search_fields = ["ticket_number", "booking__reference"]
     ordering_fields = ["created_at"]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.tickets_visible_to(self.request.user)
 
     def get_serializer_class(self):
@@ -79,8 +83,10 @@ class TicketValidationView(APIView):
 
 
 @extend_schema(tags=["scanner"])
-class CheckInListView(generics.ListAPIView):
+class CheckInListView(UserScopedQuerysetMixin, generics.ListAPIView):
     """Attendance records for the events the caller is responsible for."""
+
+    queryset = TicketCheckIn.objects.none()
 
     serializer_class = CheckInSerializer
     permission_classes = [roles(Role.SCANNER, Role.ORGANIZER, Role.ADMIN)]
@@ -88,5 +94,5 @@ class CheckInListView(generics.ListAPIView):
     search_fields = ["ticket__ticket_number", "ticket__booking__customer_name"]
     ordering_fields = ["checked_in_at"]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.check_ins_visible_to(self.request.user)

@@ -16,7 +16,10 @@ class PlatformSettings(TimeStampedModel):
     SINGLETON_ID = 1
 
     platform_fee_percent = models.DecimalField(
-        max_digits=5, decimal_places=2, default=Decimal("5.00"), help_text="Percentage of each sale kept as fee."
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("5.00"),
+        help_text="Percentage of each sale kept as fee.",
     )
     platform_fee_fixed = money_field(default=Decimal("0.00"), help_text="Fixed fee charged per ticket sold.")
     minimum_payout_amount = money_field(default=Decimal("100.00"))
@@ -33,8 +36,12 @@ class PlatformSettings(TimeStampedModel):
                 condition=Q(platform_fee_percent__gte=0, platform_fee_percent__lte=100),
                 name="platform_fee_percent_range",
             ),
-            models.CheckConstraint(condition=Q(platform_fee_fixed__gte=0), name="platform_fee_fixed_non_negative"),
-            models.CheckConstraint(condition=Q(minimum_payout_amount__gte=0), name="minimum_payout_non_negative"),
+            models.CheckConstraint(
+                condition=Q(platform_fee_fixed__gte=0), name="platform_fee_fixed_non_negative"
+            ),
+            models.CheckConstraint(
+                condition=Q(minimum_payout_amount__gte=0), name="minimum_payout_non_negative"
+            ),
         ]
 
     def __str__(self) -> str:
@@ -67,8 +74,12 @@ class FinancialTransaction(models.Model):
     organizer = models.ForeignKey(OrganizerProfile, on_delete=models.PROTECT, related_name="transactions")
     type = models.CharField(max_length=16, choices=TransactionType.choices)
     amount = money_field()
-    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, null=True, blank=True, related_name="transactions")
-    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="transactions")
+    booking = models.ForeignKey(
+        Booking, on_delete=models.PROTECT, null=True, blank=True, related_name="transactions"
+    )
+    payment = models.ForeignKey(
+        Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="transactions"
+    )
     payout_request = models.ForeignKey(
         "PayoutRequest", on_delete=models.PROTECT, null=True, blank=True, related_name="transactions"
     )
@@ -159,12 +170,18 @@ class PayoutRequest(TimeStampedModel):
     """
 
     organizer = models.ForeignKey(OrganizerProfile, on_delete=models.PROTECT, related_name="payout_requests")
-    payout_account = models.ForeignKey(PayoutAccount, on_delete=models.PROTECT, related_name="payout_requests")
+    payout_account = models.ForeignKey(
+        PayoutAccount, on_delete=models.PROTECT, related_name="payout_requests"
+    )
     amount = money_field()
     status = models.CharField(max_length=16, choices=PayoutStatus.choices, default=PayoutStatus.PENDING)
     admin_notes = models.TextField(blank=True)
     reviewed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="reviewed_payouts"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="reviewed_payouts",
     )
     reviewed_at = models.DateTimeField(null=True, blank=True)
 

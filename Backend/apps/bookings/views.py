@@ -5,11 +5,12 @@ from rest_framework.response import Response
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import IsAttendee, IsPointOfSale, roles
+from apps.core.views import UserScopedQuerysetMixin
 from apps.staff.selectors import get_pos_account
 
 from . import selectors, services
 from .filters import BookingFilter, PaymentFilter
-from .models import SalesChannel
+from .models import Booking, Payment, SalesChannel
 from .serializers import (
     BookingDetailSerializer,
     BookingSerializer,
@@ -23,12 +24,14 @@ _BOOKING_READERS = roles(Role.ADMIN, Role.ORGANIZER, Role.ATTENDEE, Role.POINT_O
 
 
 @extend_schema(tags=["bookings"])
-class BookingViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
+class BookingViewSet(UserScopedQuerysetMixin, mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     """Online bookings and booking history.
 
     Attendees create and pay their own bookings; organizers see bookings of
     their events; admins see everything.
     """
+
+    queryset = Booking.objects.none()
 
     filterset_class = BookingFilter
     search_fields = ["reference", "customer_name", "customer_email"]
@@ -39,10 +42,12 @@ class BookingViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
             return [IsAttendee()]
         return [_BOOKING_READERS()]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         queryset = selectors.bookings_visible_to(self.request.user)
         if self.action == "retrieve":
-            queryset = queryset.prefetch_related("tickets__booking__event", "tickets__booking_item__ticket_type")
+            queryset = queryset.prefetch_related(
+                "tickets__booking__event", "tickets__booking_item__ticket_type"
+            )
         return queryset
 
     def get_serializer_class(self):
@@ -82,13 +87,17 @@ class BookingViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
         return Response(self._detail(booking))
 
     def _detail(self, booking):
-        booking = selectors.bookings_visible_to(self.request.user).prefetch_related("tickets").get(pk=booking.pk)
+        booking = (
+            selectors.bookings_visible_to(self.request.user).prefetch_related("tickets").get(pk=booking.pk)
+        )
         return BookingDetailSerializer(booking, context=self.get_serializer_context()).data
 
 
 @extend_schema(tags=["bookings"])
-class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
+class PaymentViewSet(UserScopedQuerysetMixin, viewsets.ReadOnlyModelViewSet):
     """Payment history. ``simulate`` plays the role of the payment gateway."""
+
+    queryset = Payment.objects.none()
 
     serializer_class = PaymentSerializer
     filterset_class = PaymentFilter
@@ -99,7 +108,7 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
             return [IsAttendee()]
         return [_BOOKING_READERS()]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.payments_visible_to(self.request.user)
 
     @extend_schema(request=SimulatePaymentSerializer, responses=PaymentSerializer)
@@ -117,9 +126,11 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 @extend_schema(tags=["pos"])
-class PosSaleViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
+class PosSaleViewSet(UserScopedQuerysetMixin, mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     """Point-of-sale cash sales. A POS account sees only its own sales;
     organizers see POS sales of their events; admins see all."""
+
+    queryset = Booking.objects.none()
 
     filterset_class = BookingFilter
     search_fields = ["reference", "customer_name", "customer_email"]
@@ -130,7 +141,7 @@ class PosSaleViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
             return [IsPointOfSale()]
         return [roles(Role.ADMIN, Role.ORGANIZER, Role.POINT_OF_SALE)()]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.bookings_visible_to(self.request.user).filter(channel=SalesChannel.POINT_OF_SALE)
 
     def get_serializer_class(self):

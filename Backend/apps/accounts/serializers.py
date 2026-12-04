@@ -121,7 +121,7 @@ class AdminOrganizerSerializer(OrganizerProfileSerializer):
     user = UserSerializer(read_only=True)
 
     class Meta(OrganizerProfileSerializer.Meta):
-        fields = OrganizerProfileSerializer.Meta.fields + ["user"]
+        fields = [*OrganizerProfileSerializer.Meta.fields, "user"]
         read_only_fields = fields
 
 

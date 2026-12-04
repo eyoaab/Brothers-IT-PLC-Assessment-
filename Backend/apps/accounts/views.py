@@ -182,4 +182,3 @@ class AdminUserViewSet(mixins.UpdateModelMixin, viewsets.ReadOnlyModelViewSet):
         serializer.is_valid(raise_exception=True)
         services.set_user_active(user, is_active=serializer.validated_data["is_active"])
         return Response(UserSerializer(user).data)
-

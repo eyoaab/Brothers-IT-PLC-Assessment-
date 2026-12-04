@@ -81,7 +81,9 @@ def _fail_open_payments(booking: Booking, *, reason: str, at: datetime) -> None:
     )
 
 
-def _close_pending_booking(booking: Booking, inventory: Inventory, *, status: str, reason: str, at: datetime) -> None:
+def _close_pending_booking(
+    booking: Booking, inventory: Inventory, *, status: str, reason: str, at: datetime
+) -> None:
     """Move a pending booking to a terminal state and give its tickets back."""
     _release_hold(booking, inventory)
     booking.status = status
@@ -154,7 +156,9 @@ def _build_items(
                 code="insufficient_inventory",
                 details={"ticket_type": ticket_type.pk, "available": ticket_type.quantity_available},
             )
-        items.append(BookingItem(ticket_type=ticket_type, quantity=line.quantity, unit_price=ticket_type.price))
+        items.append(
+            BookingItem(ticket_type=ticket_type, quantity=line.quantity, unit_price=ticket_type.price)
+        )
         total += ticket_type.price * line.quantity
     return items, to_money(total)
 
@@ -262,10 +266,14 @@ def simulate_payment_result(*, payment_id: int, customer: User, succeed: bool) -
             failure_reason = "The booking is no longer awaiting payment."
         elif booking.is_hold_expired:
             failure_reason = "The reservation expired before the payment completed."
-            _close_pending_booking(booking, inventory, status=BookingStatus.EXPIRED, reason=failure_reason, at=now)
+            _close_pending_booking(
+                booking, inventory, status=BookingStatus.EXPIRED, reason=failure_reason, at=now
+            )
         elif event.status != EventStatus.PUBLISHED:
             failure_reason = "The event is no longer on sale."
-            _close_pending_booking(booking, inventory, status=BookingStatus.CANCELLED, reason=failure_reason, at=now)
+            _close_pending_booking(
+                booking, inventory, status=BookingStatus.CANCELLED, reason=failure_reason, at=now
+            )
 
         if failure_reason:
             payment.status = PaymentStatus.FAILED
@@ -304,9 +312,15 @@ def cancel_pending_booking(*, booking_id: int, customer: User) -> Booking:
         _, inventory = _lock_event_inventory(booking.event_id)
         booking = Booking.objects.select_for_update().prefetch_related("items").get(pk=booking.pk)
         if booking.status != BookingStatus.PENDING:
-            raise ConflictError("Only bookings awaiting payment can be cancelled.", code="booking_not_cancellable")
+            raise ConflictError(
+                "Only bookings awaiting payment can be cancelled.", code="booking_not_cancellable"
+            )
         _close_pending_booking(
-            booking, inventory, status=BookingStatus.CANCELLED, reason="Booking cancelled by customer.", at=now
+            booking,
+            inventory,
+            status=BookingStatus.CANCELLED,
+            reason="Booking cancelled by customer.",
+            at=now,
         )
         _save_inventory(inventory)
     return booking

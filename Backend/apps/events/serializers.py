@@ -46,8 +46,20 @@ class TicketTypeManageSerializer(TicketTypePublicSerializer):
     max_per_purchase = serializers.IntegerField(min_value=1, max_value=100, default=10)
 
     class Meta(TicketTypePublicSerializer.Meta):
-        fields = TicketTypePublicSerializer.Meta.fields + ["quantity_total", "quantity_sold", "quantity_reserved"]
-        read_only_fields = ["id", "event", "quantity_sold", "quantity_reserved", "quantity_available", "is_on_sale"]
+        fields = [
+            *TicketTypePublicSerializer.Meta.fields,
+            "quantity_total",
+            "quantity_sold",
+            "quantity_reserved",
+        ]
+        read_only_fields = [
+            "id",
+            "event",
+            "quantity_sold",
+            "quantity_reserved",
+            "quantity_available",
+            "is_on_sale",
+        ]
 
     def validate(self, attrs):
         event = self.context["event"]
@@ -63,7 +75,9 @@ class TicketTypeManageSerializer(TicketTypePublicSerializer):
             if self.instance:
                 clash = clash.exclude(pk=self.instance.pk)
             if clash.exists():
-                raise serializers.ValidationError({"name": "This event already has a ticket type with that name."})
+                raise serializers.ValidationError(
+                    {"name": "This event already has a ticket type with that name."}
+                )
         return attrs
 
 
@@ -92,7 +106,15 @@ class EventSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "status", "organizer", "published_at", "cancelled_at", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "status",
+            "organizer",
+            "published_at",
+            "cancelled_at",
+            "created_at",
+            "updated_at",
+        ]
 
     @extend_schema_field(serializers.DecimalField(max_digits=12, decimal_places=2, allow_null=True))
     def get_min_price(self, obj: Event) -> Decimal | None:
@@ -121,5 +143,5 @@ class EventDetailSerializer(EventSerializer):
     ticket_types = TicketTypePublicSerializer(many=True, read_only=True)
 
     class Meta(EventSerializer.Meta):
-        fields = EventSerializer.Meta.fields + ["ticket_types"]
-        read_only_fields = EventSerializer.Meta.read_only_fields + ["ticket_types"]
+        fields = [*EventSerializer.Meta.fields, "ticket_types"]
+        read_only_fields = [*EventSerializer.Meta.read_only_fields, "ticket_types"]

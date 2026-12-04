@@ -12,7 +12,13 @@ from django.utils import timezone
 from apps.accounts.models import OrganizerProfile, OrganizerStatus, Role, User
 from apps.bookings.models import Booking, BookingItem, BookingStatus, SalesChannel
 from apps.events.models import Event, EventStatus
-from apps.finance.models import FinancialTransaction, PayoutRequest, PayoutStatus, PlatformSettings, TransactionType
+from apps.finance.models import (
+    FinancialTransaction,
+    PayoutRequest,
+    PayoutStatus,
+    PlatformSettings,
+    TransactionType,
+)
 from apps.finance.selectors import get_organizer_balance
 from apps.staff.models import PointOfSaleAccount, ScannerAccount
 from apps.tickets.models import TicketCheckIn
@@ -28,7 +34,9 @@ def _sales_by_channel(confirmed_bookings: QuerySet[Booking]) -> dict[str, dict[s
     """Bookings, tickets and amount per sales channel (two grouped queries)."""
     amounts = {
         row["channel"]: row
-        for row in confirmed_bookings.order_by().values("channel").annotate(bookings=Count("id"), amount=Sum("total_amount"))
+        for row in confirmed_bookings.order_by()
+        .values("channel")
+        .annotate(bookings=Count("id"), amount=Sum("total_amount"))
     }
     tickets = {
         row["booking__channel"]: row["tickets"]
@@ -48,9 +56,15 @@ def _sales_by_channel(confirmed_bookings: QuerySet[Booking]) -> dict[str, dict[s
 
 
 def _payout_summary(payouts: QuerySet[PayoutRequest]) -> dict[str, dict[str, Any]]:
-    rows = {row["status"]: row for row in payouts.order_by().values("status").annotate(count=Count("id"), amount=Sum("amount"))}
+    rows = {
+        row["status"]: row
+        for row in payouts.order_by().values("status").annotate(count=Count("id"), amount=Sum("amount"))
+    }
     return {
-        status: {"count": rows.get(status, {}).get("count", 0), "amount": rows.get(status, {}).get("amount") or ZERO}
+        status: {
+            "count": rows.get(status, {}).get("count", 0),
+            "amount": rows.get(status, {}).get("amount") or ZERO,
+        }
         for status in PayoutStatus.values
     }
 
@@ -74,7 +88,9 @@ def organizer_dashboard(organizer: OrganizerProfile) -> dict[str, Any]:
         "organizer_status": organizer.status,
         "events": _event_counts(Event.objects.filter(organizer=organizer)),
         "tickets_sold": sum(channel["tickets"] for channel in sales.values()),
-        "tickets_checked_in": TicketCheckIn.objects.filter(ticket__booking__event__organizer=organizer).count(),
+        "tickets_checked_in": TicketCheckIn.objects.filter(
+            ticket__booking__event__organizer=organizer
+        ).count(),
         "online_sales": sales[SalesChannel.ONLINE],
         "pos_sales": sales[SalesChannel.POINT_OF_SALE],
         "gross_revenue": balance.gross_revenue,
@@ -120,12 +136,16 @@ def attendee_dashboard(user: User) -> dict[str, Any]:
         "currency": PlatformSettings.load().currency,
         "bookings": {
             status: count
-            for status, count in bookings.order_by().values("status").annotate(count=Count("id")).values_list(
-                "status", "count"
-            )
+            for status, count in bookings.order_by()
+            .values("status")
+            .annotate(count=Count("id"))
+            .values_list("status", "count")
         },
         "tickets": _sum(BookingItem.objects.filter(booking__in=confirmed), "quantity", 0),
-        "upcoming_events": confirmed.filter(event__start_at__gte=timezone.now()).values("event").distinct().count(),
+        "upcoming_events": confirmed.filter(event__start_at__gte=timezone.now())
+        .values("event")
+        .distinct()
+        .count(),
         "total_spent": _sum(confirmed, "total_amount"),
     }
 
@@ -167,11 +187,17 @@ def scanner_dashboard(account: ScannerAccount) -> dict[str, Any]:
 
 def event_statistics(event: Event) -> dict[str, Any]:
     """Sales and attendance per ticket type of one event."""
-    confirmed_items = BookingItem.objects.filter(booking__event=event, booking__status=BookingStatus.CONFIRMED)
+    confirmed_items = BookingItem.objects.filter(
+        booking__event=event, booking__status=BookingStatus.CONFIRMED
+    )
     revenue_by_type = {
         row["ticket_type"]: row
-        for row in confirmed_items.order_by().values("ticket_type").annotate(
-            revenue=Sum(F("unit_price") * F("quantity"), output_field=DecimalField(max_digits=14, decimal_places=2)),
+        for row in confirmed_items.order_by()
+        .values("ticket_type")
+        .annotate(
+            revenue=Sum(
+                F("unit_price") * F("quantity"), output_field=DecimalField(max_digits=14, decimal_places=2)
+            ),
         )
     }
     checked_in_by_type = dict(

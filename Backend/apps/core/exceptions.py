@@ -84,12 +84,16 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
         body = {
             "code": "validation_error",
             "message": "The submitted data is invalid.",
-            "details": response.data if isinstance(response.data, dict) else {"non_field_errors": response.data},
+            "details": response.data
+            if isinstance(response.data, dict)
+            else {"non_field_errors": response.data},
         }
     else:
         detail = response.data.get("detail", "") if isinstance(response.data, dict) else response.data
         body = {
-            "code": _first_code(exc.get_codes(), "error") if isinstance(exc, exceptions.APIException) else "error",
+            "code": _first_code(exc.get_codes(), "error")
+            if isinstance(exc, exceptions.APIException)
+            else "error",
             "message": str(detail),
             "details": {},
         }

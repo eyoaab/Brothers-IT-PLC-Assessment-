@@ -172,6 +172,14 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": "/api/",
+    "ENUM_NAME_OVERRIDES": {
+        "OrganizerStatusEnum": "apps.accounts.models.OrganizerStatus",
+        "EventStatusEnum": "apps.events.models.EventStatus",
+        "BookingStatusEnum": "apps.bookings.models.BookingStatus",
+        "PaymentStatusEnum": "apps.bookings.models.PaymentStatus",
+        "TicketStatusEnum": "apps.tickets.models.TicketStatus",
+        "PayoutStatusEnum": "apps.finance.models.PayoutStatus",
+    },
 }
 
 # --- Business configuration -------------------------------------------------

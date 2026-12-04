@@ -51,7 +51,9 @@ class BookingSerializer(serializers.ModelSerializer):
     event = BookingEventSerializer(read_only=True)
     items = BookingItemSerializer(many=True, read_only=True)
     payments = PaymentSerializer(many=True, read_only=True)
-    point_of_sale_name = serializers.CharField(source="point_of_sale.display_name", read_only=True, default=None)
+    point_of_sale_name = serializers.CharField(
+        source="point_of_sale.display_name", read_only=True, default=None
+    )
     ticket_count = serializers.IntegerField(read_only=True)
 
     class Meta:
@@ -83,7 +85,7 @@ class BookingDetailSerializer(BookingSerializer):
     tickets = TicketSerializer(many=True, read_only=True)
 
     class Meta(BookingSerializer.Meta):
-        fields = BookingSerializer.Meta.fields + ["tickets"]
+        fields = [*BookingSerializer.Meta.fields, "tickets"]
         read_only_fields = fields
 
 

@@ -34,7 +34,9 @@ def calculate_platform_fee(*, gross: Decimal, ticket_count: int, platform: Platf
     return min(percentage_part + fixed_part, to_money(gross))
 
 
-def record_ticket_sale(*, booking: Booking, payment: Payment) -> tuple[FinancialTransaction, FinancialTransaction]:
+def record_ticket_sale(
+    *, booking: Booking, payment: Payment
+) -> tuple[FinancialTransaction, FinancialTransaction]:
     """Write the ledger entries for a paid booking. Must run in the confirming transaction.
 
     The fee is computed with the settings in force *at the time of sale* and
@@ -71,7 +73,9 @@ def _lock_organizer(organizer_id: int) -> OrganizerProfile:
     return OrganizerProfile.objects.select_for_update().get(pk=organizer_id)
 
 
-def request_payout(*, organizer: OrganizerProfile, payout_account: PayoutAccount, amount: Decimal) -> PayoutRequest:
+def request_payout(
+    *, organizer: OrganizerProfile, payout_account: PayoutAccount, amount: Decimal
+) -> PayoutRequest:
     amount = to_money(amount)
     with transaction.atomic():
         organizer = _lock_organizer(organizer.pk)

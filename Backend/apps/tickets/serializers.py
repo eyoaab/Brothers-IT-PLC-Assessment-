@@ -53,10 +53,12 @@ class TicketSerializer(serializers.ModelSerializer):
 
 
 class TicketDetailSerializer(TicketSerializer):
-    qr_svg = serializers.SerializerMethodField(help_text="QR code as an SVG data URI, ready for an <img> tag.")
+    qr_svg = serializers.SerializerMethodField(
+        help_text="QR code as an SVG data URI, ready for an <img> tag."
+    )
 
     class Meta(TicketSerializer.Meta):
-        fields = TicketSerializer.Meta.fields + ["qr_svg"]
+        fields = [*TicketSerializer.Meta.fields, "qr_svg"]
         read_only_fields = fields
 
     def get_qr_svg(self, obj: Ticket) -> str:
@@ -84,5 +86,14 @@ class CheckInSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = TicketCheckIn
-        fields = ["id", "ticket_number", "ticket_type", "holder_name", "event", "event_title", "scanner", "checked_in_at"]
+        fields = [
+            "id",
+            "ticket_number",
+            "ticket_type",
+            "holder_name",
+            "event",
+            "event_title",
+            "scanner",
+            "checked_in_at",
+        ]
         read_only_fields = fields

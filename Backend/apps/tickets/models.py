@@ -27,11 +27,15 @@ class TicketStatus(models.TextChoices):
 class Ticket(TimeStampedModel):
     """One admission. Issued only when its booking is confirmed (paid)."""
 
-    ticket_number = models.CharField(max_length=20, unique=True, default=generate_ticket_number, editable=False)
+    ticket_number = models.CharField(
+        max_length=20, unique=True, default=generate_ticket_number, editable=False
+    )
     qr_token = models.CharField(max_length=64, unique=True, default=generate_qr_token, editable=False)
     booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="tickets")
     booking_item = models.ForeignKey(BookingItem, on_delete=models.PROTECT, related_name="tickets")
-    status = models.CharField(max_length=16, choices=TicketStatus.choices, default=TicketStatus.VALID, db_index=True)
+    status = models.CharField(
+        max_length=16, choices=TicketStatus.choices, default=TicketStatus.VALID, db_index=True
+    )
 
     class Meta:
         ordering = ["id"]

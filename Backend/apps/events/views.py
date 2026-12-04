@@ -8,6 +8,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdmin, IsApprovedOrganizer
+from apps.core.views import UserScopedQuerysetMixin
 
 from . import selectors, services
 from .filters import EventFilter
@@ -22,6 +23,7 @@ from .serializers import (
 
 @extend_schema(tags=["events"])
 class EventViewSet(
+    UserScopedQuerysetMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
@@ -33,6 +35,8 @@ class EventViewSet(
     Search by title with ``?search=``; filter with ``category``, ``date_from``,
     ``date_to``, ``status`` and ``mine=true``.
     """
+
+    queryset = Event.objects.none()
 
     parser_classes = [JSONParser, MultiPartParser, FormParser]
     filterset_class = EventFilter
@@ -47,7 +51,7 @@ class EventViewSet(
             return [(IsAdmin | IsApprovedOrganizer)()]
         return [IsApprovedOrganizer()]
 
-    def get_queryset(self) -> QuerySet[Event]:
+    def get_user_queryset(self) -> QuerySet[Event]:
         user = self.request.user
         if self.action == "list":
             return selectors.events_visible_to(user).with_ticket_summary()
@@ -57,7 +61,9 @@ class EventViewSet(
             queryset = selectors.events_managed_by(user)
         else:
             queryset = selectors.events_owned_by(user)
-        return queryset.prefetch_related(Prefetch("ticket_types", queryset=TicketType.objects.order_by("price")))
+        return queryset.prefetch_related(
+            Prefetch("ticket_types", queryset=TicketType.objects.order_by("price"))
+        )
 
     def get_serializer_class(self):
         return EventSerializer if self.action == "list" else EventDetailSerializer
@@ -84,9 +90,11 @@ class EventViewSet(
 
 
 @extend_schema(tags=["events"])
-class TicketTypeViewSet(viewsets.ModelViewSet):
+class TicketTypeViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
     """Ticket types of one event. Anyone who can see the event can list them;
     only the owning organizer can create, change or delete them."""
+
+    queryset = TicketType.objects.none()
 
     pagination_class = None
     filter_backends: list = []
@@ -110,9 +118,12 @@ class TicketTypeViewSet(viewsets.ModelViewSet):
 
     def _user_manages_event(self) -> bool:
         user = self.request.user
-        return user.is_authenticated and selectors.events_managed_by(user).filter(pk=self.get_event().pk).exists()
+        return (
+            user.is_authenticated
+            and selectors.events_managed_by(user).filter(pk=self.get_event().pk).exists()
+        )
 
-    def get_queryset(self) -> QuerySet[TicketType]:
+    def get_user_queryset(self) -> QuerySet[TicketType]:
         return self.get_event().ticket_types.order_by("price", "id")
 
     def get_serializer_class(self):

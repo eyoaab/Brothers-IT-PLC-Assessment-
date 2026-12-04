@@ -7,10 +7,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsAdmin, IsApprovedOrganizer
+from apps.core.views import UserScopedQuerysetMixin
 
 from . import selectors, services
 from .filters import FinancialTransactionFilter, PayoutRequestFilter
-from .models import PayoutAccount, PlatformSettings
+from .models import FinancialTransaction, PayoutAccount, PayoutRequest, PlatformSettings
 from .serializers import (
     BalanceSerializer,
     FinancialTransactionSerializer,
@@ -43,20 +44,23 @@ class OrganizerBalanceView(APIView):
 
 
 @extend_schema(tags=["organizer"])
-class OrganizerTransactionListView(generics.ListAPIView):
+class OrganizerTransactionListView(UserScopedQuerysetMixin, generics.ListAPIView):
     """The organizer's ledger: sales, platform fees and payouts."""
+
+    queryset = FinancialTransaction.objects.none()
 
     permission_classes = [IsApprovedOrganizer]
     serializer_class = FinancialTransactionSerializer
     filterset_class = FinancialTransactionFilter
     ordering_fields = ["created_at", "amount"]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.transactions_visible_to(self.request.user)
 
 
 @extend_schema(tags=["organizer"])
 class PayoutAccountViewSet(
+    UserScopedQuerysetMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
@@ -65,12 +69,14 @@ class PayoutAccountViewSet(
 ):
     """Registered payout destinations. Deactivate instead of deleting: payouts reference them."""
 
+    queryset = PayoutAccount.objects.none()
+
     permission_classes = [IsApprovedOrganizer]
     serializer_class = PayoutAccountSerializer
     pagination_class = None
     http_method_names = ["get", "post", "patch", "head", "options"]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return PayoutAccount.objects.filter(organizer__user=self.request.user)
 
     def perform_create(self, serializer):
@@ -85,15 +91,17 @@ class PayoutAccountViewSet(
 
 
 @extend_schema(tags=["organizer"])
-class OrganizerPayoutViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
+class OrganizerPayoutViewSet(UserScopedQuerysetMixin, mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     """Submit payout requests and review their history."""
+
+    queryset = PayoutRequest.objects.none()
 
     permission_classes = [IsApprovedOrganizer]
     serializer_class = PayoutRequestSerializer
     filterset_class = PayoutRequestFilter
     ordering_fields = ["created_at", "amount"]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.payout_requests_visible_to(self.request.user)
 
     @extend_schema(request=PayoutRequestCreateSerializer, responses={201: PayoutRequestSerializer})
@@ -119,8 +127,10 @@ class OrganizerPayoutViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelView
 
 
 @extend_schema(tags=["admin"])
-class AdminPayoutViewSet(viewsets.ReadOnlyModelViewSet):
+class AdminPayoutViewSet(UserScopedQuerysetMixin, viewsets.ReadOnlyModelViewSet):
     """All organizers' payout requests, with approval and rejection."""
+
+    queryset = PayoutRequest.objects.none()
 
     permission_classes = [IsAdmin]
     serializer_class = PayoutRequestSerializer
@@ -128,7 +138,7 @@ class AdminPayoutViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ["organizer__organization_name"]
     ordering_fields = ["created_at", "amount"]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.payout_requests_visible_to(self.request.user)
 
     @extend_schema(request=PayoutReviewSerializer, responses=PayoutRequestSerializer)
@@ -153,8 +163,10 @@ class AdminPayoutViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 @extend_schema(tags=["admin"])
-class AdminTransactionListView(generics.ListAPIView):
+class AdminTransactionListView(UserScopedQuerysetMixin, generics.ListAPIView):
     """The financial activity of every organizer."""
+
+    queryset = FinancialTransaction.objects.none()
 
     permission_classes = [IsAdmin]
     serializer_class = FinancialTransactionSerializer
@@ -162,7 +174,7 @@ class AdminTransactionListView(generics.ListAPIView):
     search_fields = ["organizer__organization_name", "booking__reference"]
     ordering_fields = ["created_at", "amount"]
 
-    def get_queryset(self):
+    def get_user_queryset(self):
         return selectors.transactions_visible_to(self.request.user)
 
 

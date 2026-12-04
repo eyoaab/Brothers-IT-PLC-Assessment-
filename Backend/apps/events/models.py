@@ -116,7 +116,9 @@ class TicketType(TimeStampedModel):
             models.CheckConstraint(
                 condition=Q(sale_end_at__gt=F("sale_start_at")), name="ticket_type_sale_end_after_start"
             ),
-            models.CheckConstraint(condition=Q(max_per_purchase__gte=1), name="ticket_type_max_per_purchase_min_1"),
+            models.CheckConstraint(
+                condition=Q(max_per_purchase__gte=1), name="ticket_type_max_per_purchase_min_1"
+            ),
         ]
 
     def __str__(self) -> str:
