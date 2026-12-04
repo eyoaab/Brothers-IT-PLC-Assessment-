@@ -1,54 +1,56 @@
 # Brothers IT PLC — Ticket Sales and Event Booking
 
-Starter workspace for the full-stack developer assessment. The backend and
-frontend each have their own Docker Compose file and environment template.
+Full-stack assessment project: a Django REST Framework API (`Backend/`) and a
+React + TypeScript frontend (`Front End/`), backed by PostgreSQL and run with
+Docker Compose. Nothing needs to be installed locally except Docker.
 
-## Start the backend
+## Run the whole application
 
-In one terminal, from the repository root:
+From the repository root:
 
 ```sh
-cd Backend
-cp .env.example .env
+cp Backend/.env.example Backend/.env      # optional; defaults work locally
 docker compose up --build
 ```
 
-The backend API is at <http://localhost:8000>, Swagger UI at
-<http://localhost:8000/api/docs/>, and Django admin at
-<http://localhost:8000/admin/>. Database migrations run when the backend
-container starts.
+| Service | URL |
+|---|---|
+| Frontend | <http://localhost:5173> |
+| API | <http://localhost:8000/api/> |
+| Swagger UI (API docs) | <http://localhost:8000/api/docs/> |
+| Django admin | <http://localhost:8000/admin/> |
 
-Create an administrator in another terminal:
+Database migrations are applied automatically when the backend starts. In a
+second terminal:
 
 ```sh
-cd Backend
+# Load demo users for every role, events, bookings, tickets and payouts
+docker compose exec backend python manage.py seed_demo_data
+
+# Or create your own administrator
 docker compose exec backend python manage.py createsuperuser
 ```
 
-## Start the frontend
+Demo accounts (password `Demo@12345`): `admin@demo.test`,
+`organizer@demo.test`, `attendee@demo.test`, `pos@demo.test`,
+`scanner@demo.test` — see the backend README for the full list.
 
-In a second terminal, from the repository root:
-
-```sh
-cd "Front End"
-cp .env.example .env
-docker compose up --build
-```
-
-The frontend is at <http://localhost:5173>. Keep the backend stack running so
-the frontend can reach its API.
-
-## Run tests
-
-Run each command from its corresponding directory:
+## Run the tests
 
 ```sh
-# In Backend/
-docker compose exec backend python manage.py test
-
-# In Front End/
+docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test
 docker compose exec frontend npm run test -- --run
 ```
 
-This is the initial development scaffold; the assessment features, demo data,
-and role test accounts are not implemented yet.
+Backend tests run against PostgreSQL, including the concurrency tests.
+
+## Run services separately
+
+`Backend/` and `Front End/` each have their own `docker-compose.yml` if you
+prefer to start them independently (`cd Backend && docker compose up --build`,
+then `cd "Front End" && docker compose up --build`).
+
+## Documentation
+
+* [Backend README](Backend/README.md): setup, architecture, database design,
+  concurrency and financial design, API reference, known limitations.
