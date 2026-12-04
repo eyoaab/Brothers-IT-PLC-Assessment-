@@ -83,7 +83,7 @@ a check-in, and approved and pending payouts. Running it again does nothing.
 docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test
 ```
 
-The suite (153 tests) runs against **PostgreSQL**, including the concurrency
+The suite (159 tests) runs against **PostgreSQL**, including the concurrency
 tests, which start real threads with separate database connections. Linting:
 `ruff check . && ruff format --check .` (configured in `pyproject.toml`).
 
@@ -367,9 +367,25 @@ backend`); set the SMTP variables in `.env` to send real mail.
 
 ## 5. API reference
 
-Full, interactive documentation: **<http://localhost:8000/api/docs/>**. All
-list endpoints are paginated (`?page=`, `?page_size=` up to 100) and most
-support `?search=`, `?ordering=` and field filters.
+Full, interactive documentation: **<http://localhost:8000/api/docs/>**. Most
+list endpoints support `?search=`, `?ordering=` and field filters.
+
+**Pagination.** Every list endpoint is paginated (the CSV exports stream the
+whole result instead). `?page=` selects a page (`?page=last` works too),
+`?page_size=` sets its size (default 20, max 100). Every list has a stable,
+unique sort order, so walking the pages never repeats or skips a record.
+
+```json
+{
+  "count": 57, "total_pages": 3, "page": 2, "page_size": 20,
+  "next": "http://localhost:8000/api/events/?page=3",
+  "previous": "http://localhost:8000/api/events/?page=1",
+  "results": [ ... ]
+}
+```
+
+A page past the end, or a non-numeric page, returns
+`404 {"error": {"code": "invalid_page", "details": {"page", "total_pages"}}}`.
 
 | Method | Endpoint | Who | Purpose |
 |---|---|---|---|

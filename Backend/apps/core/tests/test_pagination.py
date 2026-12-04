@@ -2,7 +2,6 @@ import warnings
 from datetime import timedelta
 
 from django.core.paginator import UnorderedObjectListWarning
-from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.core.testing import (
@@ -23,16 +22,18 @@ ENVELOPE = {"count", "total_pages", "page", "page_size", "next", "previous", "re
 class PaginationEnvelopeTests(ApiTestCase):
     def setUp(self):
         organizer = make_organizer()
-        start = timezone.now() + timedelta(days=10)
         self.events = [
-            make_event(organizer, title=f"Event {n:02d}", start_at=start + timedelta(hours=n)) for n in range(25)
+            make_event(organizer, title=f"Event {n:02d}", starts_in=timedelta(days=10, hours=n))
+            for n in range(25)
         ]
 
     def test_first_page_describes_the_whole_list(self):
         body = self.client.get("/api/events/").json()
 
         self.assertEqual(set(body), ENVELOPE)
-        self.assertEqual((body["count"], body["total_pages"], body["page"], body["page_size"]), (25, 2, 1, 20))
+        self.assertEqual(
+            (body["count"], body["total_pages"], body["page"], body["page_size"]), (25, 2, 1, 20)
+        )
         self.assertEqual(len(body["results"]), 20)
         self.assertIsNone(body["previous"])
         self.assertIn("page=2", body["next"])
