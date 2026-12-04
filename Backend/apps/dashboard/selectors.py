@@ -94,6 +94,7 @@ def organizer_dashboard(organizer: OrganizerProfile) -> dict[str, Any]:
         "online_sales": sales[SalesChannel.ONLINE],
         "pos_sales": sales[SalesChannel.POINT_OF_SALE],
         "gross_revenue": balance.gross_revenue,
+        "refunds": balance.refunds,
         "platform_fees": balance.platform_fees,
         "net_income": balance.net_income,
         "payouts": _payout_summary(PayoutRequest.objects.filter(organizer=organizer)),
@@ -121,8 +122,12 @@ def admin_dashboard() -> dict[str, Any]:
         "tickets_sold": sum(channel["tickets"] for channel in sales.values()),
         "online_sales": sales[SalesChannel.ONLINE],
         "pos_sales": sales[SalesChannel.POINT_OF_SALE],
-        "total_revenue": _sum(ledger.filter(type=TransactionType.TICKET_SALE), "amount"),
-        "total_platform_fees": -_sum(ledger.filter(type=TransactionType.PLATFORM_FEE), "amount"),
+        # Revenue and fees are net of refunds (a refund reverses both).
+        "total_revenue": _sum(ledger.filter(type__in=[TransactionType.TICKET_SALE, TransactionType.REFUND]), "amount"),
+        "total_refunds": -_sum(ledger.filter(type=TransactionType.REFUND), "amount"),
+        "total_platform_fees": -_sum(
+            ledger.filter(type__in=[TransactionType.PLATFORM_FEE, TransactionType.FEE_REFUND]), "amount"
+        ),
         "total_paid_out": -_sum(ledger.filter(type=TransactionType.PAYOUT), "amount"),
         "payouts": _payout_summary(PayoutRequest.objects.all()),
     }

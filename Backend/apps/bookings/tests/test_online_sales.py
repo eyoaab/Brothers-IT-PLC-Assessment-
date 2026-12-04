@@ -167,12 +167,15 @@ class OnlineBookingTests(ApiTestCase):
         self.regular.refresh_from_db()
         self.assertEqual(self.regular.quantity_reserved, 0)
 
-    def test_event_cancelled_after_booking_fails_the_payment(self):
+    def test_cancelling_the_event_closes_unpaid_bookings_and_their_payments(self):
         booking_id = self.book((self.regular, 1)).json()["id"]
         payment_id = self.client.post(f"/api/bookings/{booking_id}/payments/").json()["id"]
         self.client_for(self.organizer.user).post(f"/api/events/{self.event.pk}/cancel/")
 
         result = self.client.post(f"/api/payments/{payment_id}/simulate/", {"outcome": "success"})
 
-        self.assertEqual(result.json()["status"], PaymentStatus.FAILED)
-        self.assertFalse(Payment.objects.filter(status=PaymentStatus.SUCCEEDED).exists())
+        self.assertError(result, 409, "payment_already_processed")
+        self.assertEqual(Booking.objects.get(pk=booking_id).status, BookingStatus.CANCELLED)
+        self.assertEqual(Payment.objects.get(pk=payment_id).status, PaymentStatus.FAILED)
+        self.regular.refresh_from_db()
+        self.assertEqual(self.regular.quantity_reserved, 0)
