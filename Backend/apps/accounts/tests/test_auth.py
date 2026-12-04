@@ -118,7 +118,9 @@ class LoginLogoutTests(ApiTestCase):
         auth = {"HTTP_AUTHORIZATION": f"Bearer {old['access']}"}
 
         changed = self.client.post(
-            "/api/auth/change-password/", {"current_password": PASSWORD, "new_password": "An0ther-Pass!"}, **auth
+            "/api/auth/change-password/",
+            {"current_password": PASSWORD, "new_password": "An0ther-Pass!"},
+            **auth,
         )
         old_refresh = self.client.post("/api/auth/refresh/", {"refresh": old["refresh"]})
         new_refresh = self.client.post("/api/auth/refresh/", {"refresh": changed.json()["refresh"]})

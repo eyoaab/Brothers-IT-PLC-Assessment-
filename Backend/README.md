@@ -29,7 +29,7 @@ cd Backend && docker compose up --build
 | API | <http://localhost:8000/api/> |
 | Swagger UI | <http://localhost:8000/api/docs/> |
 | ReDoc | <http://localhost:8000/api/redoc/> |
-| OpenAPI schema (YAML) | <http://localhost:8000/api/schema/> |
+| OpenAPI schema (YAML) | <http://localhost:8000/api/schema/> — also committed as [`docs/openapi.yaml`](docs/openapi.yaml) |
 | Django admin | <http://localhost:8000/admin/> |
 | Frontend (root compose) | <http://localhost:5173/> |
 
@@ -83,11 +83,16 @@ a check-in, and approved and pending payouts. Running it again does nothing.
 docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test
 ```
 
-The suite (120 tests) runs against **PostgreSQL**, including the concurrency
+The suite (132 tests) runs against **PostgreSQL**, including the concurrency
 tests, which start real threads with separate database connections. Linting:
 `ruff check . && ruff format --check .` (configured in `pyproject.toml`).
 
 ### Other commands
+
+```sh
+# Regenerate the committed OpenAPI file after API changes
+docker compose exec backend python manage.py spectacular --validate --fail-on-warn --file docs/openapi.yaml
+```
 
 ```sh
 # Release stock held by unpaid bookings whose hold expired (also happens lazily on every sale)
@@ -143,6 +148,10 @@ subclasses (`ConflictError` → 409, `ForbiddenError` → 403, `NotFoundError` �
   user; logout blacklists the refresh token; refresh tokens rotate. Passwords
   are hashed with Django's PBKDF2 and checked by its password validators.
   Login and registration are rate-limited.
+* Changing a password, an organizer resetting a staff password, and
+  deactivating an account all **revoke every refresh token** of that user.
+  Inactive users are also rejected on every request, so deactivation is
+  immediate.
 * **Role** (`admin`, `organizer`, `attendee`, `pos`, `scanner`) is stored on
   the user and can never be set by a client: each registration endpoint fixes
   it, and staff accounts are created by organizers.
@@ -166,6 +175,9 @@ Every error response uses the same envelope:
 ```
 
 Validation errors use `code: "validation_error"` with field errors in `details`.
+The envelope also covers unknown `/api/` paths (`404 not_found`), database
+constraint conflicts (`409 conflict`) and unexpected failures (`500
+server_error`, logged with the traceback but never exposed to the client).
 
 ---
 
@@ -204,7 +216,7 @@ erDiagram
 |---|---|
 | `User` | Email login (case-insensitive unique), `role`. |
 | `OrganizerProfile` | Business profile + approval status (`pending/approved/rejected`), reviewer and notes. |
-| `Event` | Title, description, category, venue, start/end, optional image, status (`draft/published/cancelled`). Check: `end_at > start_at`. |
+| `Event` | Title, description, category, venue, start/end, optional image, status (`draft/published/cancelled`). Check: `end_at > start_at`; an event cannot be moved to end before its ticket sales close. |
 | `TicketType` | Price (`Decimal(12,2)`), `quantity_total`, `quantity_sold`, `quantity_reserved`, sale window, `max_per_purchase`. Checks: price ≥ 0, `sold + reserved ≤ total`, counters non-negative, sale end after start; name unique per event. |
 | `Booking` | One order for one event. `channel` (`online`/`pos`), status (`pending/confirmed/cancelled/expired`), `total_amount`, hold `expires_at`. Check: online bookings have a customer and no POS account; POS bookings have a POS account. |
 | `BookingItem` | Ticket type, quantity, **`unit_price` snapshot** at purchase time. |
@@ -277,7 +289,11 @@ service set the method from the channel.
 One `Ticket` per admission, created only when a booking is confirmed. The QR
 code encodes only the ticket's random 32-character `qr_token` — no customer,
 event or payment data. `GET /api/tickets/{id}/` includes an SVG data URI;
-`GET /api/tickets/{id}/qr/` downloads a PNG.
+`GET /api/tickets/{id}/qr/` downloads the QR as PNG. The printable e-ticket —
+event, venue, date and time, ticket type, ticket number, booking reference,
+holder, status and QR code — downloads as a PDF from
+`GET /api/tickets/{id}/download/`, or for a whole paid booking (one page per
+ticket) from `GET /api/bookings/{id}/tickets/download/`.
 
 ### Check-in
 
@@ -322,7 +338,7 @@ support `?search=`, `?ordering=` and field filters.
 | POST | `/api/auth/refresh/` | anyone | Rotate tokens |
 | POST | `/api/auth/logout/` | authenticated | Revoke a refresh token |
 | GET/PATCH | `/api/auth/me/` | authenticated | Current user / update profile |
-| POST | `/api/auth/change-password/` | authenticated | Change password |
+| POST | `/api/auth/change-password/` | authenticated | Change password; revokes all sessions, returns a new token pair |
 | GET | `/api/events/` | anyone | Published events (`search`, `category`, `date_from`, `date_to`, `mine`, `status`) |
 | POST | `/api/events/` | approved organizer | Create an event (draft) |
 | GET/PATCH | `/api/events/{id}/` | anyone / owner | Event details with ticket availability / update |
@@ -335,12 +351,13 @@ support `?search=`, `?ordering=` and field filters.
 | GET | `/api/bookings/{id}/` | scoped | Booking with items, payments and tickets |
 | POST | `/api/bookings/{id}/payments/` | attendee (owner) | Initiate simulated payment |
 | POST | `/api/bookings/{id}/cancel/` | attendee (owner) | Cancel an unpaid booking |
+| GET | `/api/bookings/{id}/tickets/download/` | scoped | All e-tickets of a paid booking as PDF |
 | GET | `/api/payments/` | scoped | Payment history |
 | POST | `/api/payments/{id}/simulate/` | attendee (owner) | Simulate gateway result |
 | GET | `/api/pos/events/` | pos | Assigned published events with ticket types |
 | GET/POST | `/api/pos/sales/` | pos (own) · organizer · admin / pos | List POS sales / record a cash sale |
 | GET | `/api/tickets/` | scoped | Accessible e-tickets |
-| GET | `/api/tickets/{id}/` · `/qr/` | scoped | Ticket with QR SVG · PNG download |
+| GET | `/api/tickets/{id}/` · `/qr/` · `/download/` | scoped | Ticket with QR SVG · QR PNG · printable PDF e-ticket |
 | POST | `/api/tickets/validate/` | scanner | Validate and check in a ticket |
 | GET | `/api/scanner/events/` | scanner | Assigned events |
 | GET | `/api/check-ins/` | scanner · organizer · admin | Attendance records |
@@ -380,5 +397,10 @@ support `?search=`, `?ordering=` and field filters.
   `expire_bookings`); there is no background scheduler, so an expired hold may
   show as reserved in reports until then.
 * Check-ins are not restricted to the event's date/time window.
+* After a password change, an already-issued **access** token keeps working
+  until it expires (`JWT_ACCESS_MINUTES`, default 30); refresh tokens are
+  revoked immediately. Deactivation takes effect immediately.
+* Administrators can view and cancel any event but do not edit organizers'
+  event content.
 * Event images are stored on the local filesystem (a Docker volume), not in
   object storage.

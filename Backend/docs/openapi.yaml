@@ -1,0 +1,4936 @@
+openapi: 3.0.3
+info:
+  title: Ticket Sales and Event Booking API
+  version: 1.0.0
+  description: 'REST API for the Brothers IT PLC ticketing platform. Authenticate
+    with `POST /api/auth/login/` and send the access token as `Authorization: Bearer
+    <token>`. Errors always use the envelope `{"error": {"code", "message", "details"}}`.'
+paths:
+  /api/admin/organizer-balances/:
+    get:
+      operationId: admin_organizer_balances_list
+      description: Balance of every organizer.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrganizerBalanceRowList'
+          description: ''
+  /api/admin/organizers/:
+    get:
+      operationId: admin_organizers_list
+      description: Review organizer registration requests.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - pending
+          - rejected
+        description: |-
+          * `pending` - Pending approval
+          * `approved` - Approved
+          * `rejected` - Rejected
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminOrganizerList'
+          description: ''
+  /api/admin/organizers/{id}/:
+    get:
+      operationId: admin_organizers_retrieve
+      description: Review organizer registration requests.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organizer profile.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrganizer'
+          description: ''
+  /api/admin/organizers/{id}/approve/:
+    post:
+      operationId: admin_organizers_approve_create
+      description: Review organizer registration requests.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organizer profile.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewNotesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewNotesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewNotesRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrganizer'
+          description: ''
+  /api/admin/organizers/{id}/reject/:
+    post:
+      operationId: admin_organizers_reject_create
+      description: Review organizer registration requests.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organizer profile.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewNotesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewNotesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewNotesRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrganizer'
+          description: ''
+  /api/admin/payouts/:
+    get:
+      operationId: admin_payouts_list
+      description: All organizers' payout requests, with approval and rejection.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organizer
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - cancelled
+          - pending
+          - rejected
+        description: |-
+          * `pending` - Pending
+          * `approved` - Approved
+          * `rejected` - Rejected
+          * `cancelled` - Cancelled
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPayoutRequestList'
+          description: ''
+  /api/admin/payouts/{id}/:
+    get:
+      operationId: admin_payouts_retrieve
+      description: All organizers' payout requests, with approval and rejection.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payout request.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutRequest'
+          description: ''
+  /api/admin/payouts/{id}/approve/:
+    post:
+      operationId: admin_payouts_approve_create
+      description: All organizers' payout requests, with approval and rejection.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payout request.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayoutReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayoutReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutRequest'
+          description: ''
+  /api/admin/payouts/{id}/reject/:
+    post:
+      operationId: admin_payouts_reject_create
+      description: All organizers' payout requests, with approval and rejection.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payout request.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayoutReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayoutReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutRequest'
+          description: ''
+  /api/admin/settings/:
+    get:
+      operationId: admin_settings_retrieve
+      description: Platform fee configuration.
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSettings'
+          description: ''
+    patch:
+      operationId: admin_settings_partial_update
+      description: Platform fee configuration.
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSettings'
+          description: ''
+  /api/admin/transactions/:
+    get:
+      operationId: admin_transactions_list
+      description: The financial activity of every organizer.
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - in: query
+        name: channel
+        schema:
+          type: string
+      - in: query
+        name: created_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_to
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organizer
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - payout
+          - platform_fee
+          - ticket_sale
+        description: |-
+          * `ticket_sale` - Ticket sale
+          * `platform_fee` - Platform fee
+          * `payout` - Payout
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFinancialTransactionList'
+          description: ''
+  /api/admin/users/:
+    get:
+      operationId: admin_users_list
+      description: Manage platform accounts. Only activation can be changed here.
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - admin
+          - attendee
+          - organizer
+          - pos
+          - scanner
+        description: |-
+          * `admin` - Administrator
+          * `organizer` - Organizer
+          * `attendee` - Attendee
+          * `pos` - Point of sale
+          * `scanner` - Scanner
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserList'
+          description: ''
+  /api/admin/users/{id}/:
+    get:
+      operationId: admin_users_retrieve
+      description: Manage platform accounts. Only activation can be changed here.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: admin_users_partial_update
+      description: Manage platform accounts. Only activation can be changed here.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUserUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUserUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUserUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/auth/change-password/:
+    post:
+      operationId: auth_change_password_create
+      description: Change the password. Every existing session is revoked; a fresh
+        token pair is returned.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      description: Revoke a refresh token so it can no longer mint access tokens.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: auth_me_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendeeRegistrationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttendeeRegistrationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttendeeRegistrationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/auth/register/organizer/:
+    post:
+      operationId: auth_register_organizer_create
+      description: Organizer sign-up. The account must be approved by an admin before
+        selling.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizerRegistrationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganizerRegistrationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganizerRegistrationRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/bookings/:
+    get:
+      operationId: bookings_list
+      description: |-
+        Online bookings and booking history.
+
+        Attendees create and pay their own bookings; organizers see bookings of
+        their events; admins see everything.
+      parameters:
+      - in: query
+        name: channel
+        schema:
+          type: string
+          enum:
+          - online
+          - pos
+        description: |-
+          * `online` - Online
+          * `pos` - Point of sale
+      - in: query
+        name: created_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: event
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: point_of_sale
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - confirmed
+          - expired
+          - pending
+        description: |-
+          * `pending` - Pending payment
+          * `confirmed` - Confirmed
+          * `cancelled` - Cancelled
+          * `expired` - Expired
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingList'
+          description: ''
+    post:
+      operationId: bookings_create
+      description: |-
+        Online bookings and booking history.
+
+        Attendees create and pay their own bookings; organizers see bookings of
+        their events; admins see everything.
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDetail'
+          description: ''
+  /api/bookings/{id}/:
+    get:
+      operationId: bookings_retrieve
+      description: |-
+        Online bookings and booking history.
+
+        Attendees create and pay their own bookings; organizers see bookings of
+        their events; admins see everything.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDetail'
+          description: ''
+  /api/bookings/{id}/cancel/:
+    post:
+      operationId: bookings_cancel_create
+      description: Abandon an unpaid booking and release its tickets.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDetail'
+          description: ''
+  /api/bookings/{id}/payments/:
+    post:
+      operationId: bookings_payments_create
+      description: Initiate a simulated online payment for this booking.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: An open payment already existed.
+  /api/bookings/{id}/tickets/download/:
+    get:
+      operationId: bookings_tickets_download_retrieve
+      description: Download all e-tickets of a confirmed booking as one PDF (one page
+        per ticket).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/check-ins/:
+    get:
+      operationId: check_ins_list
+      description: Attendance records for the events the caller is responsible for.
+      parameters:
+      - in: query
+        name: event
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: scanner
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - scanner
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCheckInList'
+          description: ''
+  /api/dashboard/:
+    get:
+      operationId: dashboard_retrieve
+      description: Role-specific dashboard. The response shape depends on the caller's
+        ``role``.
+      tags:
+      - dashboard
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/events/:
+    get:
+      operationId: events_list
+      description: |-
+        Browse published events (public) and manage your own (approved organizers).
+
+        Search by title with ``?search=``; filter with ``category``, ``date_from``,
+        ``date_to``, ``status`` and ``mine=true``.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          enum:
+          - concert
+          - conference
+          - other
+          - sports
+          - workshop
+        description: |-
+          * `concert` - Concert
+          * `conference` - Conference
+          * `workshop` - Workshop
+          * `sports` - Sports
+          * `other` - Other
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+        description: Only my events (organizers)
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organizer
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - draft
+          - published
+        description: |-
+          * `draft` - Draft
+          * `published` - Published
+          * `cancelled` - Cancelled
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+    post:
+      operationId: events_create
+      description: |-
+        Browse published events (public) and manage your own (approved organizers).
+
+        Search by title with ``?search=``; filter with ``category``, ``date_from``,
+        ``date_to``, ``status`` and ``mine=true``.
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventDetailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventDetailRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventDetailRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/events/{event_pk}/ticket-types/:
+    get:
+      operationId: events_ticket_types_list
+      description: |-
+        Ticket types of one event. Anyone who can see the event can list them;
+        only the owning organizer can create, change or delete them.
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TicketTypeManage'
+          description: ''
+    post:
+      operationId: events_ticket_types_create
+      description: |-
+        Ticket types of one event. Anyone who can see the event can list them;
+        only the owning organizer can create, change or delete them.
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketTypeManageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TicketTypeManageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TicketTypeManageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketTypeManage'
+          description: ''
+  /api/events/{event_pk}/ticket-types/{id}/:
+    get:
+      operationId: events_ticket_types_retrieve
+      description: |-
+        Ticket types of one event. Anyone who can see the event can list them;
+        only the owning organizer can create, change or delete them.
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketTypeManage'
+          description: ''
+    patch:
+      operationId: events_ticket_types_partial_update
+      description: |-
+        Ticket types of one event. Anyone who can see the event can list them;
+        only the owning organizer can create, change or delete them.
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTicketTypeManageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTicketTypeManageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTicketTypeManageRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketTypeManage'
+          description: ''
+    delete:
+      operationId: events_ticket_types_destroy
+      description: |-
+        Ticket types of one event. Anyone who can see the event can list them;
+        only the owning organizer can create, change or delete them.
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/events/{id}/:
+    get:
+      operationId: events_retrieve
+      description: |-
+        Browse published events (public) and manage your own (approved organizers).
+
+        Search by title with ``?search=``; filter with ``category``, ``date_from``,
+        ``date_to``, ``status`` and ``mine=true``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+    patch:
+      operationId: events_partial_update
+      description: |-
+        Browse published events (public) and manage your own (approved organizers).
+
+        Search by title with ``?search=``; filter with ``category``, ``date_from``,
+        ``date_to``, ``status`` and ``mine=true``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventDetailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventDetailRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventDetailRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/events/{id}/cancel/:
+    post:
+      operationId: events_cancel_create
+      description: |-
+        Browse published events (public) and manage your own (approved organizers).
+
+        Search by title with ``?search=``; filter with ``category``, ``date_from``,
+        ``date_to``, ``status`` and ``mine=true``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/events/{id}/publish/:
+    post:
+      operationId: events_publish_create
+      description: |-
+        Browse published events (public) and manage your own (approved organizers).
+
+        Search by title with ``?search=``; filter with ``category``, ``date_from``,
+        ``date_to``, ``status`` and ``mine=true``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/events/{id}/stats/:
+    get:
+      operationId: events_stats_retrieve
+      description: Ticket sales and attendance statistics of one event (owner organizer
+        or admin).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/organizer/balance/:
+    get:
+      operationId: organizer_balance_retrieve
+      description: The organizer's balance, computed from the ledger.
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balance'
+          description: ''
+  /api/organizer/payout-accounts/:
+    get:
+      operationId: organizer_payout_accounts_list
+      description: 'Registered payout destinations. Deactivate instead of deleting:
+        payouts reference them.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayoutAccount'
+          description: ''
+    post:
+      operationId: organizer_payout_accounts_create
+      description: 'Registered payout destinations. Deactivate instead of deleting:
+        payouts reference them.'
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayoutAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayoutAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutAccount'
+          description: ''
+  /api/organizer/payout-accounts/{id}/:
+    get:
+      operationId: organizer_payout_accounts_retrieve
+      description: 'Registered payout destinations. Deactivate instead of deleting:
+        payouts reference them.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payout account.
+        required: true
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutAccount'
+          description: ''
+    patch:
+      operationId: organizer_payout_accounts_partial_update
+      description: 'Registered payout destinations. Deactivate instead of deleting:
+        payouts reference them.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payout account.
+        required: true
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPayoutAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPayoutAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPayoutAccountRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutAccount'
+          description: ''
+  /api/organizer/payouts/:
+    get:
+      operationId: organizer_payouts_list
+      description: Submit payout requests and review their history.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organizer
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - cancelled
+          - pending
+          - rejected
+        description: |-
+          * `pending` - Pending
+          * `approved` - Approved
+          * `rejected` - Rejected
+          * `cancelled` - Cancelled
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPayoutRequestList'
+          description: ''
+    post:
+      operationId: organizer_payouts_create
+      description: Submit payout requests and review their history.
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutRequestCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayoutRequestCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayoutRequestCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutRequest'
+          description: ''
+  /api/organizer/payouts/{id}/:
+    get:
+      operationId: organizer_payouts_retrieve
+      description: Submit payout requests and review their history.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payout request.
+        required: true
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutRequest'
+          description: ''
+  /api/organizer/payouts/{id}/cancel/:
+    post:
+      operationId: organizer_payouts_cancel_create
+      description: Withdraw a pending request. The reserved amount becomes available
+        again.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payout request.
+        required: true
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutRequest'
+          description: ''
+  /api/organizer/pos-accounts/:
+    get:
+      operationId: organizer_pos_accounts_list
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPointOfSaleAccountList'
+          description: ''
+    post:
+      operationId: organizer_pos_accounts_create
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PointOfSaleAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PointOfSaleAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PointOfSaleAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointOfSaleAccount'
+          description: ''
+  /api/organizer/pos-accounts/{id}/:
+    get:
+      operationId: organizer_pos_accounts_retrieve
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this point-of-sale account.
+        required: true
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointOfSaleAccount'
+          description: ''
+    patch:
+      operationId: organizer_pos_accounts_partial_update
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this point-of-sale account.
+        required: true
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPointOfSaleAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPointOfSaleAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPointOfSaleAccountRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointOfSaleAccount'
+          description: ''
+  /api/organizer/profile/:
+    get:
+      operationId: organizer_profile_retrieve
+      description: The signed-in organizer's own business profile (editable even while
+        pending).
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerProfile'
+          description: ''
+    patch:
+      operationId: organizer_profile_partial_update
+      description: The signed-in organizer's own business profile (editable even while
+        pending).
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizerProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizerProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizerProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerProfile'
+          description: ''
+  /api/organizer/scanner-accounts/:
+    get:
+      operationId: organizer_scanner_accounts_list
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedScannerAccountList'
+          description: ''
+    post:
+      operationId: organizer_scanner_accounts_create
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScannerAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ScannerAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ScannerAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScannerAccount'
+          description: ''
+  /api/organizer/scanner-accounts/{id}/:
+    get:
+      operationId: organizer_scanner_accounts_retrieve
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this scanner account.
+        required: true
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScannerAccount'
+          description: ''
+    patch:
+      operationId: organizer_scanner_accounts_partial_update
+      description: |-
+        Organizer CRUD for staff accounts. Deactivate with ``PATCH {"is_active": false}``;
+        accounts are never deleted because sales and check-ins reference them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this scanner account.
+        required: true
+      tags:
+      - organizer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedScannerAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedScannerAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedScannerAccountRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScannerAccount'
+          description: ''
+  /api/organizer/transactions/:
+    get:
+      operationId: organizer_transactions_list
+      description: 'The organizer''s ledger: sales, platform fees and payouts.'
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - in: query
+        name: channel
+        schema:
+          type: string
+      - in: query
+        name: created_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_to
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organizer
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - payout
+          - platform_fee
+          - ticket_sale
+        description: |-
+          * `ticket_sale` - Ticket sale
+          * `platform_fee` - Platform fee
+          * `payout` - Payout
+      tags:
+      - organizer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFinancialTransactionList'
+          description: ''
+  /api/payments/:
+    get:
+      operationId: payments_list
+      description: Payment history. ``simulate`` plays the role of the payment gateway.
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - in: query
+        name: method
+        schema:
+          type: string
+          enum:
+          - cash
+          - online
+        description: |-
+          * `online` - Online (simulated)
+          * `cash` - Cash
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - failed
+          - pending
+          - succeeded
+        description: |-
+          * `pending` - Pending
+          * `succeeded` - Succeeded
+          * `failed` - Failed
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentList'
+          description: ''
+  /api/payments/{id}/:
+    get:
+      operationId: payments_retrieve
+      description: Payment history. ``simulate`` plays the role of the payment gateway.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payment.
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/payments/{id}/simulate/:
+    post:
+      operationId: payments_simulate_create
+      description: Complete (``success``) or fail (``failure``) a pending simulated
+        payment.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payment.
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulatePaymentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SimulatePaymentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SimulatePaymentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/pos/events/:
+    get:
+      operationId: pos_events_list
+      description: Published events assigned to the signed-in point-of-sale account,
+        with ticket types.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - pos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAssignedEventWithTicketTypesList'
+          description: ''
+  /api/pos/sales/:
+    get:
+      operationId: pos_sales_list
+      description: |-
+        Point-of-sale cash sales. A POS account sees only its own sales;
+        organizers see POS sales of their events; admins see all.
+      parameters:
+      - in: query
+        name: channel
+        schema:
+          type: string
+          enum:
+          - online
+          - pos
+        description: |-
+          * `online` - Online
+          * `pos` - Point of sale
+      - in: query
+        name: created_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: event
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: point_of_sale
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - confirmed
+          - expired
+          - pending
+        description: |-
+          * `pending` - Pending payment
+          * `confirmed` - Confirmed
+          * `cancelled` - Cancelled
+          * `expired` - Expired
+      tags:
+      - pos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingList'
+          description: ''
+    post:
+      operationId: pos_sales_create
+      description: |-
+        Point-of-sale cash sales. A POS account sees only its own sales;
+        organizers see POS sales of their events; admins see all.
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosSaleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosSaleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosSaleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDetail'
+          description: ''
+  /api/pos/sales/{id}/:
+    get:
+      operationId: pos_sales_retrieve
+      description: |-
+        Point-of-sale cash sales. A POS account sees only its own sales;
+        organizers see POS sales of their events; admins see all.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - pos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDetail'
+          description: ''
+  /api/scanner/events/:
+    get:
+      operationId: scanner_events_list
+      description: Events assigned to the signed-in scanner account.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - scanner
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAssignedEventList'
+          description: ''
+  /api/tickets/:
+    get:
+      operationId: tickets_list
+      description: Electronic tickets. Attendees see only their own; organizers those
+        of their events.
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - in: query
+        name: event
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - used
+          - valid
+        description: |-
+          * `valid` - Valid
+          * `used` - Used
+          * `cancelled` - Cancelled
+      tags:
+      - tickets
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTicketList'
+          description: ''
+  /api/tickets/{id}/:
+    get:
+      operationId: tickets_retrieve
+      description: Electronic tickets. Attendees see only their own; organizers those
+        of their events.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetail'
+          description: ''
+  /api/tickets/{id}/download/:
+    get:
+      operationId: tickets_download_retrieve
+      description: Download the printable e-ticket (PDF with event details and QR
+        code).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/tickets/{id}/qr/:
+    get:
+      operationId: tickets_qr_retrieve
+      description: Download the ticket's QR code as a PNG image.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ticket.
+        required: true
+      tags:
+      - tickets
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/tickets/validate/:
+    post:
+      operationId: tickets_validate_create
+      description: Validate a scanned or typed ticket code and check the attendee
+        in.
+      tags:
+      - scanner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketValidationRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TicketValidationRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TicketValidationRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketValidationResult'
+          description: ''
+        '403':
+          description: Ticket belongs to an event not assigned to this scanner.
+        '404':
+          description: No ticket matches the code.
+        '409':
+          description: Ticket already used, cancelled, or event cancelled.
+components:
+  schemas:
+    AdminOrganizer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization_name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        contact_phone:
+          type: string
+          readOnly: true
+        website:
+          type: string
+          format: uri
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrganizerStatusEnum'
+          readOnly: true
+        review_notes:
+          type: string
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+      required:
+      - contact_phone
+      - created_at
+      - description
+      - id
+      - organization_name
+      - review_notes
+      - reviewed_at
+      - status
+      - user
+      - website
+    AssignedEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        venue:
+          type: string
+          readOnly: true
+        start_at:
+          type: string
+          format: date-time
+          readOnly: true
+        end_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+      required:
+      - end_at
+      - id
+      - start_at
+      - status
+      - title
+      - venue
+    AssignedEventWithTicketTypes:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        venue:
+          type: string
+          readOnly: true
+        start_at:
+          type: string
+          format: date-time
+          readOnly: true
+        end_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        ticket_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketTypePublic'
+          readOnly: true
+      required:
+      - end_at
+      - id
+      - start_at
+      - status
+      - ticket_types
+      - title
+      - venue
+    AttendeeRegistrationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          type: string
+          maxLength: 32
+      required:
+      - email
+      - password
+    Balance:
+      type: object
+      properties:
+        currency:
+          type: string
+        gross_revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        platform_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        net_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        paid_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        pending_payouts:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        ledger_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        available_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - available_balance
+      - currency
+      - gross_revenue
+      - ledger_balance
+      - net_income
+      - paid_out
+      - pending_payouts
+      - platform_fees
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/BookingEvent'
+          readOnly: true
+        channel:
+          allOf:
+          - $ref: '#/components/schemas/ChannelEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BookingStatusEnum'
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_email:
+          type: string
+          format: email
+          readOnly: true
+        customer_phone:
+          type: string
+          readOnly: true
+        point_of_sale:
+          type: integer
+          readOnly: true
+          nullable: true
+        point_of_sale_name:
+          type: string
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingItem'
+          readOnly: true
+        ticket_count:
+          type: integer
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cancelled_at
+      - channel
+      - confirmed_at
+      - created_at
+      - customer_email
+      - customer_name
+      - customer_phone
+      - event
+      - expires_at
+      - id
+      - items
+      - payments
+      - point_of_sale
+      - point_of_sale_name
+      - reference
+      - status
+      - ticket_count
+      - total_amount
+    BookingDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/BookingEvent'
+          readOnly: true
+        channel:
+          allOf:
+          - $ref: '#/components/schemas/ChannelEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BookingStatusEnum'
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_email:
+          type: string
+          format: email
+          readOnly: true
+        customer_phone:
+          type: string
+          readOnly: true
+        point_of_sale:
+          type: integer
+          readOnly: true
+          nullable: true
+        point_of_sale_name:
+          type: string
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingItem'
+          readOnly: true
+        ticket_count:
+          type: integer
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+          readOnly: true
+      required:
+      - cancelled_at
+      - channel
+      - confirmed_at
+      - created_at
+      - customer_email
+      - customer_name
+      - customer_phone
+      - event
+      - expires_at
+      - id
+      - items
+      - payments
+      - point_of_sale
+      - point_of_sale_name
+      - reference
+      - status
+      - ticket_count
+      - tickets
+      - total_amount
+    BookingEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        venue:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+      required:
+      - end_at
+      - id
+      - start_at
+      - status
+      - title
+      - venue
+    BookingItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ticket_type:
+          type: integer
+          readOnly: true
+        ticket_type_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - id
+      - quantity
+      - subtotal
+      - ticket_type
+      - ticket_type_name
+      - unit_price
+    BookingStatusEnum:
+      enum:
+      - pending
+      - confirmed
+      - cancelled
+      - expired
+      type: string
+      description: |-
+        * `pending` - Pending payment
+        * `confirmed` - Confirmed
+        * `cancelled` - Cancelled
+        * `expired` - Expired
+    CategoryEnum:
+      enum:
+      - concert
+      - conference
+      - workshop
+      - sports
+      - other
+      type: string
+      description: |-
+        * `concert` - Concert
+        * `conference` - Conference
+        * `workshop` - Workshop
+        * `sports` - Sports
+        * `other` - Other
+    ChangePasswordRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - current_password
+      - new_password
+    ChannelEnum:
+      enum:
+      - online
+      - pos
+      type: string
+      description: |-
+        * `online` - Online
+        * `pos` - Point of sale
+    CheckIn:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ticket_number:
+          type: string
+        ticket_type:
+          type: string
+        holder_name:
+          type: string
+        event:
+          type: integer
+        event_title:
+          type: string
+        scanner:
+          type: string
+        checked_in_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - checked_in_at
+      - event
+      - event_title
+      - holder_name
+      - id
+      - scanner
+      - ticket_number
+      - ticket_type
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        venue:
+          type: string
+          maxLength: 255
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        image:
+          type: string
+          format: uri
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        organizer:
+          allOf:
+          - $ref: '#/components/schemas/OrganizerSummary'
+          readOnly: true
+        min_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+        tickets_available:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cancelled_at
+      - category
+      - created_at
+      - description
+      - end_at
+      - id
+      - min_price
+      - organizer
+      - published_at
+      - start_at
+      - status
+      - tickets_available
+      - title
+      - updated_at
+      - venue
+    EventDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        venue:
+          type: string
+          maxLength: 255
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        image:
+          type: string
+          format: uri
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        organizer:
+          allOf:
+          - $ref: '#/components/schemas/OrganizerSummary'
+          readOnly: true
+        min_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+        tickets_available:
+          type: integer
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        ticket_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketTypePublic'
+          readOnly: true
+      required:
+      - cancelled_at
+      - category
+      - created_at
+      - description
+      - end_at
+      - id
+      - min_price
+      - organizer
+      - published_at
+      - start_at
+      - status
+      - ticket_types
+      - tickets_available
+      - title
+      - updated_at
+      - venue
+    EventDetailRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 255
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        image:
+          type: string
+          format: binary
+          nullable: true
+      required:
+      - category
+      - description
+      - end_at
+      - start_at
+      - title
+      - venue
+    EventStatusEnum:
+      enum:
+      - draft
+      - published
+      - cancelled
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+        * `cancelled` - Cancelled
+    FinancialTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organizer:
+          type: integer
+          readOnly: true
+        organizer_name:
+          type: string
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+        booking_reference:
+          type: string
+          readOnly: true
+        sales_channel:
+          type: string
+          readOnly: true
+        payment:
+          type: integer
+          readOnly: true
+          nullable: true
+        payout_request:
+          type: integer
+          readOnly: true
+          nullable: true
+        description:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - booking
+      - booking_reference
+      - created_at
+      - description
+      - id
+      - organizer
+      - organizer_name
+      - payment
+      - payout_request
+      - sales_channel
+      - type
+    LoginRequest:
+      type: object
+      description: Email + password login returning a JWT pair and the user's profile.
+      properties:
+        email:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access
+      - refresh
+      - user
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    OrderLineRequest:
+      type: object
+      properties:
+        ticket_type:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          maximum: 100
+          minimum: 1
+      required:
+      - quantity
+      - ticket_type
+    OrderRequest:
+      type: object
+      description: 'An order request. Deliberately has no price fields: totals are
+        server-side.'
+      properties:
+        event:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLineRequest'
+      required:
+      - event
+      - items
+    OrganizerBalanceRow:
+      type: object
+      properties:
+        currency:
+          type: string
+        gross_revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        platform_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        net_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        paid_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        pending_payouts:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        ledger_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        available_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        organizer_id:
+          type: integer
+        organization_name:
+          type: string
+      required:
+      - available_balance
+      - currency
+      - gross_revenue
+      - ledger_balance
+      - net_income
+      - organization_name
+      - organizer_id
+      - paid_out
+      - pending_payouts
+      - platform_fees
+    OrganizerProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization_name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        contact_phone:
+          type: string
+          maxLength: 32
+        website:
+          type: string
+          format: uri
+          maxLength: 200
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrganizerStatusEnum'
+          readOnly: true
+        review_notes:
+          type: string
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - organization_name
+      - review_notes
+      - reviewed_at
+      - status
+    OrganizerRegistrationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          type: string
+          maxLength: 32
+        organization_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+        contact_phone:
+          type: string
+          maxLength: 32
+        website:
+          type: string
+          format: uri
+      required:
+      - email
+      - organization_name
+      - password
+    OrganizerStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending approval
+        * `approved` - Approved
+        * `rejected` - Rejected
+    OrganizerSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        organization_name:
+          type: string
+      required:
+      - id
+      - organization_name
+    OrganizerSummaryRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        organization_name:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - organization_name
+    OutcomeEnum:
+      enum:
+      - success
+      - failure
+      type: string
+      description: |-
+        * `success` - success
+        * `failure` - failure
+    PaginatedAdminOrganizerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminOrganizer'
+    PaginatedAssignedEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignedEvent'
+    PaginatedAssignedEventWithTicketTypesList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignedEventWithTicketTypes'
+    PaginatedBookingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+    PaginatedCheckInList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckIn'
+    PaginatedEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    PaginatedFinancialTransactionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinancialTransaction'
+    PaginatedOrganizerBalanceRowList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizerBalanceRow'
+    PaginatedPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+    PaginatedPayoutRequestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayoutRequest'
+    PaginatedPointOfSaleAccountList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointOfSaleAccount'
+    PaginatedScannerAccountList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScannerAccount'
+    PaginatedTicketList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+    PaginatedUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    PatchedAdminUserUpdateRequest:
+      type: object
+      properties:
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+    PatchedEventDetailRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 255
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        image:
+          type: string
+          format: binary
+          nullable: true
+    PatchedOrganizerProfileRequest:
+      type: object
+      properties:
+        organization_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+        contact_phone:
+          type: string
+          maxLength: 32
+        website:
+          type: string
+          format: uri
+          maxLength: 200
+    PatchedPayoutAccountRequest:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/PayoutAccountMethodEnum'
+        provider_name:
+          type: string
+          minLength: 1
+          description: Bank or mobile money provider.
+          maxLength: 120
+        account_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        account_number:
+          type: string
+          minLength: 1
+          maxLength: 64
+        is_default:
+          type: boolean
+        is_active:
+          type: boolean
+    PatchedPlatformSettingsRequest:
+      type: object
+      properties:
+        platform_fee_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        platform_fee_fixed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        minimum_payout_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          minLength: 1
+          maxLength: 3
+    PatchedPointOfSaleAccountRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_active:
+          type: boolean
+        events:
+          type: array
+          items:
+            type: integer
+        location:
+          type: string
+          maxLength: 200
+    PatchedProfileUpdateRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone_number:
+          type: string
+          maxLength: 32
+    PatchedScannerAccountRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_active:
+          type: boolean
+        events:
+          type: array
+          items:
+            type: integer
+    PatchedTicketTypeManageRequest:
+      type: object
+      description: Full view and write model for the owning organizer.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        max_per_purchase:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 10
+        sale_start_at:
+          type: string
+          format: date-time
+        sale_end_at:
+          type: string
+          format: date-time
+        quantity_total:
+          type: integer
+          minimum: 1
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+        booking_reference:
+          type: string
+          readOnly: true
+        booking_status:
+          type: string
+          readOnly: true
+        method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        failure_reason:
+          type: string
+          readOnly: true
+        processed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - booking
+      - booking_reference
+      - booking_status
+      - created_at
+      - failure_reason
+      - id
+      - method
+      - processed_at
+      - reference
+      - status
+    PaymentMethodEnum:
+      enum:
+      - online
+      - cash
+      type: string
+      description: |-
+        * `online` - Online (simulated)
+        * `cash` - Cash
+    PaymentStatusEnum:
+      enum:
+      - pending
+      - succeeded
+      - failed
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `succeeded` - Succeeded
+        * `failed` - Failed
+    PayoutAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        method:
+          $ref: '#/components/schemas/PayoutAccountMethodEnum'
+        provider_name:
+          type: string
+          description: Bank or mobile money provider.
+          maxLength: 120
+        account_name:
+          type: string
+          maxLength: 200
+        account_number:
+          type: string
+          maxLength: 64
+        is_default:
+          type: boolean
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - account_name
+      - account_number
+      - created_at
+      - id
+      - provider_name
+    PayoutAccountMethodEnum:
+      enum:
+      - bank
+      - mobile_money
+      type: string
+      description: |-
+        * `bank` - Bank transfer
+        * `mobile_money` - Mobile money
+    PayoutAccountRequest:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/PayoutAccountMethodEnum'
+        provider_name:
+          type: string
+          minLength: 1
+          description: Bank or mobile money provider.
+          maxLength: 120
+        account_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        account_number:
+          type: string
+          minLength: 1
+          maxLength: 64
+        is_default:
+          type: boolean
+        is_active:
+          type: boolean
+      required:
+      - account_name
+      - account_number
+      - provider_name
+    PayoutRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organizer:
+          type: integer
+          readOnly: true
+        organizer_name:
+          type: string
+          readOnly: true
+        payout_account:
+          type: integer
+          readOnly: true
+        payout_account_detail:
+          allOf:
+          - $ref: '#/components/schemas/PayoutAccount'
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PayoutStatusEnum'
+          readOnly: true
+        admin_notes:
+          type: string
+          readOnly: true
+        reviewed_by:
+          type: string
+          format: email
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        requested_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - admin_notes
+      - amount
+      - id
+      - organizer
+      - organizer_name
+      - payout_account
+      - payout_account_detail
+      - requested_at
+      - reviewed_at
+      - reviewed_by
+      - status
+    PayoutRequestCreateRequest:
+      type: object
+      properties:
+        payout_account:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - payout_account
+    PayoutReviewRequest:
+      type: object
+      properties:
+        notes:
+          type: string
+          default: ''
+    PayoutStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `cancelled` - Cancelled
+    PlatformSettings:
+      type: object
+      properties:
+        platform_fee_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        platform_fee_fixed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        minimum_payout_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        updated_by:
+          type: string
+          format: email
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+      - updated_by
+    PointOfSaleAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+          maxLength: 120
+        is_active:
+          type: boolean
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+        events:
+          type: array
+          items:
+            type: integer
+        event_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignedEvent'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        location:
+          type: string
+          maxLength: 200
+      required:
+      - created_at
+      - display_name
+      - email
+      - event_details
+      - id
+      - last_login
+    PointOfSaleAccountRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_active:
+          type: boolean
+        events:
+          type: array
+          items:
+            type: integer
+        location:
+          type: string
+          maxLength: 200
+      required:
+      - display_name
+      - email
+    PosSaleRequest:
+      type: object
+      description: 'An order request. Deliberately has no price fields: totals are
+        server-side.'
+      properties:
+        event:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLineRequest'
+        customer_name:
+          type: string
+          default: ''
+          maxLength: 200
+        customer_email:
+          type: string
+          format: email
+          default: ''
+        customer_phone:
+          type: string
+          default: ''
+          maxLength: 32
+      required:
+      - event
+      - items
+    ReviewNotesRequest:
+      type: object
+      properties:
+        notes:
+          type: string
+          default: ''
+    RoleEnum:
+      enum:
+      - admin
+      - organizer
+      - attendee
+      - pos
+      - scanner
+      type: string
+      description: |-
+        * `admin` - Administrator
+        * `organizer` - Organizer
+        * `attendee` - Attendee
+        * `pos` - Point of sale
+        * `scanner` - Scanner
+    ScannerAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+          maxLength: 120
+        is_active:
+          type: boolean
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+        events:
+          type: array
+          items:
+            type: integer
+        event_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignedEvent'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - display_name
+      - email
+      - event_details
+      - id
+      - last_login
+    ScannerAccountRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_active:
+          type: boolean
+        events:
+          type: array
+          items:
+            type: integer
+      required:
+      - display_name
+      - email
+    SimulatePaymentRequest:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+      required:
+      - outcome
+    Ticket:
+      type: object
+      description: An electronic ticket. ``qr_code`` is the value encoded in the QR
+        image.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ticket_number:
+          type: string
+          readOnly: true
+        qr_code:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TicketStatusEnum'
+          readOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/TicketEvent'
+          readOnly: true
+        ticket_type:
+          type: string
+          readOnly: true
+        booking_reference:
+          type: string
+          readOnly: true
+        holder_name:
+          type: string
+          readOnly: true
+        checked_in_at:
+          type: string
+          nullable: true
+          readOnly: true
+        qr_image_url:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking_reference
+      - checked_in_at
+      - created_at
+      - event
+      - holder_name
+      - id
+      - qr_code
+      - qr_image_url
+      - status
+      - ticket_number
+      - ticket_type
+    TicketDetail:
+      type: object
+      description: An electronic ticket. ``qr_code`` is the value encoded in the QR
+        image.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ticket_number:
+          type: string
+          readOnly: true
+        qr_code:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TicketStatusEnum'
+          readOnly: true
+        event:
+          allOf:
+          - $ref: '#/components/schemas/TicketEvent'
+          readOnly: true
+        ticket_type:
+          type: string
+          readOnly: true
+        booking_reference:
+          type: string
+          readOnly: true
+        holder_name:
+          type: string
+          readOnly: true
+        checked_in_at:
+          type: string
+          nullable: true
+          readOnly: true
+        qr_image_url:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        qr_svg:
+          type: string
+          readOnly: true
+          description: QR code as an SVG data URI, ready for an <img> tag.
+      required:
+      - booking_reference
+      - checked_in_at
+      - created_at
+      - event
+      - holder_name
+      - id
+      - qr_code
+      - qr_image_url
+      - qr_svg
+      - status
+      - ticket_number
+      - ticket_type
+    TicketEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        venue:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+      required:
+      - end_at
+      - id
+      - start_at
+      - status
+      - title
+      - venue
+    TicketStatusEnum:
+      enum:
+      - valid
+      - used
+      - cancelled
+      type: string
+      description: |-
+        * `valid` - Valid
+        * `used` - Used
+        * `cancelled` - Cancelled
+    TicketTypeManage:
+      type: object
+      description: Full view and write model for the owning organizer.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        max_per_purchase:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 10
+        sale_start_at:
+          type: string
+          format: date-time
+        sale_end_at:
+          type: string
+          format: date-time
+        quantity_available:
+          type: integer
+          readOnly: true
+        is_on_sale:
+          type: boolean
+          readOnly: true
+        quantity_total:
+          type: integer
+          minimum: 1
+        quantity_sold:
+          type: integer
+          readOnly: true
+        quantity_reserved:
+          type: integer
+          readOnly: true
+      required:
+      - event
+      - id
+      - is_on_sale
+      - name
+      - price
+      - quantity_available
+      - quantity_reserved
+      - quantity_sold
+      - quantity_total
+      - sale_end_at
+      - sale_start_at
+    TicketTypeManageRequest:
+      type: object
+      description: Full view and write model for the owning organizer.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        max_per_purchase:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 10
+        sale_start_at:
+          type: string
+          format: date-time
+        sale_end_at:
+          type: string
+          format: date-time
+        quantity_total:
+          type: integer
+          minimum: 1
+      required:
+      - name
+      - price
+      - quantity_total
+      - sale_end_at
+      - sale_start_at
+    TicketTypePublic:
+      type: object
+      description: What attendees, POS and scanners may see about a ticket type.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        max_per_purchase:
+          type: integer
+          readOnly: true
+        sale_start_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sale_end_at:
+          type: string
+          format: date-time
+          readOnly: true
+        quantity_available:
+          type: integer
+          readOnly: true
+        is_on_sale:
+          type: boolean
+          readOnly: true
+      required:
+      - description
+      - event
+      - id
+      - is_on_sale
+      - max_per_purchase
+      - name
+      - price
+      - quantity_available
+      - sale_end_at
+      - sale_start_at
+    TicketValidationRequestRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          description: Scanned QR value or typed ticket number.
+          maxLength: 128
+      required:
+      - code
+    TicketValidationResult:
+      type: object
+      properties:
+        result:
+          type: string
+        message:
+          type: string
+        checked_in_at:
+          type: string
+          format: date-time
+        ticket:
+          $ref: '#/components/schemas/Ticket'
+      required:
+      - checked_in_at
+      - message
+      - result
+      - ticket
+    TokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    TypeEnum:
+      enum:
+      - ticket_sale
+      - platform_fee
+      - payout
+      type: string
+      description: |-
+        * `ticket_sale` - Ticket sale
+        * `platform_fee` - Platform fee
+        * `payout` - Payout
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        first_name:
+          type: string
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+        phone_number:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        organizer_profile:
+          allOf:
+          - $ref: '#/components/schemas/OrganizerProfile'
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - first_name
+      - id
+      - is_active
+      - last_name
+      - organizer_profile
+      - phone_number
+      - role
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

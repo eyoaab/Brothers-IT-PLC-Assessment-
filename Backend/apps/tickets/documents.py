@@ -61,7 +61,9 @@ def _draw_ticket(pdf: canvas.Canvas, ticket: Ticket) -> None:
     pdf.drawImage(qr_image, qr_x, (height - qr_size) / 2 + 4 * mm, qr_size, qr_size)
     pdf.setFont("Helvetica", 8)
     pdf.setFillColor(colors.HexColor("#6b7280"))
-    pdf.drawCentredString(qr_x + qr_size / 2, (height - qr_size) / 2 - 2 * mm, "Present this code at the entrance")
+    pdf.drawCentredString(
+        qr_x + qr_size / 2, (height - qr_size) / 2 - 2 * mm, "Present this code at the entrance"
+    )
 
 
 def render_tickets_pdf(tickets: Iterable[Ticket]) -> bytes:

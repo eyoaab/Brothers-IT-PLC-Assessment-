@@ -102,7 +102,9 @@ class PayoutAccountSerializer(serializers.ModelSerializer):
         if self.instance is not None:
             duplicates = duplicates.exclude(pk=self.instance.pk)
         if duplicates.exists():
-            raise serializers.ValidationError({"account_number": "This payout account is already registered."})
+            raise serializers.ValidationError(
+                {"account_number": "This payout account is already registered."}
+            )
         return attrs
 
 

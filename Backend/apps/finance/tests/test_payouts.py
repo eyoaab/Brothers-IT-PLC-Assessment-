@@ -145,8 +145,10 @@ class PayoutAccountTests(ApiTestCase):
         client = self.client_for(organizer.user)
         payload = {"provider_name": "Awash Bank", "account_name": "Org", "account_number": "0123456789"}
 
-        first = client.post("/api/organizer/payout-accounts/", payload)
-        second = client.post("/api/organizer/payout-accounts/", {**payload, "provider_name": "awash bank"})
+        first = client.post("/api/organizer/payout-accounts/", payload, format="json")
+        second = client.post(
+            "/api/organizer/payout-accounts/", {**payload, "provider_name": "awash bank"}, format="json"
+        )
 
         self.assertEqual(first.status_code, 201, first.content)
         self.assertTrue(first.json()["is_default"])  # the first account becomes the default

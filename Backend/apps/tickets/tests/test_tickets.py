@@ -91,7 +91,9 @@ class TicketGenerationTests(ApiTestCase):
         from apps.core.testing import line
 
         stranger = self.client_for(make_user())
-        pending = create_online_booking(customer=self.attendee, event_id=self.event.pk, lines=[line(self.ticket_type)])
+        pending = create_online_booking(
+            customer=self.attendee, event_id=self.event.pk, lines=[line(self.ticket_type)]
+        )
 
         self.assertEqual(stranger.get(f"/api/bookings/{self.booking.pk}/tickets/download/").status_code, 404)
         self.assertEqual(

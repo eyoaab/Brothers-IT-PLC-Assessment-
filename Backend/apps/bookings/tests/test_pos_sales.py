@@ -180,11 +180,15 @@ class StaffAccountManagementTests(ApiTestCase):
 
     def test_password_reset_by_organizer_ends_the_desks_sessions(self):
         desk = make_pos_account(self.organizer, events=[self.event])
-        tokens = self.client_for(None).post(
-            "/api/auth/login/", {"email": desk.user.email, "password": "Str0ng-Test-Pass!"}
-        ).json()
+        tokens = (
+            self.client_for(None)
+            .post("/api/auth/login/", {"email": desk.user.email, "password": "Str0ng-Test-Pass!"})
+            .json()
+        )
 
-        self.client.patch(f"/api/organizer/pos-accounts/{desk.pk}/", {"password": "N3w-Desk-Pass!"}, format="json")
+        self.client.patch(
+            f"/api/organizer/pos-accounts/{desk.pk}/", {"password": "N3w-Desk-Pass!"}, format="json"
+        )
 
         refresh = self.client_for(None).post("/api/auth/refresh/", {"refresh": tokens["refresh"]})
         self.assertEqual(refresh.status_code, 401)

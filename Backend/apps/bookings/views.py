@@ -96,7 +96,9 @@ class BookingViewSet(UserScopedQuerysetMixin, mixins.CreateModelMixin, viewsets.
         """Download all e-tickets of a confirmed booking as one PDF (one page per ticket)."""
         booking = self.get_object()
         if booking.status != BookingStatus.CONFIRMED:
-            raise ConflictError("Tickets are available once the booking is paid.", code="booking_not_confirmed")
+            raise ConflictError(
+                "Tickets are available once the booking is paid.", code="booking_not_confirmed"
+            )
         tickets = tickets_visible_to(request.user).filter(booking=booking)
         return tickets_pdf_response(tickets, filename=f"tickets-{booking.reference}")
 

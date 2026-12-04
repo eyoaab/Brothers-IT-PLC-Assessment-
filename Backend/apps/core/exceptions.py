@@ -121,7 +121,8 @@ def _unhandled_error_response(exc: Exception, context: dict[str, Any]) -> Respon
     if isinstance(exc, IntegrityError):
         logger.warning("Integrity error in %s: %s", view, exc)
         return Response(
-            error_body("conflict", "The request conflicts with existing data."), status=status.HTTP_409_CONFLICT
+            error_body("conflict", "The request conflicts with existing data."),
+            status=status.HTTP_409_CONFLICT,
         )
     logger.exception("Unhandled error in %s", view, exc_info=exc)
     return Response(

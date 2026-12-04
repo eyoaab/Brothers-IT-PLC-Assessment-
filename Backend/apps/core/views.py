@@ -17,7 +17,8 @@ def health_check(request):
 def api_not_found(request, *args, **kwargs):
     """JSON 404 for any unknown path under ``/api/`` (instead of Django's HTML page)."""
     return JsonResponse(
-        error_body("not_found", "Unknown API endpoint. Note that every API path ends with a slash."), status=404
+        error_body("not_found", "Unknown API endpoint. Note that every API path ends with a slash."),
+        status=404,
     )
 
 

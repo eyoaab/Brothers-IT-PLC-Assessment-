@@ -168,10 +168,14 @@ class EventScheduleConsistencyTests(ApiTestCase):
     def test_event_cannot_end_before_its_ticket_sales_close(self):
         organizer = make_organizer()
         event = make_event(organizer)
-        make_ticket_type(event)  # sales close at the event start
+        ticket_type = make_ticket_type(event)
+        ticket_type.sale_end_at = event.end_at - timedelta(minutes=30)  # door sales until near the end
+        ticket_type.save()
 
         response = self.client_for(organizer.user).patch(
-            f"/api/events/{event.pk}/", {"end_at": (event.start_at - timedelta(hours=1)).isoformat()}, format="json"
+            f"/api/events/{event.pk}/",
+            {"end_at": (event.end_at - timedelta(hours=1)).isoformat()},
+            format="json",
         )
 
         self.assertError(response, 400, "event_ends_before_ticket_sales")

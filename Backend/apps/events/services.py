@@ -22,7 +22,9 @@ def update_event(event: Event, **data) -> Event:
     _ensure_editable(event)
     new_end = data.get("end_at")
     if new_end is not None:
-        latest_sale_end = event.ticket_types.order_by("-sale_end_at").values_list("sale_end_at", flat=True).first()
+        latest_sale_end = (
+            event.ticket_types.order_by("-sale_end_at").values_list("sale_end_at", flat=True).first()
+        )
         if latest_sale_end is not None and new_end < latest_sale_end:
             raise DomainError(
                 "The event cannot end before ticket sales close. Adjust the ticket types' sale end first.",
