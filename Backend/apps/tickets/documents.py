@@ -3,6 +3,7 @@
 import io
 from collections.abc import Iterable
 
+from django.http import HttpResponse
 from django.utils import timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A5, landscape
@@ -72,3 +73,10 @@ def render_tickets_pdf(tickets: Iterable[Ticket]) -> bytes:
         pdf.showPage()
     pdf.save()
     return buffer.getvalue()
+
+
+def tickets_pdf_response(tickets: Iterable[Ticket], filename: str) -> HttpResponse:
+    response = HttpResponse(render_tickets_pdf(tickets), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{filename}.pdf"'
+    response["Cache-Control"] = "private, no-store"
+    return response

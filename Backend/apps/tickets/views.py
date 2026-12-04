@@ -12,6 +12,7 @@ from apps.core.views import UserScopedQuerysetMixin
 from apps.staff.selectors import get_scanner_account
 
 from . import qr, selectors, services
+from .documents import tickets_pdf_response
 from .filters import CheckInFilter, TicketFilter
 from .models import Ticket, TicketCheckIn
 from .serializers import (
@@ -48,6 +49,13 @@ class TicketViewSet(UserScopedQuerysetMixin, viewsets.ReadOnlyModelViewSet):
         response["Content-Disposition"] = f'attachment; filename="{ticket.ticket_number}.png"'
         response["Cache-Control"] = "private, no-store"
         return response
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    @action(detail=True, methods=["get"])
+    def download(self, request, pk=None):
+        """Download the printable e-ticket (PDF with event details and QR code)."""
+        ticket = self.get_object()
+        return tickets_pdf_response([ticket], filename=ticket.ticket_number)
 
 
 @extend_schema(tags=["scanner"])

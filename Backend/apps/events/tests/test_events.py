@@ -1,6 +1,11 @@
+import io
+import shutil
+import tempfile
 from datetime import timedelta
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
+from PIL import Image
 
 from apps.accounts.models import Role
 from apps.core.testing import ApiTestCase, make_event, make_organizer, make_ticket_type, make_user
@@ -157,6 +162,36 @@ class EventLifecycleTests(ApiTestCase):
 
         self.assertError(response, 400, "validation_error")
         self.assertEqual(set(response.json()["error"]["details"]), {"price", "quantity_total"})
+
+
+class EventScheduleConsistencyTests(ApiTestCase):
+    def test_event_cannot_end_before_its_ticket_sales_close(self):
+        organizer = make_organizer()
+        event = make_event(organizer)
+        make_ticket_type(event)  # sales close at the event start
+
+        response = self.client_for(organizer.user).patch(
+            f"/api/events/{event.pk}/", {"end_at": (event.start_at - timedelta(hours=1)).isoformat()}, format="json"
+        )
+
+        self.assertError(response, 400, "event_ends_before_ticket_sales")
+
+    def test_owner_can_upload_an_event_image(self):
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root, True)
+        organizer = make_organizer()
+        event = make_event(organizer, status=EventStatus.DRAFT)
+        buffer = io.BytesIO()
+        Image.new("RGB", (8, 8), "red").save(buffer, format="PNG")
+        upload = SimpleUploadedFile("cover.png", buffer.getvalue(), content_type="image/png")
+
+        with self.settings(MEDIA_ROOT=media_root):
+            response = self.client_for(organizer.user).patch(
+                f"/api/events/{event.pk}/", {"image": upload}, format="multipart"
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIn("cover", response.json()["image"])
 
 
 class EventBrowsingTests(ApiTestCase):

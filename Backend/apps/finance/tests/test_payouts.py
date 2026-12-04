@@ -139,6 +139,21 @@ class PayoutRequestTests(ApiTestCase):
         self.assertEqual(len(self.admin.get("/api/admin/payouts/?status=pending").json()["results"]), 1)
 
 
+class PayoutAccountTests(ApiTestCase):
+    def test_duplicate_payout_account_is_a_validation_error(self):
+        organizer = make_organizer()
+        client = self.client_for(organizer.user)
+        payload = {"provider_name": "Awash Bank", "account_name": "Org", "account_number": "0123456789"}
+
+        first = client.post("/api/organizer/payout-accounts/", payload)
+        second = client.post("/api/organizer/payout-accounts/", {**payload, "provider_name": "awash bank"})
+
+        self.assertEqual(first.status_code, 201, first.content)
+        self.assertTrue(first.json()["is_default"])  # the first account becomes the default
+        self.assertError(second, 400, "validation_error")
+        self.assertIn("account_number", second.json()["error"]["details"])
+
+
 class PayoutConcurrencyTests(TransactionTestCase):
     def setUp(self):
         self.organizer = make_organizer()

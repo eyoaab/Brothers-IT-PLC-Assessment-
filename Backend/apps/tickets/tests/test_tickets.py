@@ -1,3 +1,5 @@
+import re
+
 from django.test import TransactionTestCase
 
 from apps.core.exceptions import ConflictError
@@ -69,6 +71,37 @@ class TicketGenerationTests(ApiTestCase):
         self.assertEqual(response["Content-Type"], "image/png")
         self.assertIn(ticket.ticket_number, response["Content-Disposition"])
         self.assertTrue(response.content.startswith(PNG_SIGNATURE))
+
+    def test_ticket_and_booking_download_as_pdf(self):
+        client = self.client_for(self.attendee)
+        ticket = self.booking.tickets.first()
+
+        single = client.get(f"/api/tickets/{ticket.pk}/download/")
+        booking = client.get(f"/api/bookings/{self.booking.pk}/tickets/download/")
+
+        for response in (single, booking):
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response["Content-Type"], "application/pdf")
+            self.assertTrue(response.content.startswith(b"%PDF"))
+        self.assertIn(ticket.ticket_number, single["Content-Disposition"])
+        self.assertEqual(len(re.findall(rb"/Type /Page\b(?!s)", booking.content)), 3)  # one page per ticket
+
+    def test_ticket_pdfs_are_private_and_need_a_paid_booking(self):
+        from apps.bookings.services import create_online_booking
+        from apps.core.testing import line
+
+        stranger = self.client_for(make_user())
+        pending = create_online_booking(customer=self.attendee, event_id=self.event.pk, lines=[line(self.ticket_type)])
+
+        self.assertEqual(stranger.get(f"/api/bookings/{self.booking.pk}/tickets/download/").status_code, 404)
+        self.assertEqual(
+            stranger.get(f"/api/tickets/{self.booking.tickets.first().pk}/download/").status_code, 404
+        )
+        self.assertError(
+            self.client_for(self.attendee).get(f"/api/bookings/{pending.pk}/tickets/download/"),
+            409,
+            "booking_not_confirmed",
+        )
 
     def test_unpaid_bookings_have_no_tickets(self):
         from apps.bookings.services import create_online_booking

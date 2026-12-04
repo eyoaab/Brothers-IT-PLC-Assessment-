@@ -1,3 +1,4 @@
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -5,12 +6,15 @@ from rest_framework.response import Response
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import IsAttendee, IsPointOfSale, roles
+from apps.core.exceptions import ConflictError
 from apps.core.views import UserScopedQuerysetMixin
 from apps.staff.selectors import get_pos_account
+from apps.tickets.documents import tickets_pdf_response
+from apps.tickets.selectors import tickets_visible_to
 
 from . import selectors, services
 from .filters import BookingFilter, PaymentFilter
-from .models import Booking, Payment, SalesChannel
+from .models import Booking, BookingStatus, Payment, SalesChannel
 from .serializers import (
     BookingDetailSerializer,
     BookingSerializer,
@@ -85,6 +89,16 @@ class BookingViewSet(UserScopedQuerysetMixin, mixins.CreateModelMixin, viewsets.
         """Abandon an unpaid booking and release its tickets."""
         booking = services.cancel_pending_booking(booking_id=int(pk), customer=request.user)
         return Response(self._detail(booking))
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    @action(detail=True, methods=["get"], url_path="tickets/download", url_name="download-tickets")
+    def download_tickets(self, request, pk=None):
+        """Download all e-tickets of a confirmed booking as one PDF (one page per ticket)."""
+        booking = self.get_object()
+        if booking.status != BookingStatus.CONFIRMED:
+            raise ConflictError("Tickets are available once the booking is paid.", code="booking_not_confirmed")
+        tickets = tickets_visible_to(request.user).filter(booking=booking)
+        return tickets_pdf_response(tickets, filename=f"tickets-{booking.reference}")
 
     def _detail(self, booking):
         booking = (

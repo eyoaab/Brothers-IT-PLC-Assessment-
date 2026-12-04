@@ -108,9 +108,34 @@ class LoginLogoutTests(ApiTestCase):
         )
 
         self.assertError(bad, 400, "validation_error")
-        self.assertEqual(good.status_code, 204)
+        self.assertEqual(good.status_code, 200)
+        self.assertEqual(set(good.json()), {"access", "refresh"})
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("An0ther-Pass!"))
+
+    def test_password_change_signs_out_every_other_session(self):
+        old = self.login().json()
+        auth = {"HTTP_AUTHORIZATION": f"Bearer {old['access']}"}
+
+        changed = self.client.post(
+            "/api/auth/change-password/", {"current_password": PASSWORD, "new_password": "An0ther-Pass!"}, **auth
+        )
+        old_refresh = self.client.post("/api/auth/refresh/", {"refresh": old["refresh"]})
+        new_refresh = self.client.post("/api/auth/refresh/", {"refresh": changed.json()["refresh"]})
+
+        self.assertEqual(old_refresh.status_code, 401)
+        self.assertEqual(new_refresh.status_code, 200)
+
+    def test_deactivation_ends_existing_sessions(self):
+        tokens = self.login().json()
+
+        self.client_for(make_user(Role.ADMIN)).patch(
+            f"/api/admin/users/{self.user.pk}/", {"is_active": False}, format="json"
+        )
+
+        me = self.client.get("/api/auth/me/", HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
+        refresh = self.client.post("/api/auth/refresh/", {"refresh": tokens["refresh"]})
+        self.assertEqual((me.status_code, refresh.status_code), (401, 401))
 
 
 class OrganizerApprovalTests(ApiTestCase):
