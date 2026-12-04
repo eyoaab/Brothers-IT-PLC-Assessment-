@@ -21,7 +21,7 @@ export function EventFilters({ values, onChange, showStatus }: Props) {
   }, [debounced, values.search, onChange])
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_10rem_9.5rem_9.5rem_auto]">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_10rem_9.5rem_9.5rem_auto]">
       <div className="relative sm:col-span-2 lg:col-span-1">
         <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-zinc-400" />
         <Input

@@ -45,9 +45,9 @@ export function PosSellPage() {
               </Card>
             )
           }
-          const selected = data.results.find((e) => e.id === eventId) ?? (data.results.length === 1 ? data.results[0] : undefined)
+          const selected = data.results.find((e) => e.id === eventId) ?? data.results[0]
           return (
-            <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
+            <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
               <Card className="self-start">
                 <CardHeader title="Event" />
                 <ul className="divide-y divide-zinc-100">

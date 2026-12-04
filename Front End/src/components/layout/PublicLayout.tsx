@@ -13,9 +13,11 @@ export function PublicLayout() {
           <Logo />
           <div className="flex items-center gap-2">
             {user && (
-              <Link to="/app" className={buttonClass({ variant: 'secondary', size: 'sm' }, 'hidden sm:inline-flex')}>
-                Dashboard
-              </Link>
+              <span className="hidden sm:block">
+                <Link to="/app" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
+                  Dashboard
+                </Link>
+              </span>
             )}
             <UserMenu />
           </div>

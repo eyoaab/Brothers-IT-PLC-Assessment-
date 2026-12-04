@@ -42,7 +42,7 @@ export function UsersPage() {
   return (
     <div>
       <PageHeader title="Users" description="Every account on the platform. Deactivating an account signs it out immediately." />
-      <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_12rem_10rem]">
+      <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_10rem]">
         <div className="relative">
           <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-zinc-400" />
           <Input type="search" aria-label="Search users" placeholder="Name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />

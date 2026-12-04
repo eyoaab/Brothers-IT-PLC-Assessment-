@@ -33,7 +33,7 @@ function EventDetailView({ event }: { event: EventDetail }) {
         <Icon name="arrow-left" className="size-4" />
         All events
       </Link>
-      <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <article>
           <div className="aspect-[2/1] overflow-hidden rounded-xl border border-zinc-200">
             <EventCover event={event} />

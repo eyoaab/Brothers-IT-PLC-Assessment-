@@ -37,7 +37,7 @@ export function AppLayout() {
   const user = useCurrentUser()
   const [menuOpen, setMenuOpen] = useState(false)
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="hidden border-r border-zinc-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="flex h-16 items-center px-5">
           <Logo />
