@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { eventsApi, queryKeys, staffApi, type StaffAccount, type StaffKind } from '@/api'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
@@ -90,7 +90,7 @@ export function StaffPage() {
                         ),
                     },
                     { header: 'Last sign-in', hideOnMobile: true, cell: (a) => formatDateTime(a.last_login) },
-                    { header: 'Status', cell: (a) => <StatusBadge status={a.is_active ? 'published' : 'cancelled'} /> },
+                    { header: 'Status', cell: (a) => <Badge tone={a.is_active ? 'green' : 'neutral'}>{a.is_active ? 'Active' : 'Inactive'}</Badge> },
                   ]}
                 />
                 <Pagination data={data} onPageChange={setPage} />

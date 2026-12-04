@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { adminApi, queryKeys, type Role } from '@/api'
 import { ROLE_LABELS } from '@/auth/roles'
 import { useCurrentUser } from '@/auth/useAuth'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input, Select } from '@/components/ui/Field'
@@ -84,7 +84,7 @@ export function UsersPage() {
                     },
                     { header: 'Role', cell: (u) => <Badge>{ROLE_LABELS[u.role]}</Badge> },
                     { header: 'Joined', hideOnMobile: true, cell: (u) => formatDate(u.date_joined) },
-                    { header: 'Status', cell: (u) => <StatusBadge status={u.is_active ? 'published' : 'cancelled'} /> },
+                    { header: 'Status', cell: (u) => <Badge tone={u.is_active ? 'green' : 'neutral'}>{u.is_active ? 'Active' : 'Inactive'}</Badge> },
                     {
                       header: 'Actions',
                       align: 'right',

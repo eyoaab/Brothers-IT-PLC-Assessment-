@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { eventsApi, queryKeys, type EventDetail, type TicketTypeRow } from '@/api'
 import { useCurrentUser } from '@/auth/useAuth'
-import { StatusBadge } from '@/components/ui/Badge'
+import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
@@ -180,7 +180,7 @@ function TicketTypesTable({ event, rows, editable, revenue }: {
           { header: 'Held', align: 'right', hideOnMobile: true, cell: (t) => t.quantity_reserved ?? 0 },
           { header: 'Left', align: 'right', cell: (t) => t.quantity_available },
           { header: 'Revenue', align: 'right', hideOnMobile: true, cell: (t) => formatMoney(byId.get(t.id)?.revenue) },
-          { header: 'On sale', hideOnMobile: true, cell: (t) => (t.is_on_sale ? <StatusBadge status="published" /> : <StatusBadge status="draft" />) },
+          { header: 'On sale', hideOnMobile: true, cell: (t) => (t.is_on_sale ? <Badge tone="green">On sale</Badge> : <Badge>Closed</Badge>) },
           ...(editable
             ? [
                 {
