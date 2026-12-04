@@ -54,3 +54,5 @@ then `cd "Front End" && docker compose up --build`).
 
 * [Backend README](Backend/README.md): setup, architecture, database design,
   concurrency and financial design, API reference, known limitations.
+* [Frontend README](Front%20End/README.md): screens per role, structure,
+  how the UI defers to the API, tests, known limitations.
