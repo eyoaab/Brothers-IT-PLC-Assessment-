@@ -23,7 +23,7 @@ class OrganizerProfileSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    organizer_profile = OrganizerProfileSerializer(read_only=True)
+    organizer_profile = OrganizerProfileSerializer(read_only=True, allow_null=True)  # null unless an organizer
 
     class Meta:
         model = User

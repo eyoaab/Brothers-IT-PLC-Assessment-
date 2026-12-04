@@ -9,7 +9,8 @@ import { QueryView } from '@/components/ui/QueryView'
 import { EmptyState } from '@/components/ui/States'
 import { useListParams } from '@/hooks/useListParams'
 import { BalanceSummary } from './BalanceSummary'
-import { TRANSACTION_TYPES, TransactionsTable } from './TransactionsTable'
+import { TransactionsTable } from './TransactionsTable'
+import { TRANSACTION_TYPES } from './transactionTypes'
 
 export function OrganizerFinancePage() {
   const { values, page, setFilter, setPage } = useListParams(['type'] as const)

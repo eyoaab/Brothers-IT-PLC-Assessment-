@@ -1,6 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
-import { buttonClass } from '../ui/Button'
+import { buttonClass } from '../ui/buttonClass'
 import { Logo } from './Logo'
 import { UserMenu } from './UserMenu'
 

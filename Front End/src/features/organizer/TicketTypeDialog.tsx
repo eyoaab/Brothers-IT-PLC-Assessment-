@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { TextAreaField, TextField } from '@/components/ui/Field'
 import { Alert } from '@/components/ui/States'
-import { useToast } from '@/components/ui/Toast'
+import { useToast } from '@/components/ui/toastContext'
 import { applyServerErrors } from '@/lib/forms'
 import { fromLocalInput, toLocalInput } from '@/lib/format'
 
@@ -38,6 +38,7 @@ export function TicketTypeDialog({ event, ticketType, open, onClose }: Props) {
   const queryClient = useQueryClient()
   const notify = useToast()
   const [banner, setBanner] = useState<string[]>([])
+  const [openedAt] = useState(() => new Date().toISOString())
   const form = useForm<Input, unknown, Output>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -46,7 +47,7 @@ export function TicketTypeDialog({ event, ticketType, open, onClose }: Props) {
       price: ticketType?.price ?? '',
       quantity_total: String(ticketType?.quantity_total ?? 100),
       max_per_purchase: String(ticketType?.max_per_purchase ?? 10),
-      sale_start_at: toLocalInput(ticketType?.sale_start_at ?? new Date().toISOString()),
+      sale_start_at: toLocalInput(ticketType?.sale_start_at ?? openedAt),
       sale_end_at: toLocalInput(ticketType?.sale_end_at ?? event.start_at),
     },
   })

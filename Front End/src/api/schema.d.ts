@@ -2302,7 +2302,7 @@ export interface components {
             readonly is_active: boolean;
             /** Format: date-time */
             readonly date_joined: string;
-            readonly organizer_profile: components["schemas"]["OrganizerProfile"];
+            readonly organizer_profile: components["schemas"]["OrganizerProfile"] | null;
         };
     };
     responses: never;

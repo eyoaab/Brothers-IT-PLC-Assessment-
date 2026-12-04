@@ -1,16 +1,9 @@
-import type { FinancialTransaction, TransactionType } from '@/api'
-import { Badge, type Tone } from '@/components/ui/Badge'
+import type { FinancialTransaction } from '@/api'
+import { Badge } from '@/components/ui/Badge'
 import { Table } from '@/components/ui/Table'
 import { cn } from '@/lib/cn'
 import { formatDateTime, formatMoney } from '@/lib/format'
-
-export const TRANSACTION_TYPES: Record<TransactionType, { label: string; tone: Tone }> = {
-  ticket_sale: { label: 'Ticket sale', tone: 'green' },
-  platform_fee: { label: 'Platform fee', tone: 'amber' },
-  payout: { label: 'Payout', tone: 'blue' },
-  refund: { label: 'Refund', tone: 'violet' },
-  fee_refund: { label: 'Fee returned', tone: 'neutral' },
-}
+import { TRANSACTION_TYPES } from './transactionTypes'
 
 export function TransactionsTable({ rows, showOrganizer }: { rows: FinancialTransaction[]; showOrganizer?: boolean }) {
   return (

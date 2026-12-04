@@ -16,7 +16,7 @@ import { QueryView } from '@/components/ui/QueryView'
 import { Alert, EmptyState } from '@/components/ui/States'
 import { Table } from '@/components/ui/Table'
 import { Tabs } from '@/components/ui/Tabs'
-import { useToast } from '@/components/ui/Toast'
+import { useToast } from '@/components/ui/toastContext'
 import { applyServerErrors } from '@/lib/forms'
 import { formatDateTime } from '@/lib/format'
 

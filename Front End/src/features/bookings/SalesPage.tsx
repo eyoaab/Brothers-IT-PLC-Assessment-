@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui/States'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useListParams } from '@/hooks/useListParams'
 import { BookingsTable } from './BookingsTable'
-import { BOOKING_STATUSES } from './MyBookingsPage'
+import { BOOKING_STATUSES } from './statuses'
 
 const KEYS = ['search', 'status', 'channel', 'event'] as const
 

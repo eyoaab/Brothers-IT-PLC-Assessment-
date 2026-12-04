@@ -14,8 +14,8 @@ import { QueryView } from '@/components/ui/QueryView'
 import { Alert, EmptyState, MutationError } from '@/components/ui/States'
 import { cn } from '@/lib/cn'
 import { formatDateTime, formatMoney } from '@/lib/format'
-import { estimateTotal, toOrderLines } from '../orders/order'
-import { TicketQuantityPicker, type Quantities } from '../orders/TicketQuantityPicker'
+import { estimateTotal, toOrderLines, type Quantities } from '../orders/order'
+import { TicketQuantityPicker } from '../orders/TicketQuantityPicker'
 import { TicketCard } from '../tickets/TicketCard'
 
 const customerSchema = z.object({

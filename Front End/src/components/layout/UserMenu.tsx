@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { ROLE_LABELS } from '@/auth/roles'
 import { useAuth } from '@/auth/useAuth'
-import { buttonClass } from '../ui/Button'
+import { buttonClass } from '../ui/buttonClass'
 import { Icon } from '../ui/Icon'
 
 export function UserMenu() {

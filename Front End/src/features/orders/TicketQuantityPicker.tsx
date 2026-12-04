@@ -2,13 +2,7 @@ import type { TicketTypePublic } from '@/api'
 import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 import { formatDateTime, formatMoney } from '@/lib/format'
-
-export type Quantities = Record<number, number>
-
-/** Highest quantity the backend would accept for one purchase (it re-checks everything). */
-export function maxSelectable(ticketType: TicketTypePublic): number {
-  return ticketType.is_on_sale ? Math.min(ticketType.max_per_purchase, ticketType.quantity_available) : 0
-}
+import { maxSelectable, type Quantities } from './order'
 
 function availabilityLabel(ticketType: TicketTypePublic): { text: string; tone: string } {
   const now = Date.now()

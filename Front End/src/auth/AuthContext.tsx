@@ -1,20 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authApi, tokens, type User } from '@/api'
 import { refreshSession } from '@/api/client'
+import { AuthContext, type AuthState, type AuthStatus } from './context'
 
-type AuthStatus = 'loading' | 'anonymous' | 'authenticated'
-
-export interface AuthState {
-  status: AuthStatus
-  user: User | null
-  login: (email: string, password: string) => Promise<User>
-  logout: () => Promise<void>
-  /** Replace the cached user after a profile change. */
-  setUser: (user: User) => void
-}
-
-export const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()

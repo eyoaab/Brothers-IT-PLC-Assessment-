@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
 import { NAVIGATION, ROLE_LABELS } from '@/auth/roles'
 import { useCurrentUser } from '@/auth/useAuth'
 import { cn } from '@/lib/cn'
@@ -36,10 +36,6 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 export function AppLayout() {
   const user = useCurrentUser()
   const [menuOpen, setMenuOpen] = useState(false)
-  const location = useLocation()
-
-  useEffect(() => setMenuOpen(false), [location.pathname])
-
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="hidden border-r border-zinc-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">

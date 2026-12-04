@@ -5454,6 +5454,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/OrganizerProfile'
           readOnly: true
+          nullable: true
       required:
       - date_joined
       - email

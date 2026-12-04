@@ -11,7 +11,8 @@ import { EmptyState } from '@/components/ui/States'
 import { Table } from '@/components/ui/Table'
 import { Tabs } from '@/components/ui/Tabs'
 import { formatMoney } from '@/lib/format'
-import { TRANSACTION_TYPES, TransactionsTable } from '../finance/TransactionsTable'
+import { TransactionsTable } from '../finance/TransactionsTable'
+import { TRANSACTION_TYPES } from '../finance/transactionTypes'
 
 /** Financial activity of every organizer: balances and the full ledger. */
 export function AdminFinancePage() {

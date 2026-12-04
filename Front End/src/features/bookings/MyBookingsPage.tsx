@@ -9,8 +9,7 @@ import { QueryView } from '@/components/ui/QueryView'
 import { EmptyState } from '@/components/ui/States'
 import { useListParams } from '@/hooks/useListParams'
 import { BookingsTable } from './BookingsTable'
-
-export const BOOKING_STATUSES = ['pending', 'confirmed', 'cancelled', 'expired', 'refunded'] as const
+import { BOOKING_STATUSES } from './statuses'
 
 export function MyBookingsPage() {
   const { values, page, setFilter, setPage } = useListParams(['status'] as const)

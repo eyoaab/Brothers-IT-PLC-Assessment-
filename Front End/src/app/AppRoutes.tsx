@@ -1,0 +1,113 @@
+import { Suspense, type ReactNode } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import type { Role } from '@/api'
+import { RequireAuth } from '@/auth/RequireAuth'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { PublicLayout } from '@/components/layout/PublicLayout'
+import { PageLoader } from '@/components/ui/States'
+import { lazyNamed } from './lazy'
+import { NotFoundPage } from './NotFoundPage'
+
+// Public screens load eagerly (first paint); the signed-in area is split per screen.
+import { LoginPage } from '@/features/auth/LoginPage'
+import { OrganizerRegisterPage, RegisterPage } from '@/features/auth/RegisterPage'
+import { EventDetailPage } from '@/features/events/EventDetailPage'
+import { EventsPage } from '@/features/events/EventsPage'
+import { ApprovalGate } from '@/features/organizer/ApprovalGate'
+
+const DashboardPage = lazyNamed(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage')
+const ProfilePage = lazyNamed(() => import('@/features/profile/ProfilePage'), 'ProfilePage')
+const MyBookingsPage = lazyNamed(() => import('@/features/bookings/MyBookingsPage'), 'MyBookingsPage')
+const BookingDetailPage = lazyNamed(() => import('@/features/bookings/BookingDetailPage'), 'BookingDetailPage')
+const SalesPage = lazyNamed(() => import('@/features/bookings/SalesPage'), 'SalesPage')
+const TicketsPage = lazyNamed(() => import('@/features/tickets/TicketsPage'), 'TicketsPage')
+const TicketDetailPage = lazyNamed(() => import('@/features/tickets/TicketDetailPage'), 'TicketDetailPage')
+const ManageEventsPage = lazyNamed(() => import('@/features/organizer/ManageEventsPage'), 'ManageEventsPage')
+const ManageEventPage = lazyNamed(() => import('@/features/organizer/ManageEventPage'), 'ManageEventPage')
+const EventFormPage = lazyNamed(() => import('@/features/organizer/EventFormPage'), 'EventFormPage')
+const StaffPage = lazyNamed(() => import('@/features/organizer/StaffPage'), 'StaffPage')
+const OrganizerFinancePage = lazyNamed(() => import('@/features/finance/OrganizerFinancePage'), 'OrganizerFinancePage')
+const PayoutsPage = lazyNamed(() => import('@/features/finance/PayoutsPage'), 'PayoutsPage')
+const OrganizersPage = lazyNamed(() => import('@/features/admin/OrganizersPage'), 'OrganizersPage')
+const UsersPage = lazyNamed(() => import('@/features/admin/UsersPage'), 'UsersPage')
+const AdminPayoutsPage = lazyNamed(() => import('@/features/admin/AdminPayoutsPage'), 'AdminPayoutsPage')
+const AdminFinancePage = lazyNamed(() => import('@/features/admin/AdminFinancePage'), 'AdminFinancePage')
+const SettingsPage = lazyNamed(() => import('@/features/admin/SettingsPage'), 'SettingsPage')
+const PosSellPage = lazyNamed(() => import('@/features/pos/PosSellPage'), 'PosSellPage')
+const PosSalesPage = lazyNamed(() => import('@/features/pos/PosSalesPage'), 'PosSalesPage')
+const ScanPage = lazyNamed(() => import('@/features/scanner/ScanPage'), 'ScanPage')
+const CheckInsPage = lazyNamed(() => import('@/features/scanner/CheckInsPage'), 'CheckInsPage')
+
+/** Route guard + lazy-loading boundary for one screen. */
+function Screen({ roles, approved, children }: { roles?: Role[]; approved?: boolean; children: ReactNode }) {
+  const content = approved ? <ApprovalGate>{children}</ApprovalGate> : children
+  return (
+    <RequireAuth roles={roles}>
+      <Suspense fallback={<PageLoader />}>{content}</Suspense>
+    </RequireAuth>
+  )
+}
+
+const MANAGERS: Role[] = ['organizer', 'admin']
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route index element={<EventsPage />} />
+        <Route path="events/:id" element={<EventDetailPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="register/organizer" element={<OrganizerRegisterPage />} />
+      </Route>
+
+      <Route
+        path="app"
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<Screen><DashboardPage /></Screen>} />
+        <Route path="profile" element={<Screen><ProfilePage /></Screen>} />
+
+        {/* Attendee */}
+        <Route path="bookings" element={<Screen roles={['attendee']}><MyBookingsPage /></Screen>} />
+        <Route path="bookings/:id" element={<Screen roles={['attendee', 'organizer', 'admin', 'pos']}><BookingDetailPage /></Screen>} />
+        <Route path="tickets" element={<Screen roles={['attendee']}><TicketsPage /></Screen>} />
+        <Route path="tickets/:id" element={<Screen><TicketDetailPage /></Screen>} />
+
+        {/* Organizer and admin */}
+        <Route path="events" element={<Screen roles={MANAGERS} approved><ManageEventsPage /></Screen>} />
+        <Route path="events/new" element={<Screen roles={['organizer']} approved><EventFormPage /></Screen>} />
+        <Route path="events/:id" element={<Screen roles={MANAGERS} approved><ManageEventPage /></Screen>} />
+        <Route path="events/:id/edit" element={<Screen roles={['organizer']} approved><EventFormPage /></Screen>} />
+        <Route path="sales" element={<Screen roles={MANAGERS} approved><SalesPage /></Screen>} />
+        <Route path="staff" element={<Screen roles={['organizer']} approved><StaffPage /></Screen>} />
+        <Route path="finance" element={<Screen roles={['organizer']} approved><OrganizerFinancePage /></Screen>} />
+        <Route path="payouts" element={<Screen roles={['organizer']} approved><PayoutsPage /></Screen>} />
+
+        {/* Administrator */}
+        <Route path="admin/organizers" element={<Screen roles={['admin']}><OrganizersPage /></Screen>} />
+        <Route path="admin/users" element={<Screen roles={['admin']}><UsersPage /></Screen>} />
+        <Route path="admin/payouts" element={<Screen roles={['admin']}><AdminPayoutsPage /></Screen>} />
+        <Route path="admin/finance" element={<Screen roles={['admin']}><AdminFinancePage /></Screen>} />
+        <Route path="admin/settings" element={<Screen roles={['admin']}><SettingsPage /></Screen>} />
+
+        {/* Point of sale */}
+        <Route path="pos/sell" element={<Screen roles={['pos']}><PosSellPage /></Screen>} />
+        <Route path="pos/sales" element={<Screen roles={['pos']}><PosSalesPage /></Screen>} />
+
+        {/* Scanner */}
+        <Route path="scan" element={<Screen roles={['scanner']}><ScanPage /></Screen>} />
+        <Route path="check-ins" element={<Screen roles={['scanner', 'organizer', 'admin']}><CheckInsPage /></Screen>} />
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route element={<PublicLayout />}>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}

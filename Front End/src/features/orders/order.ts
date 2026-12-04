@@ -1,6 +1,13 @@
 import type { OrderLine, TicketTypePublic } from '@/api'
 import { centsToDecimal, toCents } from '@/lib/format'
-import type { Quantities } from './TicketQuantityPicker'
+
+/** Selected quantity per ticket type id. */
+export type Quantities = Record<number, number>
+
+/** Highest quantity the backend would accept for one purchase (it re-checks everything). */
+export function maxSelectable(ticketType: TicketTypePublic): number {
+  return ticketType.is_on_sale ? Math.min(ticketType.max_per_purchase, ticketType.quantity_available) : 0
+}
 
 export function toOrderLines(quantities: Quantities): OrderLine[] {
   return Object.entries(quantities)

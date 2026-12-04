@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { errorMessage } from '@/api/errors'
 import { Button } from './Button'
 import { Icon } from './Icon'
-import { useToast } from './Toast'
+import { useToast } from './toastContext'
 
 /** Button for authenticated downloads (CSV/PDF) with its own busy and error state. */
 export function DownloadButton({ label, onDownload }: { label: string; onDownload: () => Promise<void> }) {

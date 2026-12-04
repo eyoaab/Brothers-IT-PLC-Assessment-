@@ -3,7 +3,7 @@ import { bookingsApi, queryKeys, type BookingDetail } from '@/api'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Alert, MutationError } from '@/components/ui/States'
-import { useToast } from '@/components/ui/Toast'
+import { useToast } from '@/components/ui/toastContext'
 import { formatMoney } from '@/lib/format'
 import { HoldCountdown } from './HoldCountdown'
 

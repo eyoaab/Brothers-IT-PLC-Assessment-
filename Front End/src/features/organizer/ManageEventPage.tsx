@@ -14,7 +14,7 @@ import { QueryView } from '@/components/ui/QueryView'
 import { Stat, StatGrid } from '@/components/ui/Stat'
 import { Alert, EmptyState, MutationError } from '@/components/ui/States'
 import { Table } from '@/components/ui/Table'
-import { useToast } from '@/components/ui/Toast'
+import { useToast } from '@/components/ui/toastContext'
 import { formatDateTime, formatMoney, formatTime } from '@/lib/format'
 import { TicketTypeDialog } from './TicketTypeDialog'
 

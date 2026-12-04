@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert } from '@/components/ui/States'
 
-export const cameraScanningSupported = () =>
-  typeof BarcodeDetector !== 'undefined' && typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
-
 /**
  * Reads QR codes from the device camera with the browser's BarcodeDetector.
  * Calls onDetect once per new code; validation itself happens on the server.

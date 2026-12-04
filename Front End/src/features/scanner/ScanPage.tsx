@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { formatTime } from '@/lib/format'
-import { CameraScanner, cameraScanningSupported } from './CameraScanner'
+import { cameraScanningSupported } from './camera'
+import { CameraScanner } from './CameraScanner'
 import { ValidationResult, type ScanOutcome } from './ValidationResult'
 
 /** Door check-in: scan with the camera, a handheld scanner, or type the ticket number. */
