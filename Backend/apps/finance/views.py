@@ -172,8 +172,7 @@ class AdminOrganizerBalanceListView(generics.ListAPIView):
 
     permission_classes = [IsAdmin]
     serializer_class = OrganizerBalanceRowSerializer
-    search_fields = ["organization_name"]
-    filter_backends = []
+    filter_backends: list = []
 
     def get_queryset(self):
         return selectors.organizers_with_balances().order_by("organization_name")
