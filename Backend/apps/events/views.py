@@ -107,7 +107,6 @@ class TicketTypeViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
 
     queryset = TicketType.objects.none()
 
-    pagination_class = None
     filter_backends: list = []
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 

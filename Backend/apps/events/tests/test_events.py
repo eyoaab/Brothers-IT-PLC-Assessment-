@@ -245,9 +245,11 @@ class EventBrowsingTests(ApiTestCase):
         self.assertEqual(event["min_price"], "150.00")
 
     def test_public_ticket_types_hide_internal_sales_counters(self):
-        public = self.client.get(f"/api/events/{self.concert.pk}/ticket-types/").json()
+        public = self.client.get(f"/api/events/{self.concert.pk}/ticket-types/").json()["results"]
         owner = (
-            self.client_for(self.organizer.user).get(f"/api/events/{self.concert.pk}/ticket-types/").json()
+            self.client_for(self.organizer.user)
+            .get(f"/api/events/{self.concert.pk}/ticket-types/")
+            .json()["results"]
         )
 
         self.assertIn("quantity_available", public[0])

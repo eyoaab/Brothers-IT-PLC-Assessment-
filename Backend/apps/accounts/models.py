@@ -98,7 +98,7 @@ class OrganizerProfile(TimeStampedModel):
     review_notes = models.TextField(blank=True)
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-created_at", "-id"]
 
     def __str__(self) -> str:
         return self.organization_name

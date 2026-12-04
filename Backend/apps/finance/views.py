@@ -73,7 +73,6 @@ class PayoutAccountViewSet(
 
     permission_classes = [IsApprovedOrganizer]
     serializer_class = PayoutAccountSerializer
-    pagination_class = None
     http_method_names = ["get", "post", "patch", "head", "options"]
 
     def get_user_queryset(self):
