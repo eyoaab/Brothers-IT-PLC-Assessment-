@@ -27,7 +27,7 @@ export function ErrorState({
 }) {
   return (
     <div role="alert" className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <span className="flex size-10 items-center justify-center rounded-full bg-red-50 text-red-600">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-red-50 text-red-600 ring-8 ring-red-50/40">
         <Icon name="alert" />
       </span>
       <div>
@@ -51,7 +51,7 @@ export function EmptyState({ title, message, action, icon = 'search' }: {
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <span className="flex size-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-8 ring-brand-50/40">
         <Icon name={icon} />
       </span>
       <div>
@@ -67,13 +67,13 @@ type AlertTone = 'error' | 'success' | 'info' | 'warning'
 const ALERT: Record<AlertTone, string> = {
   error: 'border-red-200 bg-red-50 text-red-800',
   success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  info: 'border-sky-200 bg-sky-50 text-sky-800',
+  info: 'border-brand-200 bg-brand-50 text-brand-800',
   warning: 'border-amber-200 bg-amber-50 text-amber-900',
 }
 
 export function Alert({ tone = 'info', children, className }: { tone?: AlertTone; children: ReactNode; className?: string }) {
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-lg border px-4 py-3 text-sm', ALERT[tone], className)}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-xl border px-4 py-3 text-sm', ALERT[tone], className)}>
       {children}
     </div>
   )

@@ -3,10 +3,10 @@ import { cn } from '@/lib/cn'
 
 const control =
   'block w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 ' +
-  'transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900/10 disabled:bg-slate-50 disabled:text-slate-500'
+  'transition-colors shadow-sm focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:bg-slate-50 disabled:text-slate-500'
 
 function controlClass(invalid: boolean, extra?: string) {
-  return cn(control, invalid ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-slate-400', extra)
+  return cn(control, invalid ? 'border-red-400 focus:border-red-500' : 'border-slate-200 hover:border-slate-300 focus:border-brand-500', extra)
 }
 
 interface FieldProps {
@@ -104,7 +104,7 @@ export function Select({ className, ...select }: ComponentProps<'select'>) {
 export function Checkbox({ label, className, ...input }: Omit<ComponentProps<'input'>, 'type'> & { label: ReactNode }) {
   return (
     <label className={cn('flex cursor-pointer items-center gap-2 text-sm text-slate-700', className)}>
-      <input type="checkbox" className="size-4 rounded border-slate-300 accent-slate-900" {...input} />
+      <input type="checkbox" className="size-4 rounded border-slate-300 accent-brand-600" {...input} />
       {label}
     </label>
   )
