@@ -65,8 +65,8 @@ export function ManageEventsPage() {
                       header: 'Event',
                       cell: (e) => (
                         <div className="min-w-0">
-                          <p className="max-w-72 truncate font-medium text-slate-900">{e.title}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="max-w-72 truncate font-medium text-ink">{e.title}</p>
+                          <p className="text-xs text-dim">
                             {CATEGORY_LABELS[e.category]}
                             {user.role === 'admin' && ` · ${e.organizer.organization_name}`}
                           </p>

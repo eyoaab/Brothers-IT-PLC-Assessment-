@@ -9,6 +9,8 @@ export interface Column<T> {
   align?: 'right'
   /** Hide below the md breakpoint to keep small screens readable. */
   hideOnMobile?: boolean
+  /** Let long content wrap; cells stay on one line by default and the table scrolls. */
+  wrap?: boolean
 }
 
 interface TableProps<T> {
@@ -25,13 +27,13 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
       <table className="w-full text-left text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
-          <tr className="border-b border-slate-200 text-xs text-slate-500">
+          <tr className="border-b border-line">
             {columns.map((column) => (
               <th
                 key={column.header}
                 scope="col"
                 className={cn(
-                  'px-5 py-2.5 font-medium whitespace-nowrap',
+                  'eyebrow px-5 py-2.5 whitespace-nowrap',
                   column.align === 'right' && 'text-right',
                   column.hideOnMobile && 'hidden md:table-cell',
                   column.className,
@@ -42,18 +44,19 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn('text-slate-700', 'transition-colors', onRowClick && 'cursor-pointer hover:bg-slate-50')}
+              className={cn('text-ink transition-colors', onRowClick && 'cursor-pointer hover:bg-surface-2')}
             >
               {columns.map((column) => (
                 <td
                   key={column.header}
                   className={cn(
-                    'px-5 py-3.5 align-middle [&_.font-mono]:whitespace-nowrap',
+                    'px-5 py-3 align-middle',
+                    !column.wrap && 'whitespace-nowrap',
                     column.align === 'right' && 'text-right whitespace-nowrap',
                     column.hideOnMobile && 'hidden md:table-cell',
                     column.className,

@@ -58,7 +58,7 @@ function Balances() {
                 rows={data.results}
                 rowKey={(r) => r.organizer_id}
                 columns={[
-                  { header: 'Organizer', cell: (r) => <span className="font-medium text-slate-900">{r.organization_name}</span> },
+                  { header: 'Organizer', cell: (r) => <span className="font-medium text-ink">{r.organization_name}</span> },
                   { header: 'Gross', align: 'right', cell: (r) => formatMoney(r.gross_revenue, r.currency) },
                   { header: 'Fees', align: 'right', hideOnMobile: true, cell: (r) => formatMoney(r.platform_fees, r.currency) },
                   { header: 'Net', align: 'right', hideOnMobile: true, cell: (r) => formatMoney(r.net_income, r.currency) },

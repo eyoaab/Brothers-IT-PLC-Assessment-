@@ -77,7 +77,7 @@ export function PayoutsPage() {
               {balance.data && accounts.data ? (
                 <PayoutRequestForm available={balance.data.available_balance} currency={balance.data.currency} accounts={accounts.data.results.filter((a) => a.is_active !== false)} />
               ) : (
-                <p className="text-sm text-slate-500">Loading…</p>
+                <p className="text-sm text-dim">Loading…</p>
               )}
             </CardBody>
           </Card>
@@ -126,8 +126,8 @@ export function PayoutRequestForm({ available, currency, accounts }: { available
       className="space-y-4"
       noValidate
     >
-      <div className="rounded-lg bg-slate-50 px-4 py-3">
-        <p className="text-xs text-slate-500">Available balance</p>
+      <div className="rounded-md bg-surface-2 px-4 py-3">
+        <p className="text-xs text-dim">Available balance</p>
         <p className="text-xl font-semibold tabular-nums">{formatMoney(available, currency)}</p>
       </div>
       {banner.length > 0 && <Alert tone="error">{banner.join(' ')}</Alert>}
@@ -170,16 +170,16 @@ function PayoutAccounts({ accounts }: { accounts: PayoutAccount[] }) {
       {accounts.length === 0 ? (
         <EmptyState icon="wallet" title="No payout accounts" message="Add the account you want to be paid to." />
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
           {accounts.map((account) => (
             <li key={account.id} className="flex items-center justify-between gap-3 px-5 py-3">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                <p className="flex items-center gap-2 text-sm font-medium text-ink">
                   {account.provider_name}
                   {account.is_default && <Badge tone="blue">Default</Badge>}
                   {account.is_active === false && <Badge>Inactive</Badge>}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-dim">
                   {account.account_name} · {account.account_number} · {account.method === 'mobile_money' ? 'Mobile money' : 'Bank'}
                 </p>
               </div>

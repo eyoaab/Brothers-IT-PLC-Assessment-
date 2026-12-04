@@ -22,9 +22,9 @@ export function ValidationResult({ outcome }: { outcome: ScanOutcome }) {
   if (outcome.kind === 'valid') {
     const { ticket } = outcome.result
     return (
-      <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
+      <div role="status" className="rounded-md border border-success/30 bg-success-soft p-5 text-success">
         <div className="flex items-center gap-3">
-          <Icon name="check-circle" className="size-8 text-emerald-600" />
+          <Icon name="check-circle" className="size-8 text-success" />
           <div>
             <p className="text-lg font-semibold">Valid — admit</p>
             <p className="text-sm">{outcome.result.message}</p>
@@ -46,9 +46,9 @@ export function ValidationResult({ outcome }: { outcome: ScanOutcome }) {
   const checkedInAt = typeof details.checked_in_at === 'string' ? details.checked_in_at : null
   const scanner = typeof details.scanner === 'string' ? details.scanner : null
   return (
-    <div role="alert" className={cn('rounded-xl border p-5', 'border-red-200 bg-red-50 text-red-900')}>
+    <div role="alert" className={cn('rounded-md border p-5', 'border-danger/30 bg-danger-soft text-danger')}>
       <div className="flex items-center gap-3">
-        <Icon name="x-circle" className="size-8 text-red-600" />
+        <Icon name="x-circle" className="size-8 text-danger" />
         <div>
           <p className="text-lg font-semibold">{TITLES[code] ?? 'Not valid'} — do not admit</p>
           <p className="text-sm">{errorMessage(error)}</p>
@@ -68,7 +68,7 @@ export function ValidationResult({ outcome }: { outcome: ScanOutcome }) {
 function Item({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <dt className="text-emerald-700">{label}</dt>
+      <dt className="text-success">{label}</dt>
       <dd className={cn('font-medium', mono && 'font-mono')}>{value}</dd>
     </div>
   )

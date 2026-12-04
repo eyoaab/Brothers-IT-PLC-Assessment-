@@ -18,8 +18,8 @@ export function PayoutsTable({ rows, showOrganizer, actions }: { rows: PayoutReq
           hideOnMobile: true,
           cell: (p) => (
             <div className="whitespace-nowrap">
-              <p className="text-slate-900">{p.payout_account_detail.provider_name}</p>
-              <p className="font-mono text-xs text-slate-500">{p.payout_account_detail.account_number}</p>
+              <p className="text-ink">{p.payout_account_detail.provider_name}</p>
+              <p className="font-mono text-xs text-dim">{p.payout_account_detail.account_number}</p>
             </div>
           ),
         },
@@ -30,11 +30,11 @@ export function PayoutsTable({ rows, showOrganizer, actions }: { rows: PayoutReq
           hideOnMobile: true,
           cell: (p) =>
             p.admin_notes ? (
-              <span className="block max-w-40 truncate text-slate-500" title={p.admin_notes}>
+              <span className="block max-w-40 truncate text-dim" title={p.admin_notes}>
                 {p.admin_notes}
               </span>
             ) : (
-              <span className="text-slate-300">—</span>
+              <span className="text-dim/50">—</span>
             ),
         },
         ...(actions ? [{ header: 'Actions', align: 'right' as const, cell: (p: PayoutRequest) => actions(p) }] : []),

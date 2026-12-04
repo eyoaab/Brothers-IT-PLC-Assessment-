@@ -50,17 +50,17 @@ export function PosSellPage() {
             <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
               <Card className="self-start">
                 <CardHeader title="Event" />
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-line">
                   {data.results.map((event) => (
                     <li key={event.id}>
                       <button
                         type="button"
                         onClick={() => setEventId(event.id)}
                         aria-pressed={selected?.id === event.id}
-                        className={cn('w-full px-5 py-3 text-left transition-colors', selected?.id === event.id ? 'bg-slate-50 text-slate-900 shadow-[inset_2px_0_0_var(--color-brand-600)]' : 'hover:bg-slate-50')}
+                        className={cn('w-full px-5 py-3 text-left transition-colors', selected?.id === event.id ? 'bg-surface-2 text-ink shadow-[inset_2px_0_0_var(--color-accent)]' : 'hover:bg-surface-2')}
                       >
                         <p className="truncate text-sm font-medium">{event.title}</p>
-                        <p className={cn('text-xs', 'text-slate-500')}>{formatDateTime(event.start_at)}</p>
+                        <p className={cn('text-xs', 'text-dim')}>{formatDateTime(event.start_at)}</p>
                       </button>
                     </li>
                   ))}
@@ -120,11 +120,11 @@ function SaleForm({ event, onSold }: { event: AssignedEventWithTicketTypes; onSo
       <Card>
         <CardBody className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-dim">
               Collect in cash · {summary.tickets} {summary.tickets === 1 ? 'ticket' : 'tickets'}
             </p>
             <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(summary.total)}</p>
-            <p className="text-xs text-slate-500">The server confirms the final amount when the sale is recorded.</p>
+            <p className="text-xs text-dim">The server confirms the final amount when the sale is recorded.</p>
           </div>
           <Button type="submit" size="lg" disabled={summary.tickets === 0} loading={sell.isPending}>
             <Icon name="cash" />
@@ -160,7 +160,7 @@ function SaleReceipt({ sale, onNext }: { sale: BookingDetail; onNext: () => void
         </CardBody>
       </Card>
       <div className="mt-6 flex flex-wrap justify-between gap-3">
-        <Link to="/app/pos/sales" className="text-sm text-slate-500 hover:text-slate-900">
+        <Link to="/app/pos/sales" className="text-sm text-dim hover:text-ink">
           View sales history
         </Link>
         <Button onClick={onNext}>New sale</Button>

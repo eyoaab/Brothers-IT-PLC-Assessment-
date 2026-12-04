@@ -1,30 +1,40 @@
-import { Link, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
+import { cn } from '@/lib/cn'
 import { Logo } from './Logo'
 import { UserMenu } from './UserMenu'
+
+const linkClass = ({ isActive }: { isActive: boolean }) => cn('px-3 text-sm transition-colors hover:text-ink', isActive ? 'text-ink' : 'text-dim')
 
 export function PublicLayout() {
   const { user } = useAuth()
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-8">
-            <Logo />
-            <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex">
-              <Link to="/" className="hover:text-slate-900">Events</Link>
-              <Link to="/register/organizer" className="hover:text-slate-900">For organizers</Link>
-              {user && <Link to="/app" className="hover:text-slate-900">Dashboard</Link>}
-            </nav>
+      <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-md">
+        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6">
+          <Logo />
+          <nav aria-label="Site" className="hidden justify-center md:flex">
+            <NavLink to="/" end className={linkClass}>Events</NavLink>
+            <NavLink to="/register/organizer" className={linkClass}>For organizers</NavLink>
+            {user && <NavLink to="/app" className={linkClass}>Dashboard</NavLink>}
+          </nav>
+          <div className="col-start-3">
+            <UserMenu />
           </div>
-          <UserMenu />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
         <Outlet />
       </main>
-      <footer className="border-t border-slate-200">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-slate-500 sm:px-6">Brothers IT PLC · Ticket sales and event booking</p>
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-xs text-dim sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>© Brothers IT PLC. Ticket sales and event booking.</p>
+          <nav aria-label="Footer" className="flex gap-5">
+            <Link to="/" className="hover:text-ink">Events</Link>
+            <Link to="/register/organizer" className="hover:text-ink">Organizers</Link>
+            <Link to="/login" className="hover:text-ink">Sign in</Link>
+          </nav>
+        </div>
       </footer>
     </div>
   )

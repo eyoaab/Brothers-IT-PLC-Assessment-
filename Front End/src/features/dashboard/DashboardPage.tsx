@@ -10,8 +10,10 @@ import {
   type OrganizerDashboard,
   type PosDashboard,
   type ScannerDashboard,
+  type Role,
   type SalesFigures,
 } from '@/api'
+import { ROLE_LABELS } from '@/auth/roles'
 import { useCurrentUser } from '@/auth/useAuth'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
@@ -24,6 +26,42 @@ import { Table } from '@/components/ui/Table'
 import { formatDateTime, formatMoney } from '@/lib/format'
 import { TicketCard } from '../tickets/TicketCard'
 
+/** The main next step for each role, shown in the page header. */
+function DashboardActions({ role }: { role: Role }) {
+  switch (role) {
+    case 'organizer':
+      return (
+        <>
+          <ButtonLink to="/app/finance" variant="secondary">
+            Financial report
+          </ButtonLink>
+          <ButtonLink to="/app/events/new">
+            <Icon name="plus" className="size-4" /> New event
+          </ButtonLink>
+        </>
+      )
+    case 'admin':
+      return <ButtonLink to="/app/admin/payouts" variant="secondary">Review payouts</ButtonLink>
+    case 'attendee':
+      return <ButtonLink to="/">Browse events</ButtonLink>
+    case 'pos':
+      return (
+        <>
+          <ButtonLink to="/app/pos/sales" variant="secondary">Sales history</ButtonLink>
+          <ButtonLink to="/app/pos/sell">
+            <Icon name="cash" className="size-4" /> Sell tickets
+          </ButtonLink>
+        </>
+      )
+    case 'scanner':
+      return (
+        <ButtonLink to="/app/scan">
+          <Icon name="scan" className="size-4" /> Scan tickets
+        </ButtonLink>
+      )
+  }
+}
+
 /** One route, one backend call; the response shape depends on the caller's role. */
 export function DashboardPage() {
   const user = useCurrentUser()
@@ -31,7 +69,7 @@ export function DashboardPage() {
   const name = user.first_name || user.organizer_profile?.organization_name || user.email
   return (
     <div>
-      <PageHeader title={`Hello, ${name}`} description="Here is what is happening today." />
+      <PageHeader eyebrow={`${ROLE_LABELS[user.role]} dashboard`} title={`Hello, ${name}`} description="Here is what is happening today." actions={<DashboardActions role={user.role} />} />
       <QueryView query={query} loadingLabel="Loading dashboard…">
         {(data) => {
           switch (data.role) {
@@ -55,7 +93,7 @@ export function DashboardPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-10">
-      <h2 className="mb-3 text-sm font-medium text-slate-900">{title}</h2>
+      <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
       {children}
     </section>
   )
@@ -78,7 +116,7 @@ function OrganizerView({ data }: { data: OrganizerDashboard }) {
     <>
       <Section title="Money">
         <StatGrid>
-          <Stat label="Available balance" value={money(data.available_balance)} emphasis hint={<Link to="/app/payouts" className="underline underline-offset-2">Request payout</Link>} />
+          <Stat label="Available balance" value={money(data.available_balance)} emphasis hint={<Link to="/app/payouts" className="link">Request payout</Link>} />
           <Stat label="Gross ticket revenue" value={money(data.gross_revenue)} hint={data.refunds !== '0.00' ? `After ${money(data.refunds)} refunds` : undefined} />
           <Stat label="Platform fees" value={money(data.platform_fees)} />
           <Stat label="Net payable income" value={money(data.net_income)} />
@@ -100,14 +138,6 @@ function OrganizerView({ data }: { data: OrganizerDashboard }) {
           <Stat label="Withdrawn" value={data.payouts.cancelled.count} hint={money(data.payouts.cancelled.amount)} />
         </StatGrid>
       </Section>
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink to="/app/events/new">
-          <Icon name="plus" className="size-4" /> New event
-        </ButtonLink>
-        <ButtonLink to="/app/finance" variant="secondary">
-          Financial report
-        </ButtonLink>
-      </div>
     </>
   )
 }
@@ -119,7 +149,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
       {data.organizers.pending > 0 && (
         <Alert tone="warning" className="mb-6">
           {data.organizers.pending} organizer application{data.organizers.pending > 1 ? 's' : ''} waiting for review.{' '}
-          <Link to="/app/admin/organizers" className="font-medium underline underline-offset-2">
+          <Link to="/app/admin/organizers" className="link">
             Review now
           </Link>
         </Alert>
@@ -142,7 +172,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
         <StatGrid>
           <Stat label="Organizers" value={data.organizers.total} hint={`${data.organizers.approved} approved · ${data.organizers.pending} pending`} />
           <Stat label="Events" value={data.events.total} hint={`${data.events.published} published · ${data.events.cancelled} cancelled`} />
-          <Stat label="Pending payout requests" value={data.payouts.pending.count} hint={<Link to="/app/admin/payouts" className="underline underline-offset-2">{money(data.payouts.pending.amount)}</Link>} />
+          <Stat label="Pending payout requests" value={data.payouts.pending.count} hint={<Link to="/app/admin/payouts" className="link">{money(data.payouts.pending.amount)}</Link>} />
           <Stat label="Approved / rejected payouts" value={`${data.payouts.approved.count} / ${data.payouts.rejected.count}`} hint={`${money(data.payouts.approved.amount)} approved`} />
         </StatGrid>
       </Section>
@@ -169,7 +199,7 @@ function AttendeeView({ data }: { data: AttendeeDashboard }) {
             page.results.length === 0 ? (
               <EmptyState title="No valid tickets" message="Find something to go to." action={<ButtonLink to="/">Browse events</ButtonLink>} />
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-line">
                 {page.results.map((ticket) => (
                   <TicketCard key={ticket.id} ticket={ticket} />
                 ))}
@@ -191,14 +221,6 @@ function PosView({ data }: { data: PosDashboard }) {
         <Stat label="All-time sales" value={money(data.sales_total.amount)} hint={`${data.sales_total.tickets} tickets`} />
         <Stat label="Assigned events" value={data.assigned_events} />
       </StatGrid>
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink to="/app/pos/sell" size="lg">
-          <Icon name="cash" /> Sell tickets
-        </ButtonLink>
-        <ButtonLink to="/app/pos/sales" variant="secondary" size="lg">
-          Sales history
-        </ButtonLink>
-      </div>
     </>
   )
 }
@@ -211,11 +233,6 @@ function ScannerView({ data }: { data: ScannerDashboard }) {
         <Stat label="Total check-ins" value={data.check_ins_total} />
         <Stat label="Assigned events" value={data.assigned_events} />
       </StatGrid>
-      <div className="mb-6">
-        <ButtonLink to="/app/scan" size="lg">
-          <Icon name="scan" /> Start scanning
-        </ButtonLink>
-      </div>
       <Card>
         <CardHeader title="Attendance by event" />
         {data.event_attendance.length === 0 ? (
@@ -226,7 +243,7 @@ function ScannerView({ data }: { data: ScannerDashboard }) {
             rows={data.event_attendance}
             rowKey={(e) => e.id}
             columns={[
-              { header: 'Event', cell: (e) => <span className="font-medium text-slate-900">{e.title}</span> },
+              { header: 'Event', cell: (e) => <span className="font-medium text-ink">{e.title}</span> },
               { header: 'Starts', hideOnMobile: true, cell: (e) => formatDateTime(e.start_at) },
               { header: 'Checked in', align: 'right', cell: (e) => e.checked_in },
             ]}

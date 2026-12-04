@@ -17,9 +17,10 @@ export function TransactionsTable({ rows, showOrganizer }: { rows: FinancialTran
         { header: 'Type', cell: (t) => <Badge tone={TRANSACTION_TYPES[t.type].tone}>{TRANSACTION_TYPES[t.type].label}</Badge> },
         {
           header: 'Description',
+          wrap: true,
           hideOnMobile: true,
           cell: (t) => (
-            <span className="block max-w-80 truncate text-slate-500" title={t.description}>
+            <span className="block max-w-80 truncate text-dim" title={t.description}>
               {t.description}
             </span>
           ),
@@ -28,7 +29,7 @@ export function TransactionsTable({ rows, showOrganizer }: { rows: FinancialTran
           header: 'Amount',
           align: 'right',
           cell: (t) => (
-            <span className={cn('font-medium tabular-nums', t.amount.startsWith('-') ? 'text-slate-700' : 'text-emerald-700')}>
+            <span className={cn('font-medium tabular-nums', t.amount.startsWith('-') ? 'text-ink' : 'text-success')}>
               {t.amount.startsWith('-') ? '' : '+'}
               {formatMoney(t.amount)}
             </span>

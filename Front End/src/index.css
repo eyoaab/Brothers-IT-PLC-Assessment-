@@ -1,27 +1,98 @@
 @import "tailwindcss";
 
-@theme {
+/* Class-based dark mode: the <html> element gets `dark` (see src/theme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Components only use these semantic names (bg-surface, text-dim,
+ * border-line, bg-accent …), never raw palette colours, so both themes stay in sync.
+ * Warm neutrals with one ember accent.
+ */
+:root {
+  color-scheme: light;
+  --background: #f8f7f4;
+  --foreground: #1b1916;
+  --card: #ffffff;
+  --card-subtle: #f5f3ee;
+  --muted: #efede7;
+  --muted-foreground: #6c6760;
+  --border: #e6e2d9;
+  --border-strong: #d2cdc1;
+  --primary: #b4451c;
+  --primary-hover: #95370f;
+  --primary-foreground: #fffaf6;
+  --primary-soft: #fbf0e8;
+  --success: #2c6743;
+  --success-soft: #f0f5f1;
+  --warning: #86591a;
+  --warning-soft: #f8f4ea;
+  --danger: #9c2b26;
+  --danger-soft: #f9f0ef;
+  --info: #3d5d7e;
+  --info-soft: #eff3f7;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0f0e0c;
+  --foreground: #ece8e1;
+  --card: #171512;
+  --card-subtle: #1e1b17;
+  --muted: #211e19;
+  --muted-foreground: #a29b91;
+  --border: #29251f;
+  --border-strong: #3c362d;
+  --primary: #ef8a4a;
+  --primary-hover: #f5a06a;
+  --primary-foreground: #1c0f06;
+  --primary-soft: #261509;
+  --success: #74c093;
+  --success-soft: #131f17;
+  --warning: #d5a866;
+  --warning-soft: #1f1a11;
+  --danger: #e58c86;
+  --danger-soft: #221413;
+  --info: #96aec9;
+  --info-soft: #141a20;
+}
+
+@theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Brand colour (indigo). Change these eleven values to re-theme the whole app. */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
+  /* Compact type scale: 13px UI text, 15px reading text. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.625rem;
 
+  --color-canvas: var(--background);
+  --color-ink: var(--foreground);
+  --color-surface: var(--card);
+  --color-surface-2: var(--card-subtle);
+  --color-muted: var(--muted);
+  --color-dim: var(--muted-foreground);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--primary);
+  --color-accent-hover: var(--primary-hover);
+  --color-accent-fg: var(--primary-foreground);
+  --color-accent-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
 }
 
 @layer base {
   html {
-    color: var(--color-slate-900);
-    background: var(--color-slate-50);
+    color: var(--color-ink);
+    background: var(--color-canvas);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -31,11 +102,17 @@
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.025em;
   }
 
   ::selection {
-    background: var(--color-brand-100);
-    color: var(--color-brand-900);
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
   }
 
   button:not(:disabled),
@@ -44,8 +121,32 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-500);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
 
+@layer components {
+  /* Inline text link: ink with a soft underline that darkens on hover. */
+  .link {
+    color: var(--color-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Small uppercase label used for section kickers, stat labels and table headers. */
+  .eyebrow {
+    font-size: 10.5px;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+}

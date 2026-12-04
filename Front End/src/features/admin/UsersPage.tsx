@@ -44,7 +44,7 @@ export function UsersPage() {
       <PageHeader title="Users" description="Every account on the platform. Deactivating an account signs it out immediately." />
       <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_10rem]">
         <div className="relative">
-          <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-slate-400" />
+          <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-dim" />
           <Input type="search" aria-label="Search users" placeholder="Name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Select aria-label="Role" value={values.role} onChange={(e) => setFilter('role', e.target.value)}>
@@ -77,8 +77,8 @@ export function UsersPage() {
                       header: 'User',
                       cell: (u) => (
                         <div>
-                          <p className="font-medium text-slate-900">{[u.first_name, u.last_name].filter(Boolean).join(' ') || '—'}</p>
-                          <p className="text-xs text-slate-500">{u.email}</p>
+                          <p className="font-medium text-ink">{[u.first_name, u.last_name].filter(Boolean).join(' ') || '—'}</p>
+                          <p className="text-xs text-dim">{u.email}</p>
                         </div>
                       ),
                     },
@@ -90,12 +90,12 @@ export function UsersPage() {
                       align: 'right',
                       cell: (u) =>
                         u.id === me.id ? (
-                          <span className="text-xs text-slate-400">You</span>
+                          <span className="text-xs text-dim">You</span>
                         ) : (
                           <Button
                             size="sm"
                             variant="ghost"
-                            className={u.is_active ? 'text-red-600' : undefined}
+                            className={u.is_active ? 'text-danger' : undefined}
                             loading={toggle.isPending && toggle.variables?.id === u.id}
                             onClick={() => toggle.mutate({ id: u.id, active: !u.is_active })}
                           >

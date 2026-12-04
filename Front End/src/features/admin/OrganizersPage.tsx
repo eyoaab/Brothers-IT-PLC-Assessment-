@@ -61,7 +61,7 @@ export function OrganizersPage() {
           onChange={(value) => setFilter('status', value)}
         />
         <div className="relative mb-5 w-full sm:w-72">
-          <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-slate-400" />
+          <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-dim" />
           <Input type="search" aria-label="Search organizers" placeholder="Name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
       </div>
@@ -81,8 +81,8 @@ export function OrganizersPage() {
                       header: 'Organization',
                       cell: (o) => (
                         <div className="max-w-72">
-                          <p className="font-medium text-slate-900">{o.organization_name}</p>
-                          <p className="truncate text-xs text-slate-500">{o.description || o.website || '—'}</p>
+                          <p className="font-medium text-ink">{o.organization_name}</p>
+                          <p className="truncate text-xs text-dim">{o.description || o.website || '—'}</p>
                         </div>
                       ),
                     },
@@ -92,7 +92,7 @@ export function OrganizersPage() {
                       cell: (o) => (
                         <div>
                           <p>{o.user.email}</p>
-                          <p className="text-xs text-slate-500">{o.contact_phone || o.user.phone_number || ''}</p>
+                          <p className="text-xs text-dim">{o.contact_phone || o.user.phone_number || ''}</p>
                         </div>
                       ),
                     },
@@ -109,7 +109,7 @@ export function OrganizersPage() {
                             </Button>
                           )}
                           {o.status !== 'rejected' && (
-                            <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setReview({ organizer: o, decision: 'reject' })}>
+                            <Button size="sm" variant="ghost" className="text-danger" onClick={() => setReview({ organizer: o, decision: 'reject' })}>
                               Reject
                             </Button>
                           )}

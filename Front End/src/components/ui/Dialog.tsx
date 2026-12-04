@@ -32,21 +32,21 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
         onClose()
       }}
       aria-labelledby="dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+      <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
         <div>
-          <h2 id="dialog-title" className="font-semibold">
+          <h2 id="dialog-title" className="text-base font-semibold">
             {title}
           </h2>
-          {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+          {description && <p className="mt-1 text-sm text-dim">{description}</p>}
         </div>
-        <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
+        <button type="button" onClick={onClose} className="rounded p-1 text-dim hover:bg-muted hover:text-ink" aria-label="Close">
           <Icon name="close" />
         </button>
       </div>
       <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
-      {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-3">{footer}</div>}
+      {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
     </dialog>
   )
 }

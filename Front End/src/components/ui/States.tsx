@@ -7,8 +7,8 @@ import { Spinner } from './Spinner'
 
 export function PageLoader({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div role="status" className="flex min-h-48 items-center justify-center gap-3 text-sm text-slate-500">
-      <Spinner className="text-slate-400" />
+    <div role="status" className="flex min-h-48 items-center justify-center gap-3 text-sm text-dim">
+      <Spinner className="text-dim" />
       {label}
     </div>
   )
@@ -27,12 +27,12 @@ export function ErrorState({
 }) {
   return (
     <div role="alert" className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <span className="text-red-500">
+      <span className="text-danger">
         <Icon name="alert" />
       </span>
       <div>
-        <p className="font-medium text-slate-900">{title}</p>
-        <p className="mt-1 text-sm text-slate-500">{message ?? errorMessage(error)}</p>
+        <p className="font-medium text-ink">{title}</p>
+        <p className="mt-1 text-sm text-dim">{message ?? errorMessage(error)}</p>
       </div>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>
@@ -51,12 +51,12 @@ export function EmptyState({ title, message, action, icon = 'search' }: {
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <span className="text-slate-400">
+      <span className="text-dim">
         <Icon name={icon} />
       </span>
       <div>
-        <p className="font-medium text-slate-900">{title}</p>
-        {message && <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>}
+        <p className="font-medium text-ink">{title}</p>
+        {message && <p className="mt-1 max-w-sm text-sm text-dim">{message}</p>}
       </div>
       {action}
     </div>
@@ -65,15 +65,15 @@ export function EmptyState({ title, message, action, icon = 'search' }: {
 
 type AlertTone = 'error' | 'success' | 'info' | 'warning'
 const ALERT: Record<AlertTone, string> = {
-  error: 'border-red-200 bg-red-50 text-red-800',
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  info: 'border-slate-200 bg-slate-50 text-slate-700',
-  warning: 'border-amber-200 bg-amber-50 text-amber-900',
+  error: 'border-danger/30 bg-danger-soft text-danger',
+  success: 'border-success/30 bg-success-soft text-success',
+  info: 'border-info/25 bg-info-soft text-info',
+  warning: 'border-warning/30 bg-warning-soft text-warning',
 }
 
 export function Alert({ tone = 'info', children, className }: { tone?: AlertTone; children: ReactNode; className?: string }) {
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-md border px-4 py-3 text-sm', ALERT[tone], className)}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded border px-3.5 py-2.5 text-sm', ALERT[tone], className)}>
       {children}
     </div>
   )

@@ -2,11 +2,11 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const control =
-  'block w-full rounded-md border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 ' +
-  'transition-colors focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:bg-slate-50 disabled:text-slate-500'
+  'block w-full rounded border bg-surface px-3 text-sm text-ink placeholder:text-dim/70 ' +
+  'transition-colors focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:bg-surface-2 disabled:text-dim'
 
 function controlClass(invalid: boolean, extra?: string) {
-  return cn(control, invalid ? 'border-red-400 focus:border-red-500' : 'border-slate-300 focus:border-brand-500', extra)
+  return cn(control, invalid ? 'border-danger focus:border-danger focus:ring-danger/15' : 'border-line-strong hover:border-dim/50', extra)
 }
 
 interface FieldProps {
@@ -23,16 +23,16 @@ export function Field({ label, error, hint, className, children }: FieldProps) {
   const messageId = `${id}-message`
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
       </label>
       {children({ id, invalid: !!error, describedBy: error || hint ? messageId : undefined })}
       {error ? (
-        <p id={messageId} className="text-xs text-red-600">
+        <p id={messageId} className="text-xs text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="text-xs text-slate-500">
+        <p id={messageId} className="text-xs text-dim">
           {hint}
         </p>
       ) : null}
@@ -50,7 +50,7 @@ export function TextField({ label, error, hint, wrapperClassName, className, ...
           id={id}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          className={controlClass(invalid, cn('h-10', className))}
+          className={controlClass(invalid, cn('h-9', className))}
           {...input}
         />
       )}
@@ -66,7 +66,7 @@ export function SelectField({ label, error, hint, wrapperClassName, className, c
           id={id}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          className={controlClass(invalid, cn('h-10 pr-8', className))}
+          className={controlClass(invalid, cn('h-9 pr-8', className))}
           {...select}
         >
           {children}
@@ -94,17 +94,17 @@ export function TextAreaField({ label, error, hint, wrapperClassName, className,
 
 /** Unlabelled control for toolbars (search boxes, filters); pass aria-label. */
 export function Input({ className, ...input }: ComponentProps<'input'>) {
-  return <input className={controlClass(false, cn('h-10', className))} {...input} />
+  return <input className={controlClass(false, cn('h-9', className))} {...input} />
 }
 
 export function Select({ className, ...select }: ComponentProps<'select'>) {
-  return <select className={controlClass(false, cn('h-10 pr-8', className))} {...select} />
+  return <select className={controlClass(false, cn('h-9 pr-8', className))} {...select} />
 }
 
 export function Checkbox({ label, className, ...input }: Omit<ComponentProps<'input'>, 'type'> & { label: ReactNode }) {
   return (
-    <label className={cn('flex cursor-pointer items-center gap-2 text-sm text-slate-700', className)}>
-      <input type="checkbox" className="size-4 rounded border-slate-300 accent-brand-600" {...input} />
+    <label className={cn('flex cursor-pointer items-center gap-2 text-sm text-ink', className)}>
+      <input type="checkbox" className="size-4 rounded border-line-strong accent-accent" {...input} />
       {label}
     </label>
   )

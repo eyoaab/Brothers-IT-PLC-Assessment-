@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react'
 
-/** Centered form layout for sign-in and registration. */
+/** Centered sign-in / registration panel. */
 export function AuthCard({ title, description, children, footer }: { title: string; description?: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-md py-6 sm:py-10">
-      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-      {description && <p className="mt-2 text-sm text-slate-500">{description}</p>}
-      <div className="mt-8">{children}</div>
-      {footer && <div className="mt-8 text-sm text-slate-500">{footer}</div>}
+    <div className="mx-auto w-full max-w-[420px] sm:py-4">
+      <div className="rounded-md border border-line bg-surface px-6 py-8 sm:px-8">
+        <h1 className="text-2xl font-semibold text-ink">{title}</h1>
+        {description && <p className="mt-1.5 text-sm text-dim">{description}</p>}
+        <div className="mt-7">{children}</div>
+      </div>
+      {footer && <div className="mt-5 text-center text-sm text-dim">{footer}</div>}
     </div>
   )
 }

@@ -23,7 +23,7 @@ export function EventFilters({ values, onChange, showStatus }: Props) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_10rem_9.5rem_9.5rem_auto]">
       <div className="relative sm:col-span-2 lg:col-span-1">
-        <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-slate-400" />
+        <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-dim" />
         <Input
           type="search"
           aria-label="Search events by title"

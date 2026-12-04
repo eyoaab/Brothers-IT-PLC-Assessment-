@@ -64,7 +64,7 @@ export function CameraScanner({ onDetect, paused }: { onDetect: (code: string) =
 
   if (error) return <Alert tone="warning">{error}</Alert>
   return (
-    <div className="relative overflow-hidden rounded-xl bg-slate-950">
+    <div className="relative overflow-hidden rounded-md bg-black">
       <video ref={videoRef} muted playsInline className="aspect-square w-full object-cover sm:aspect-video" />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="size-48 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />

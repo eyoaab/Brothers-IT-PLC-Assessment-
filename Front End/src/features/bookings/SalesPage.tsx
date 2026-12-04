@@ -44,7 +44,7 @@ export function SalesPage() {
       />
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_14rem_10rem_10rem]">
         <div className="relative sm:col-span-2 lg:col-span-1">
-          <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-slate-400" />
+          <Icon name="search" className="pointer-events-none absolute top-2.5 left-3 size-4.5 text-dim" />
           <Input type="search" aria-label="Search bookings" placeholder="Reference, customer name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Select aria-label="Event" value={values.event} onChange={(e) => setFilter('event', e.target.value)}>

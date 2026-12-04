@@ -6,11 +6,36 @@ event booking platform. It talks only to the Django API in `../Backend`.
 ## Stack
 
 - React 19 and TypeScript (strict, `noUncheckedIndexedAccess`, no `any`), built with Vite
-- Tailwind CSS v4: a minimal zinc palette, responsive from 360 px phones up
+- Tailwind CSS v4 with a small semantic design system (below), light and dark themes, responsive from 360 px phones up
 - React Router (lazy-loaded screen per route)
 - TanStack Query for server state (loading, error and retry states on every screen)
 - React Hook Form + Zod for forms; server validation errors are mapped onto fields
 - Vitest + React Testing Library
+
+## Design system
+
+All styling goes through semantic tokens defined once in `src/index.css`;
+components never use raw palette colours, so both themes stay in sync.
+
+| Token | Use |
+|---|---|
+| `canvas`, `surface`, `surface-2`, `muted` | page, panels, subtle fills, hover/active fills |
+| `ink`, `dim` | primary and secondary text |
+| `line`, `line-strong` | hairline borders and dividers, input borders |
+| `accent` (+ `-hover`, `-fg`, `-soft`) | primary actions, active navigation, key figures |
+| `success`, `warning`, `danger`, `info` (+ `-soft`) | status dots, alerts, validation |
+
+- Warm neutrals with a single ember accent; light by default, dark via the
+  header toggle (remembered, follows the OS setting until chosen).
+- Inter at 400/500/600. Type scale: 12 px meta, 13 px UI text (`text-sm`),
+  15 px reading text (`text-base`); headings use tight tracking.
+- `.eyebrow` for uppercase section kickers, stat labels and table headers;
+  `.link` for inline text links.
+- 4 px radius on controls, 6 px on panels, hairline borders, no shadows.
+  Status is a coloured dot beside plain text.
+- Building blocks live in `src/components/ui` (Button, Field, Card, Table,
+  StatGrid, Badge, Tabs, Dialog, PageHeader, states); pages compose them
+  rather than adding one-off styles.
 
 ## Run
 

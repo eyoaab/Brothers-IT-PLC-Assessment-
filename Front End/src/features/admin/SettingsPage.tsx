@@ -73,8 +73,8 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
             <TextField label="Minimum payout" inputMode="decimal" error={errors.minimum_payout_amount?.message} {...form.register('minimum_payout_amount')} />
             <TextField label="Currency" maxLength={3} error={errors.currency?.message} {...form.register('currency')} />
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-5">
-            <p className="text-xs text-slate-500">
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
+            <p className="text-xs text-dim">
               Last changed {formatDateTime(settings.updated_at)}
               {settings.updated_by ? ` by ${settings.updated_by}` : ''}
             </p>

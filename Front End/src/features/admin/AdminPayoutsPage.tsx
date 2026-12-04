@@ -66,12 +66,12 @@ export function AdminPayoutsPage() {
                         <Button size="sm" variant="success" onClick={() => setReview({ payout: p, decision: 'approve' })}>
                           Approve
                         </Button>
-                        <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setReview({ payout: p, decision: 'reject' })}>
+                        <Button size="sm" variant="ghost" className="text-danger" onClick={() => setReview({ payout: p, decision: 'reject' })}>
                           Reject
                         </Button>
                       </div>
                     ) : (
-                      <span className="text-xs text-slate-400">{p.reviewed_by ?? ''}</span>
+                      <span className="text-xs text-dim">{p.reviewed_by ?? ''}</span>
                     )
                   }
                 />

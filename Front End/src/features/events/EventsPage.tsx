@@ -20,11 +20,17 @@ export function EventsPage() {
 
   return (
     <div>
-      <section className="mb-10 max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Upcoming events</h1>
-        <p className="mt-3 text-slate-500">Concerts, conferences, workshops and more. Book online and get your e-ticket instantly.</p>
+      <section className="mb-12 max-w-3xl">
+        <p className="eyebrow mb-4">Events in Addis Ababa</p>
+        <h1 className="text-[40px] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[56px]">
+          Find your next event.
+          <span className="block text-dim">Book it in a minute.</span>
+        </h1>
+        <p className="mt-5 max-w-xl text-base leading-7 text-dim">
+          Concerts, conferences, workshops and sport. Pay online and get an e-ticket with its own QR code, ready at the door.
+        </p>
       </section>
-      <div className="mb-8">
+      <div className="mb-10 border-t border-line pt-6">
         <EventFilters values={values} onChange={setFilter} />
       </div>
       {query.isPending ? (
@@ -41,7 +47,7 @@ export function EventsPage() {
             ))}
           </div>
           {query.data.total_pages > 1 && (
-            <div className="mt-10 overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <div className="mt-12 overflow-hidden rounded-md border border-line bg-surface">
               <Pagination data={query.data} onPageChange={setPage} />
             </div>
           )}
