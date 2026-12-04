@@ -22,7 +22,7 @@ from apps.events.models import TicketType
 from apps.finance import services as finance_services
 from apps.finance.models import FinancialTransaction, TransactionType
 from apps.finance.selectors import get_organizer_balance
-from apps.tickets.models import Ticket
+from apps.tickets.models import Ticket, TicketStatus
 
 
 def total(queryset, field="amount"):
@@ -44,6 +44,9 @@ class FinancialConsistencyTests(ApiTestCase):
         buy_online(attendee, self.vip, 1)
         sell_at_pos(desk, self.regular, 2)
         sell_at_pos(desk, self.vip, 2)
+        # A refunded sale must be exactly reversed.
+        refunded = sell_at_pos(desk, self.vip, 1)
+        booking_services.refund_booking(booking_id=refunded.pk, reason="test")
         # A failed payment, an abandoned booking and an expired hold must leave no financial trace.
         failed = booking_services.create_online_booking(
             customer=attendee, event_id=event.pk, lines=[line(self.vip)]
@@ -73,7 +76,9 @@ class FinancialConsistencyTests(ApiTestCase):
 
     def test_sales_ledger_matches_payments_and_bookings(self):
         confirmed = Booking.objects.filter(status=BookingStatus.CONFIRMED)
-        ledger_sales = total(FinancialTransaction.objects.filter(type=TransactionType.TICKET_SALE))
+        ledger_sales = total(
+            FinancialTransaction.objects.filter(type__in=[TransactionType.TICKET_SALE, TransactionType.REFUND])
+        )
 
         self.assertEqual(ledger_sales, total(Payment.objects.filter(status=PaymentStatus.SUCCEEDED)))
         self.assertEqual(ledger_sales, total(confirmed, "total_amount"))
@@ -82,8 +87,10 @@ class FinancialConsistencyTests(ApiTestCase):
     def test_inventory_matches_issued_tickets(self):
         sold_items = total(BookingItem.objects.filter(booking__status=BookingStatus.CONFIRMED), "quantity")
 
-        self.assertEqual(sold_items, Ticket.objects.count())
-        self.assertEqual(total(TicketType.objects.all(), "quantity_sold"), Ticket.objects.count())
+        live_tickets = Ticket.objects.exclude(status=TicketStatus.CANCELLED).count()
+        self.assertEqual(sold_items, live_tickets)
+        self.assertEqual(total(TicketType.objects.all(), "quantity_sold"), live_tickets)
+        self.assertEqual(Ticket.objects.filter(status=TicketStatus.CANCELLED).count(), 1)  # the refunded one
         # Only the booking whose payment failed still holds stock (it may be retried until it expires).
         held = total(BookingItem.objects.filter(booking__status=BookingStatus.PENDING), "quantity")
         self.assertEqual(held, 1)
@@ -104,7 +111,12 @@ class FinancialConsistencyTests(ApiTestCase):
             types = sorted(booking.transactions.values_list("type", flat=True))
             self.assertEqual(types, [TransactionType.PLATFORM_FEE, TransactionType.TICKET_SALE])
         self.assertFalse(
-            FinancialTransaction.objects.exclude(booking__status=BookingStatus.CONFIRMED)
+            FinancialTransaction.objects.exclude(booking__status__in=[BookingStatus.CONFIRMED, BookingStatus.REFUNDED])
             .exclude(type=TransactionType.PAYOUT)
             .exists()
         )
+
+    def test_refunds_net_to_zero(self):
+        for booking in Booking.objects.filter(status=BookingStatus.REFUNDED):
+            self.assertEqual(total(booking.transactions.all()), Decimal("0.00"))
+            self.assertEqual(booking.transactions.count(), 4)  # sale, fee, refund, fee refund

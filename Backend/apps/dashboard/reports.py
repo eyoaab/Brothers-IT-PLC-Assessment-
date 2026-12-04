@@ -70,7 +70,7 @@ def sales_for(user: User) -> QuerySet[Booking]:
     return (
         bookings.select_related("event__organizer", "point_of_sale")
         .annotate(
-            tickets=Coalesce(Subquery(tickets, output_field=IntegerField()), 0),
+            ticket_quantity=Coalesce(Subquery(tickets, output_field=IntegerField()), 0),
             platform_fee=_ledger_sum(TransactionType.PLATFORM_FEE),
             refunded=_ledger_sum(TransactionType.REFUND),
             fee_returned=_ledger_sum(TransactionType.FEE_REFUND),
@@ -114,7 +114,7 @@ def sales_rows(bookings: QuerySet[Booking]) -> Iterator[list[Any]]:
             booking.point_of_sale.display_name if booking.point_of_sale else "",
             booking.customer_name,
             booking.customer_email,
-            booking.tickets,
+            booking.ticket_quantity,
             booking.status,
             booking.total_amount,
             -booking.platform_fee,
