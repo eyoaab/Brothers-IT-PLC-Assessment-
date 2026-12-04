@@ -67,14 +67,17 @@ class FinancialConsistencyTests(ApiTestCase):
 
         self.assertEqual(ledger_sales, total(Payment.objects.filter(status=PaymentStatus.SUCCEEDED)))
         self.assertEqual(ledger_sales, total(confirmed, "total_amount"))
-        self.assertEqual(ledger_sales, Decimal("4602.96"))  # 3x120.50 + 999.99 + 2x120.50 + 2x999.99
+        self.assertEqual(ledger_sales, Decimal("3602.47"))  # 3x120.50 + 999.99 + 2x120.50 + 2x999.99
 
     def test_inventory_matches_issued_tickets(self):
         sold_items = total(BookingItem.objects.filter(booking__status=BookingStatus.CONFIRMED), "quantity")
 
         self.assertEqual(sold_items, Ticket.objects.count())
         self.assertEqual(total(TicketType.objects.all(), "quantity_sold"), Ticket.objects.count())
-        self.assertEqual(total(TicketType.objects.all(), "quantity_reserved"), 0)
+        # Only the booking whose payment failed still holds stock (it may be retried until it expires).
+        held = total(BookingItem.objects.filter(booking__status=BookingStatus.PENDING), "quantity")
+        self.assertEqual(held, 1)
+        self.assertEqual(total(TicketType.objects.all(), "quantity_reserved"), held)
 
     def test_balance_equals_sum_of_ledger(self):
         balance = get_organizer_balance(self.organizer)

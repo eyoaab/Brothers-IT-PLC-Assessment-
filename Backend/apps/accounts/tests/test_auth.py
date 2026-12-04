@@ -131,7 +131,9 @@ class OrganizerApprovalTests(ApiTestCase):
         approve = self.client_for(self.admin).post(
             f"/api/admin/organizers/{self.pending.pk}/approve/", {"notes": "KYC verified"}
         )
-        after = organizer_client.post("/api/events/", self.event_payload, format="json")
+        # Each real request loads the user afresh; mirror that instead of reusing the cached instance.
+        fresh_user = User.objects.get(pk=self.pending.user_id)
+        after = self.client_for(fresh_user).post("/api/events/", self.event_payload, format="json")
 
         self.assertEqual(before.status_code, 403)
         self.assertEqual(approve.status_code, 200)

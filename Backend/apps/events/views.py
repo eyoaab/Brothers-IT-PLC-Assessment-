@@ -54,7 +54,7 @@ class EventViewSet(
     def get_user_queryset(self) -> QuerySet[Event]:
         user = self.request.user
         if self.action == "list":
-            return selectors.events_visible_to(user).with_ticket_summary()
+            return selectors.events_visible_to(user).with_ticket_summary().order_by("start_at", "id")
         if self.action == "retrieve":
             queryset = selectors.events_visible_to(user)
         elif self.action == "cancel":
