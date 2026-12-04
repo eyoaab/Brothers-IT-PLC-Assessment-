@@ -83,7 +83,7 @@ a check-in, and approved and pending payouts. Running it again does nothing.
 docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test
 ```
 
-The suite (132 tests) runs against **PostgreSQL**, including the concurrency
+The suite (153 tests) runs against **PostgreSQL**, including the concurrency
 tests, which start real threads with separate database connections. Linting:
 `ruff check . && ruff format --check .` (configured in `pyproject.toml`).
 
@@ -104,7 +104,8 @@ docker compose exec backend python manage.py expire_bookings
 See [`.env.example`](.env.example). Notable ones: `DJANGO_SECRET_KEY` (required
 when `DJANGO_DEBUG=false`), `POSTGRES_*`, `CORS_ALLOWED_ORIGINS`,
 `JWT_ACCESS_MINUTES`, `JWT_REFRESH_DAYS`, `BOOKING_HOLD_MINUTES` (default 15),
-`AUTH_THROTTLE_RATE`. With `DJANGO_DEBUG=false` the image runs gunicorn,
+`AUTH_THROTTLE_RATE`, and the `EMAIL_*` / `DEFAULT_FROM_EMAIL` settings for
+notifications. With `DJANGO_DEBUG=false` the image runs gunicorn,
 collects static files and serves them with WhiteNoise.
 
 ---
@@ -205,7 +206,7 @@ erDiagram
     Ticket ||--o| TicketCheckIn : "checked in once"
     ScannerAccount ||--o{ TicketCheckIn : records
     OrganizerProfile ||--o{ FinancialTransaction : ledger
-    Booking ||--o{ FinancialTransaction : "sale + fee"
+    Booking ||--o{ FinancialTransaction : "sale + fee (+ reversal)"
     OrganizerProfile ||--o{ PayoutAccount : registers
     OrganizerProfile ||--o{ PayoutRequest : submits
     PayoutAccount ||--o{ PayoutRequest : receives
@@ -218,14 +219,14 @@ erDiagram
 | `OrganizerProfile` | Business profile + approval status (`pending/approved/rejected`), reviewer and notes. |
 | `Event` | Title, description, category, venue, start/end, optional image, status (`draft/published/cancelled`). Check: `end_at > start_at`; an event cannot be moved to end before its ticket sales close. |
 | `TicketType` | Price (`Decimal(12,2)`), `quantity_total`, `quantity_sold`, `quantity_reserved`, sale window, `max_per_purchase`. Checks: price ≥ 0, `sold + reserved ≤ total`, counters non-negative, sale end after start; name unique per event. |
-| `Booking` | One order for one event. `channel` (`online`/`pos`), status (`pending/confirmed/cancelled/expired`), `total_amount`, hold `expires_at`. Check: online bookings have a customer and no POS account; POS bookings have a POS account. |
+| `Booking` | One order for one event. `channel` (`online`/`pos`), status (`pending/confirmed/cancelled/expired/refunded`), `total_amount`, hold `expires_at`, `refunded_at`. Check: online bookings have a customer and no POS account; POS bookings have a POS account. |
 | `BookingItem` | Ticket type, quantity, **`unit_price` snapshot** at purchase time. |
-| `Payment` | `method` (`online`/`cash`), status (`pending/succeeded/failed`), amount, failure reason. Partial unique indexes: at most **one succeeded** and **one pending** payment per booking. Failed attempts are kept as history. |
+| `Payment` | `method` (`online`/`cash`), status (`pending/succeeded/failed/refunded`), amount, failure reason, refund time and reason. Partial unique indexes: at most **one succeeded** and **one pending** payment per booking. Failed attempts are kept as history. |
 | `Ticket` | Unique `ticket_number` (human readable) and unique random `qr_token`; status (`valid/used/cancelled`). |
 | `TicketCheckIn` | **One-to-one** with ticket ⇒ a ticket can never be checked in twice. |
 | `PointOfSaleAccount` / `ScannerAccount` | Login (one-to-one user), owning organizer, M2M assigned events. |
 | `PlatformSettings` | Singleton: fee % + fixed fee per ticket, minimum payout, currency. |
-| `FinancialTransaction` | Append-only **ledger**. Signed amounts from the organizer's view: `ticket_sale` (+), `platform_fee` (−), `payout` (−). Unique per (booking, type) and per payout; a check constraint ties sign and source to the type. Updates/deletes are refused in code. |
+| `FinancialTransaction` | Append-only **ledger**. Signed amounts from the organizer's view: `ticket_sale` (+), `platform_fee` (−), `payout` (−), and on a refund the exact reversal `refund` (−sale) and `fee_refund` (+fee). Unique per (booking, type) and per payout; a check constraint ties sign and source to the type. Updates/deletes are refused in code. |
 | `PayoutAccount` | Organizer's bank / mobile money destination; one default per organizer. |
 | `PayoutRequest` | Amount, account, status (`pending/approved/rejected/cancelled`), admin notes, reviewer. |
 
@@ -322,6 +323,46 @@ concurrent scans).
   organizer's `cancel` write nothing to the ledger, so the balance is untouched.
   Processing a request twice returns `409 payout_already_processed`.
 
+### Refunds (simulated)
+
+* `POST /api/bookings/{id}/refund/ {reason?}` — the event's organizer or an
+  admin refunds a **confirmed** booking (online or cash). In one transaction,
+  under the same event → ticket types → booking lock order as sales: tickets
+  become `cancelled` (they then fail validation), the sold stock goes back on
+  sale, the payment and booking become `refunded`, and the ledger gets
+  `refund = −sale` and `fee_refund = +fee`. The platform returns its fee, so a
+  refunded booking nets to exactly zero. Bookings with a used ticket cannot be
+  refunded (`409 tickets_already_used`); a second refund gets
+  `409 booking_not_refundable` (tested with 4 concurrent refunds).
+* **Cancelling an event** (`POST /api/events/{id}/cancel/ {reason?}`) now
+  cancels unpaid bookings and refunds every paid one — including bookings with
+  used tickets — in the same transaction, and returns `refunded_bookings`.
+* Balances report `gross_revenue` and `platform_fees` net of refunds, plus a
+  separate `refunds` figure. A refund after a payout can push an organizer's
+  balance below zero; new payouts are then refused until sales cover it.
+
+### Sales reports (CSV)
+
+`GET /api/reports/sales/` streams paid and refunded bookings as CSV: reference,
+dates, event, organizer, channel, POS desk, customer, ticket count, status,
+gross, platform fee, refunded amount, fee returned and net to organizer — all
+money from the ledger. Filters are the same as `/api/bookings/` (`event`,
+`channel`, `status`, `point_of_sale`, `created_from`, `created_to`).
+`GET /api/reports/transactions/` exports ledger entries (filters as the
+transaction lists). Organizers get their own data, admins everything. Cells
+starting with `= + - @` are prefixed with `'` against spreadsheet formula
+injection.
+
+### Email notifications
+
+Sent with Django's mail framework after the database transaction commits, so a
+rolled-back operation never emails and a mail failure is logged without
+undoing the operation. Triggers: booking confirmed (online, and POS when an
+email was given; lists ticket numbers, never QR tokens), booking refunded,
+organizer approved/rejected, payout approved/rejected. The default
+`EMAIL_BACKEND` prints messages to the backend logs (`docker compose logs
+backend`); set the SMTP variables in `.env` to send real mail.
+
 ---
 
 ## 5. API reference
@@ -343,7 +384,7 @@ support `?search=`, `?ordering=` and field filters.
 | POST | `/api/events/` | approved organizer | Create an event (draft) |
 | GET/PATCH | `/api/events/{id}/` | anyone / owner | Event details with ticket availability / update |
 | POST | `/api/events/{id}/publish/` | owner | Publish (needs ≥ 1 ticket type) |
-| POST | `/api/events/{id}/cancel/` | owner, admin | Cancel |
+| POST | `/api/events/{id}/cancel/` | owner, admin | Cancel; cancels unpaid and refunds paid bookings |
 | GET | `/api/events/{id}/stats/` | owner, admin | Sales and attendance per ticket type |
 | GET/POST | `/api/events/{id}/ticket-types/` | anyone / owner | List / create ticket types |
 | GET/PATCH/DELETE | `/api/events/{id}/ticket-types/{tt}/` | anyone / owner | Retrieve / update / delete (if unsold) |
@@ -352,6 +393,7 @@ support `?search=`, `?ordering=` and field filters.
 | POST | `/api/bookings/{id}/payments/` | attendee (owner) | Initiate simulated payment |
 | POST | `/api/bookings/{id}/cancel/` | attendee (owner) | Cancel an unpaid booking |
 | GET | `/api/bookings/{id}/tickets/download/` | scoped | All e-tickets of a paid booking as PDF |
+| POST | `/api/bookings/{id}/refund/` | event owner, admin | Refund a paid booking (simulated) |
 | GET | `/api/payments/` | scoped | Payment history |
 | POST | `/api/payments/{id}/simulate/` | attendee (owner) | Simulate gateway result |
 | GET | `/api/pos/events/` | pos | Assigned published events with ticket types |
@@ -377,6 +419,7 @@ support `?search=`, `?ordering=` and field filters.
 | POST | `/api/admin/organizers/{id}/approve/` · `/reject/` | admin | Review an organizer |
 | GET/PATCH | `/api/admin/users/` | admin | Users; activate / deactivate |
 | GET | `/api/dashboard/` | authenticated | Role-specific dashboard |
+| GET | `/api/reports/sales/` · `/transactions/` | approved organizer, admin | CSV exports of sales and ledger entries |
 
 ---
 
@@ -385,9 +428,8 @@ support `?search=`, `?ordering=` and field filters.
 * **Payments and payouts are simulated**, as the brief requires; there is no
   gateway or bank integration. Any attendee can trigger the "gateway result" for
   their own payment.
-* **No refunds.** Cancelling an event stops sales and makes its tickets fail
-  validation, but paid bookings are not refunded and their revenue stays in the
-  organizer's balance (refund simulation is an optional feature).
+* **Refunds are simulated** and always full-booking; partial refunds (single
+  tickets) are not supported.
 * **Single currency** (`PlatformSettings.currency`, ETB by default). Changing it
   relabels figures; it does not convert amounts.
 * Sales of the *same event* are serialized by the event row lock. This is
