@@ -1,9 +1,9 @@
 from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 
 from . import views
 
-router = DefaultRouter()
+router = SimpleRouter()
 router.register("events", views.EventViewSet, basename="event")
 
 ticket_type_list = views.TicketTypeViewSet.as_view({"get": "list", "post": "create"})

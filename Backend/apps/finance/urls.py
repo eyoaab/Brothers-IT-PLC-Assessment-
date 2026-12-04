@@ -1,13 +1,13 @@
 from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 
 from . import views
 
-organizer_router = DefaultRouter()
+organizer_router = SimpleRouter()
 organizer_router.register("payout-accounts", views.PayoutAccountViewSet, basename="organizer-payout-account")
 organizer_router.register("payouts", views.OrganizerPayoutViewSet, basename="organizer-payout")
 
-admin_router = DefaultRouter()
+admin_router = SimpleRouter()
 admin_router.register("payouts", views.AdminPayoutViewSet, basename="admin-payout")
 
 urlpatterns = [
