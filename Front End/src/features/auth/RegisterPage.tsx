@@ -90,7 +90,7 @@ export function RegisterPage() {
     <AuthCard
       title="Create your account"
       description="Buy tickets online and keep them on your phone."
-      footer={<>Already registered? <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline">Sign in</Link></>}
+      footer={<>Already registered? <Link to="/login" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">Sign in</Link></>}
     >
       <RegisterForm organizer={false} />
     </AuthCard>
@@ -102,7 +102,7 @@ export function OrganizerRegisterPage() {
     <AuthCard
       title="Sell tickets with us"
       description="Register your organization. An administrator reviews new organizers before they can publish events."
-      footer={<>Already registered? <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline">Sign in</Link></>}
+      footer={<>Already registered? <Link to="/login" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">Sign in</Link></>}
     >
       <RegisterForm organizer />
     </AuthCard>

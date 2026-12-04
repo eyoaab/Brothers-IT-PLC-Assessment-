@@ -10,11 +10,11 @@ export const CATEGORIES: Array<{ value: EventCategory; label: string }> = [
 
 export const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label])) as Record<EventCategory, string>
 
-/** Cover art for events without an image: one rich gradient per category, all in the brand family. */
-export const CATEGORY_GRADIENTS: Record<EventCategory, string> = {
-  concert: 'from-fuchsia-500 via-purple-600 to-brand-700',
-  conference: 'from-sky-500 via-brand-500 to-brand-800',
-  workshop: 'from-emerald-400 via-teal-500 to-brand-700',
-  sports: 'from-amber-400 via-orange-500 to-rose-600',
-  other: 'from-slate-500 via-brand-600 to-brand-900',
+/** Quiet placeholder tint for events without a cover image. */
+export const CATEGORY_TINTS: Record<EventCategory, string> = {
+  concert: 'bg-rose-50 text-rose-700/70',
+  conference: 'bg-sky-50 text-sky-700/70',
+  workshop: 'bg-emerald-50 text-emerald-700/70',
+  sports: 'bg-amber-50 text-amber-700/70',
+  other: 'bg-slate-100 text-slate-500',
 }

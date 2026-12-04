@@ -33,18 +33,16 @@ export function TicketDetailPage() {
 export function ETicket({ ticket }: { ticket: TicketDetail }) {
   const inactive = ticket.status !== 'valid'
   return (
-    <article className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lift md:grid md:grid-cols-[minmax(0,1fr)_17rem]">
-      <div className="relative">
-        <div className="relative overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 px-6 py-5 text-white sm:px-8">
-          <div aria-hidden="true" className="bg-dots absolute inset-0 opacity-70" />
-          <div className="relative flex items-center justify-between gap-3">
-            <p className="text-xs font-semibold tracking-widest text-brand-100 uppercase">Admission · {ticket.ticket_type}</p>
-            <span className="rounded-full bg-white p-px"><StatusBadge status={ticket.status} /></span>
+    <article className="mx-auto max-w-3xl overflow-hidden rounded-lg border border-slate-200 bg-white md:grid md:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm text-slate-500">{ticket.ticket_type} admission</p>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">{ticket.event.title}</h2>
           </div>
-          <h2 className="relative mt-2 text-2xl font-bold tracking-tight">{ticket.event.title}</h2>
+          <StatusBadge status={ticket.status} />
         </div>
-        <div className="p-6 sm:px-8">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
           <div className="col-span-2">
             <dt className="text-slate-500">Venue</dt>
             <dd className="font-medium text-slate-900">{ticket.event.venue}</dd>
@@ -72,9 +70,8 @@ export function ETicket({ ticket }: { ticket: TicketDetail }) {
             <dd className="font-mono font-medium text-slate-900">{ticket.booking_reference}</dd>
           </div>
         </dl>
-        </div>
       </div>
-      <div className="flex flex-col items-center justify-center gap-3 border-t-2 border-dashed border-slate-200 bg-slate-50 p-6 md:border-t-0 md:border-l-2">
+      <div className="flex flex-col items-center justify-center gap-3 border-t border-dashed border-slate-300 p-6 md:border-t-0 md:border-l">
         <img
           src={ticket.qr_svg}
           alt={`QR code for ticket ${ticket.ticket_number}`}

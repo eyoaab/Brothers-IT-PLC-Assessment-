@@ -1,7 +1,6 @@
 import type { IconName } from '@/auth/roles'
 import { cn } from '@/lib/cn'
 
-export type IconGlyph = Name
 type Name =
   | IconName
   | 'logout'

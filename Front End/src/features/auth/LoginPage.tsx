@@ -50,9 +50,9 @@ export function LoginPage() {
       description="Welcome back. Staff accounts use the credentials from their organizer."
       footer={
         <>
-          New here? <Link to="/register" className="font-semibold text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline">Create an account</Link>
+          New here? <Link to="/register" className="font-medium text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline">Create an account</Link>
           {' · '}
-          <Link to="/register/organizer" className="font-semibold text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline">Become an organizer</Link>
+          <Link to="/register/organizer" className="font-medium text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline">Become an organizer</Link>
         </>
       }
     >
@@ -64,7 +64,7 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
-      <details className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-600">
+      <details className="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-600">
         <summary className="cursor-pointer font-medium text-slate-700">Demo accounts</summary>
         <p className="mt-2 text-xs">Password for all: <code className="font-mono">Demo@12345</code></p>
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -72,7 +72,7 @@ export function LoginPage() {
             <button
               key={email}
               type="button"
-              className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50"
               onClick={() => {
                 form.setValue('email', email)
                 form.setValue('password', 'Demo@12345')

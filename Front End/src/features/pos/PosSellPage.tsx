@@ -57,10 +57,10 @@ export function PosSellPage() {
                         type="button"
                         onClick={() => setEventId(event.id)}
                         aria-pressed={selected?.id === event.id}
-                        className={cn('w-full px-5 py-3 text-left transition-colors', selected?.id === event.id ? 'bg-brand-50 text-brand-800 shadow-[inset_3px_0_0_var(--color-brand-600)]' : 'hover:bg-slate-50')}
+                        className={cn('w-full px-5 py-3 text-left transition-colors', selected?.id === event.id ? 'bg-slate-50 text-slate-900 shadow-[inset_2px_0_0_var(--color-brand-600)]' : 'hover:bg-slate-50')}
                       >
                         <p className="truncate text-sm font-medium">{event.title}</p>
-                        <p className={cn('text-xs', selected?.id === event.id ? 'text-brand-600' : 'text-slate-500')}>{formatDateTime(event.start_at)}</p>
+                        <p className={cn('text-xs', 'text-slate-500')}>{formatDateTime(event.start_at)}</p>
                       </button>
                     </li>
                   ))}
