@@ -35,11 +35,11 @@ export function TicketQuantityPicker({ ticketTypes, quantities, onChange, disabl
               <p className="font-medium text-slate-900">{ticketType.name}</p>
               {ticketType.description && <p className="mt-0.5 text-sm text-slate-500">{ticketType.description}</p>}
               <p className="mt-1 text-sm">
-                <span className="font-semibold text-slate-900">{formatMoney(ticketType.price)}</span>
+                <span className="font-bold text-brand-700">{formatMoney(ticketType.price)}</span>
                 <span className={cn('ml-2', availability.tone)}>· {availability.text}</span>
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 p-1" role="group" aria-label={`${ticketType.name} quantity`}>
+            <div className="flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label={`${ticketType.name} quantity`}>
               <button
                 type="button"
                 aria-label={`Remove one ${ticketType.name}`}
@@ -57,7 +57,7 @@ export function TicketQuantityPicker({ ticketTypes, quantities, onChange, disabl
                 aria-label={`Add one ${ticketType.name}`}
                 disabled={disabled || quantity >= max}
                 onClick={() => set(ticketType.id, quantity + 1)}
-                className="flex size-8 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 disabled:text-slate-300 disabled:hover:bg-transparent"
+                className="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/25 transition-colors hover:bg-brand-700 disabled:bg-slate-100 disabled:text-slate-300 disabled:shadow-none"
               >
                 <Icon name="plus" className="size-4" />
               </button>

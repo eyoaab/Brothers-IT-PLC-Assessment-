@@ -55,7 +55,7 @@ export function DashboardPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-3 text-sm font-semibold text-slate-500">{title}</h2>
+      <h2 className="mb-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{title}</h2>
       {children}
     </section>
   )
@@ -78,26 +78,26 @@ function OrganizerView({ data }: { data: OrganizerDashboard }) {
     <>
       <Section title="Money">
         <StatGrid>
-          <Stat label="Available balance" value={money(data.available_balance)} emphasis hint={<Link to="/app/payouts" className="underline underline-offset-2">Request payout</Link>} />
-          <Stat label="Gross ticket revenue" value={money(data.gross_revenue)} hint={data.refunds !== '0.00' ? `After ${money(data.refunds)} refunds` : undefined} />
-          <Stat label="Platform fees" value={money(data.platform_fees)} />
-          <Stat label="Net payable income" value={money(data.net_income)} />
+          <Stat label="Available balance" icon="wallet" value={money(data.available_balance)} emphasis hint={<Link to="/app/payouts" className="underline underline-offset-2">Request payout</Link>} />
+          <Stat label="Gross ticket revenue" icon="chart" value={money(data.gross_revenue)} hint={data.refunds !== '0.00' ? `After ${money(data.refunds)} refunds` : undefined} />
+          <Stat label="Platform fees" icon="building" value={money(data.platform_fees)} />
+          <Stat label="Net payable income" icon="cash" value={money(data.net_income)} />
         </StatGrid>
       </Section>
       <Section title="Sales">
         <StatGrid>
-          <Stat label="Total events" value={data.events.total} hint={`${data.events.published} published · ${data.events.draft} draft`} />
-          <Stat label="Tickets sold" value={data.tickets_sold} hint={`${data.tickets_checked_in} checked in`} />
-          <Stat label="Online sales" value={money(data.online_sales.amount)} hint={salesHint(data.online_sales, data.currency)} />
-          <Stat label="Point-of-sale sales" value={money(data.pos_sales.amount)} hint={salesHint(data.pos_sales, data.currency)} />
+          <Stat label="Total events" icon="calendar" value={data.events.total} hint={`${data.events.published} published · ${data.events.draft} draft`} />
+          <Stat label="Tickets sold" icon="ticket" value={data.tickets_sold} hint={`${data.tickets_checked_in} checked in`} />
+          <Stat label="Online sales" icon="ticket" value={money(data.online_sales.amount)} hint={salesHint(data.online_sales, data.currency)} />
+          <Stat label="Point-of-sale sales" icon="cash" value={money(data.pos_sales.amount)} hint={salesHint(data.pos_sales, data.currency)} />
         </StatGrid>
       </Section>
       <Section title="Payouts">
         <StatGrid>
-          <Stat label="Pending requests" value={data.payouts.pending.count} hint={money(data.payouts.pending.amount)} />
-          <Stat label="Approved payouts" value={data.payouts.approved.count} hint={money(data.payouts.approved.amount)} />
-          <Stat label="Rejected" value={data.payouts.rejected.count} hint={money(data.payouts.rejected.amount)} />
-          <Stat label="Withdrawn" value={data.payouts.cancelled.count} hint={money(data.payouts.cancelled.amount)} />
+          <Stat label="Pending requests" icon="clock" value={data.payouts.pending.count} hint={money(data.payouts.pending.amount)} />
+          <Stat label="Approved payouts" icon="check-circle" value={data.payouts.approved.count} hint={money(data.payouts.approved.amount)} />
+          <Stat label="Rejected" icon="x-circle" value={data.payouts.rejected.count} hint={money(data.payouts.rejected.amount)} />
+          <Stat label="Withdrawn" icon="arrow-left" value={data.payouts.cancelled.count} hint={money(data.payouts.cancelled.amount)} />
         </StatGrid>
       </Section>
       <div className="flex flex-wrap gap-2">
@@ -126,24 +126,24 @@ function AdminView({ data }: { data: AdminDashboard }) {
       )}
       <Section title="Platform">
         <StatGrid>
-          <Stat label="Total ticket revenue" value={money(data.total_revenue)} emphasis hint={data.total_refunds !== '0.00' ? `After ${money(data.total_refunds)} refunds` : undefined} />
-          <Stat label="Platform fees earned" value={money(data.total_platform_fees)} />
-          <Stat label="Paid out to organizers" value={money(data.total_paid_out)} />
-          <Stat label="Tickets sold" value={data.tickets_sold} />
+          <Stat label="Total ticket revenue" icon="chart" value={money(data.total_revenue)} emphasis hint={data.total_refunds !== '0.00' ? `After ${money(data.total_refunds)} refunds` : undefined} />
+          <Stat label="Platform fees earned" icon="building" value={money(data.total_platform_fees)} />
+          <Stat label="Paid out to organizers" icon="wallet" value={money(data.total_paid_out)} />
+          <Stat label="Tickets sold" icon="ticket" value={data.tickets_sold} />
         </StatGrid>
       </Section>
       <Section title="Sales channels">
         <StatGrid className="lg:grid-cols-2">
-          <Stat label="Online sales" value={money(data.online_sales.amount)} hint={salesHint(data.online_sales, data.currency)} />
-          <Stat label="Point-of-sale sales" value={money(data.pos_sales.amount)} hint={salesHint(data.pos_sales, data.currency)} />
+          <Stat label="Online sales" icon="ticket" value={money(data.online_sales.amount)} hint={salesHint(data.online_sales, data.currency)} />
+          <Stat label="Point-of-sale sales" icon="cash" value={money(data.pos_sales.amount)} hint={salesHint(data.pos_sales, data.currency)} />
         </StatGrid>
       </Section>
       <Section title="Accounts and payouts">
         <StatGrid>
-          <Stat label="Organizers" value={data.organizers.total} hint={`${data.organizers.approved} approved · ${data.organizers.pending} pending`} />
-          <Stat label="Events" value={data.events.total} hint={`${data.events.published} published · ${data.events.cancelled} cancelled`} />
-          <Stat label="Pending payout requests" value={data.payouts.pending.count} hint={<Link to="/app/admin/payouts" className="underline underline-offset-2">{money(data.payouts.pending.amount)}</Link>} />
-          <Stat label="Approved / rejected payouts" value={`${data.payouts.approved.count} / ${data.payouts.rejected.count}`} hint={`${money(data.payouts.approved.amount)} approved`} />
+          <Stat label="Organizers" icon="users" value={data.organizers.total} hint={`${data.organizers.approved} approved · ${data.organizers.pending} pending`} />
+          <Stat label="Events" icon="calendar" value={data.events.total} hint={`${data.events.published} published · ${data.events.cancelled} cancelled`} />
+          <Stat label="Pending payout requests" icon="clock" value={data.payouts.pending.count} hint={<Link to="/app/admin/payouts" className="underline underline-offset-2">{money(data.payouts.pending.amount)}</Link>} />
+          <Stat label="Approved / rejected payouts" icon="check-circle" value={`${data.payouts.approved.count} / ${data.payouts.rejected.count}`} hint={`${money(data.payouts.approved.amount)} approved`} />
         </StatGrid>
       </Section>
     </>
@@ -156,10 +156,10 @@ function AttendeeView({ data }: { data: AttendeeDashboard }) {
     <>
       <Section title="Overview">
         <StatGrid>
-          <Stat label="Upcoming events" value={data.upcoming_events} emphasis />
-          <Stat label="Tickets" value={data.tickets} />
-          <Stat label="Confirmed bookings" value={data.bookings.confirmed ?? 0} hint={data.bookings.pending ? `${data.bookings.pending} awaiting payment` : undefined} />
-          <Stat label="Total spent" value={formatMoney(data.total_spent, data.currency)} />
+          <Stat label="Upcoming events" icon="calendar" value={data.upcoming_events} emphasis />
+          <Stat label="Tickets" icon="ticket" value={data.tickets} />
+          <Stat label="Confirmed bookings" icon="receipt" value={data.bookings.confirmed ?? 0} hint={data.bookings.pending ? `${data.bookings.pending} awaiting payment` : undefined} />
+          <Stat label="Total spent" icon="wallet" value={formatMoney(data.total_spent, data.currency)} />
         </StatGrid>
       </Section>
       <Card>
@@ -187,9 +187,9 @@ function PosView({ data }: { data: PosDashboard }) {
   return (
     <>
       <StatGrid className="mb-6">
-        <Stat label="Sold today" value={money(data.sales_today.amount)} emphasis hint={`${data.sales_today.tickets} tickets · ${data.sales_today.bookings} sales`} />
-        <Stat label="All-time sales" value={money(data.sales_total.amount)} hint={`${data.sales_total.tickets} tickets`} />
-        <Stat label="Assigned events" value={data.assigned_events} />
+        <Stat label="Sold today" icon="cash" value={money(data.sales_today.amount)} emphasis hint={`${data.sales_today.tickets} tickets · ${data.sales_today.bookings} sales`} />
+        <Stat label="All-time sales" icon="chart" value={money(data.sales_total.amount)} hint={`${data.sales_total.tickets} tickets`} />
+        <Stat label="Assigned events" icon="calendar" value={data.assigned_events} />
       </StatGrid>
       <div className="flex flex-wrap gap-2">
         <ButtonLink to="/app/pos/sell" size="lg">
@@ -207,9 +207,9 @@ function ScannerView({ data }: { data: ScannerDashboard }) {
   return (
     <>
       <StatGrid className="mb-6">
-        <Stat label="Checked in today" value={data.check_ins_today} emphasis />
-        <Stat label="Total check-ins" value={data.check_ins_total} />
-        <Stat label="Assigned events" value={data.assigned_events} />
+        <Stat label="Checked in today" icon="scan" value={data.check_ins_today} emphasis />
+        <Stat label="Total check-ins" icon="check-circle" value={data.check_ins_total} />
+        <Stat label="Assigned events" icon="calendar" value={data.assigned_events} />
       </StatGrid>
       <div className="mb-6">
         <ButtonLink to="/app/scan" size="lg">

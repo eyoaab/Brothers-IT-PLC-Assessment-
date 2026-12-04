@@ -26,11 +26,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              'pointer-events-auto flex max-w-sm items-center gap-2 rounded-lg px-4 py-3 text-sm text-white shadow-lg',
+              'pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lift ring-1 ring-white/10',
               item.tone === 'success' ? 'bg-slate-900' : 'bg-red-600',
             )}
           >
-            <Icon name={item.tone === 'success' ? 'check-circle' : 'alert'} className="size-4" />
+            <Icon name={item.tone === 'success' ? 'check-circle' : 'alert'} className={cn('size-4.5', item.tone === 'success' && 'text-emerald-400')} />
             {item.message}
           </div>
         ))}

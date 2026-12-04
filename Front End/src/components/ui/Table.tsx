@@ -53,7 +53,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
                 <td
                   key={column.header}
                   className={cn(
-                    'px-5 py-3.5 align-middle',
+                    'px-5 py-3.5 align-middle [&_.font-mono]:whitespace-nowrap',
                     column.align === 'right' && 'text-right whitespace-nowrap',
                     column.hideOnMobile && 'hidden md:table-cell',
                     column.className,

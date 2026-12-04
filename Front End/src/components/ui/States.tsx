@@ -8,7 +8,7 @@ import { Spinner } from './Spinner'
 export function PageLoader({ label = 'Loading…' }: { label?: string }) {
   return (
     <div role="status" className="flex min-h-48 items-center justify-center gap-3 text-sm text-slate-500">
-      <Spinner />
+      <Spinner className="text-brand-600" />
       {label}
     </div>
   )

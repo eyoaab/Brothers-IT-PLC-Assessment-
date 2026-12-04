@@ -1,6 +1,7 @@
 import type { IconName } from '@/auth/roles'
 import { cn } from '@/lib/cn'
 
+export type IconGlyph = Name
 type Name =
   | IconName
   | 'logout'
@@ -18,6 +19,7 @@ type Name =
   | 'x-circle'
   | 'check-circle'
   | 'camera'
+  | 'arrow-right'
 
 // Stroke icons (24×24, 1.75 stroke) kept inline so the UI has no icon dependency.
 const PATHS: Record<Name, string> = {
@@ -41,6 +43,7 @@ const PATHS: Record<Name, string> = {
   plus: 'M12 5v14M5 12h14',
   download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
   'arrow-left': 'M19 12H5M12 19l-7-7 7-7',
+  'arrow-right': 'M5 12h14M12 5l7 7-7 7',
   'chevron-left': 'M15 18l-6-6 6-6',
   'chevron-right': 'M9 18l6-6-6-6',
   'map-pin': 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
