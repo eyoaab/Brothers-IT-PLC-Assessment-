@@ -29,7 +29,7 @@ database:
 ```sh
 git clone https://github.com/eyoaab/Brothers-IT-PLC-Assessment-
 cd Brothers-IT-PLC-Assessment-/Backend
-cp .env.example .env          # optional: the defaults work locally
+cp .env.example .env          # then set DATABASE_URL
 docker compose up --build
 ```
 
@@ -48,10 +48,23 @@ Run the commands below from the folder whose `docker-compose.yml` you started.
 **Migrations** run automatically when the container starts
 (`docker/entrypoint.sh`). Set `RUN_MIGRATIONS=false` to turn this off.
 
-**Demo data** creates an account for every role, six events (published, draft
-and cancelled), paid, pending, failed and refunded bookings, a cash sale, a
-check-in, and an approved and a pending payout. The password for every account
-is `Demo@12345`. The accounts are listed in the
+**Demo data** (`apps/core/management/commands/seed_demo_data.py`) loads in two
+steps, each only once:
+
+1. **Core:** one account per role and the scenarios the READMEs refer to.
+2. **Catalogue:** the event list lives in `_demo_catalogue.py`. It adds:
+   - 3 more organizers (plus a rejected one), 20 more attendees, and a POS and
+     a scanner account per organizer;
+   - 25 more events;
+   - sales generated with a fixed random seed, so every machine gets the same
+     data: online sales, cash sales, failed and unpaid payments, check-ins and
+     refunds;
+   - approved, rejected and pending payouts.
+
+In total: 31 events, about 150 bookings and 400 tickets. Everything goes through
+the service layer, so stock, fees and the ledger stay consistent
+(`apps/core/tests/test_seed.py`). The password for every account is
+`Demo@12345`. The accounts are listed in the
 [root README](../README.md#test-accounts).
 
 | URL | |
@@ -71,7 +84,7 @@ All settings come from the environment. See [`.env.example`](.env.example).
 | `DJANGO_DEBUG` | `true` | `false` runs gunicorn and serves static files with WhiteNoise |
 | `DJANGO_SECRET_KEY` | dev-only value | **Required** when `DJANGO_DEBUG=false` |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,backend` | |
-| `POSTGRES_DB` / `_USER` / `_PASSWORD` / `_HOST` / `_PORT` | see file | Database connection |
+| `DATABASE_URL` | **required** | Neon PostgreSQL connection string, `postgresql://user:pass@host/db?sslmode=require` |
 | `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` | `http://localhost:5173` | Frontend origin |
 | `JWT_ACCESS_MINUTES` / `JWT_REFRESH_DAYS` | `30` / `7` | Token lifetimes |
 | `AUTH_THROTTLE_RATE` | `20/min` | Login and registration rate limit |
@@ -452,7 +465,7 @@ Interactive docs: **<http://localhost:8000/api/docs/>**.
 
 ## 7. Tests
 
-159 tests, run against **PostgreSQL**. The concurrency tests start real threads,
+163 tests, run against **PostgreSQL**. The concurrency tests start real threads,
 each with its own database connection.
 
 | Brief §6 requirement | Test file (`apps/…`) |
@@ -469,7 +482,7 @@ each with its own database connection.
 | 10. Organizer balance calculation | `finance/tests/test_balance.py` |
 | 11–13. Payout validation, approval, rejection, duplicates | `finance/tests/test_payouts.py` |
 | 14. Financial record consistency | `finance/tests/test_consistency.py` |
-| Also covered | Refunds, dashboards, CSV reports, emails, pagination, health check |
+| Also covered | Refunds, dashboards, CSV reports, emails, pagination, health check, demo data |
 
 ---
 

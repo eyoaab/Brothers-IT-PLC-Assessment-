@@ -8,6 +8,7 @@ when ``DJANGO_DEBUG`` is false a real ``DJANGO_SECRET_KEY`` is mandatory.
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -90,14 +91,45 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
+def database_from_url(url: str) -> dict:
+    """Django settings from ``postgresql://user:password@host:port/name?sslmode=…``.
+
+    Query parameters (``sslmode``, ``channel_binding`` …) are passed to libpq.
+    Behind a transaction pooler (such as Neon's ``-pooler`` host) server-side
+    cursors must be off, because a cursor cannot outlive its transaction there.
+    """
+    parsed = urlsplit(url)
+    if parsed.scheme not in {"postgres", "postgresql"}:
+        raise RuntimeError("DATABASE_URL must start with postgresql://")
+    host = parsed.hostname or "localhost"
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(parsed.path.lstrip("/")),
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
+        "HOST": host,
+        "PORT": str(parsed.port or 5432),
+        "OPTIONS": dict(parse_qsl(parsed.query)),
+        "DISABLE_SERVER_SIDE_CURSORS": "-pooler." in host,
+    }
+
+
+# A DATABASE_URL (for example a hosted Neon database) wins over the POSTGRES_* variables.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "ticket_platform"),
-        "USER": os.getenv("POSTGRES_USER", "ticket_platform"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "development-only"),
-        "HOST": os.getenv("POSTGRES_HOST", "localhost"),
-        "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        **(
+            database_from_url(DATABASE_URL)
+            if DATABASE_URL
+            else {
+                "ENGINE": "django.db.backends.postgresql",
+                "NAME": os.getenv("POSTGRES_DB", "ticket_platform"),
+                "USER": os.getenv("POSTGRES_USER", "ticket_platform"),
+                "PASSWORD": os.getenv("POSTGRES_PASSWORD", "development-only"),
+                "HOST": os.getenv("POSTGRES_HOST", "localhost"),
+                "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            }
+        ),
         "CONN_MAX_AGE": env_int("POSTGRES_CONN_MAX_AGE", 60),
     }
 }

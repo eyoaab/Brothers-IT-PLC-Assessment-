@@ -7,7 +7,8 @@ accounts validate at the gate. An administrator approves organizers and payouts.
 **Stack:** Django 5.2 + Django REST Framework · PostgreSQL 17 · React 19 +
 TypeScript + Tailwind CSS · Docker Compose
 
-> The only thing you need installed is **Docker**.
+> You need **Docker** and a PostgreSQL connection string (the project uses
+> [Neon](https://neon.tech)). Nothing else is installed locally.
 
 ---
 
@@ -20,10 +21,10 @@ Repository: <https://github.com/eyoaab/Brothers-IT-PLC-Assessment->
 git clone https://github.com/eyoaab/Brothers-IT-PLC-Assessment-
 cd Brothers-IT-PLC-Assessment-
 
-# 2. Configure environment (optional: the defaults work locally)
+# 2. Configure environment: set DATABASE_URL to your Neon PostgreSQL connection string
 cp Backend/.env.example Backend/.env
 
-# 3. Start PostgreSQL, the API and the frontend (migrations run automatically)
+# 3. Start the API and the frontend (migrations run automatically on the database)
 docker compose up --build
 
 # 4. In a second terminal, load the demo data
@@ -43,16 +44,23 @@ docker compose exec backend python manage.py seed_demo_data
 Every demo account uses the password **`Demo@12345`**. The sign-in page also
 has one-click buttons for each role.
 
+The demo data holds **31 events** (26 on sale, plus drafts and a cancelled one)
+from 5 organizers, about **150 bookings** and **400 tickets**. That covers online
+and cash sales, failed and unpaid payments, check-ins, refunds and payouts in
+every state.
+
 | Role | Email | What the demo data gives it |
 |---|---|---|
-| Administrator | `admin@demo.test` | All organizers, a pending organizer to approve, a pending payout to review |
-| Organizer | `organizer@demo.test` | *Addis Live Events*: 5 events, sales, a POS and a scanner account, payouts |
-| Organizer (second) | `organizer2@demo.test` | *Habesha Tech Hub*: used to show organizers can't see each other's data |
+| Administrator | `admin@demo.test` | Everything: a pending organizer to approve and pending payouts to review |
+| Organizer | `organizer@demo.test` | *Addis Live Events*: 10 events, online and cash sales, staff accounts, payouts |
+| Other organizers | `organizer2@demo.test` … `organizer5@demo.test` | Tech, arts, sports and conference organizers, each with its own events, sales and payouts. Use them to check that organizers can't see each other's data |
 | Organizer (pending) | `pending.organizer@demo.test` | Can sign in, but can't sell until an admin approves them |
+| Organizer (rejected) | `rejected.organizer@demo.test` | Rejected by the admin, with a note |
 | Attendee | `attendee@demo.test` | A paid booking with e-tickets (one already checked in), a failed payment |
 | Attendee (second) | `attendee2@demo.test` | An unpaid booking (its hold expires after 15 minutes) and a refunded one (cancelled event) |
-| Point of sale | `pos@demo.test` | Assigned to *Ethio-Jazz Night* and *Addis Tech Summit 2027* |
-| Scanner | `scanner@demo.test` | Assigned to the same two events |
+| More attendees | `attendee3@demo.test` … `attendee22@demo.test` | Bookings spread across all events |
+| Point of sale | `pos@demo.test` (`pos2` … `pos5` for the other organizers) | Assigned to all of its organizer's events |
+| Scanner | `scanner@demo.test` (`scanner2` … `scanner5`) | Assigned to all of its organizer's events |
 
 To create your own administrator:
 `docker compose exec backend python manage.py createsuperuser`
@@ -72,10 +80,27 @@ To create your own administrator:
    changes only on approval. You can also approve the pending organizer and
    change platform fees.
 
+## Demo data
+
+```sh
+docker compose exec backend python manage.py seed_demo_data
+```
+
+- **What it loads:** every test account above, 31 events, about 150 bookings
+  and 400 tickets, plus check-ins, refunds and payouts. It all goes through
+  the real business rules, so stock, fees and balances add up.
+- **Running it again is safe:** it only adds whatever is missing and never
+  creates duplicates.
+- **Timing:** on a remote database such as Neon it takes a few minutes,
+  because every query crosses the network. Locally it takes seconds.
+- **Starting over:** delete and recreate the database (in Neon: *Databases →
+  delete*, or create a new branch), restart the backend so the migrations run
+  again, then run the command again.
+
 ## Run the tests
 
 ```sh
-docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test   # 159 tests
+docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test   # 163 tests
 docker compose exec frontend npm run test -- --run                            # 44 tests
 ```
 
@@ -90,7 +115,7 @@ check-ins, and duplicate payouts and refunds.
 | Apply migrations by hand | `docker compose exec backend python manage.py migrate` |
 | Follow the logs (emails are printed here) | `docker compose logs -f backend` |
 | Stop the stack | `docker compose down` |
-| Reset the database | `docker compose down -v`, then start again |
+| Load demo data | `docker compose exec backend python manage.py seed_demo_data` |
 | Run only the API and database | `cd Backend && docker compose up --build` |
 
 ## Repository layout

@@ -1,11 +1,19 @@
-"""Load demo data: one account per role, events, ticket types, sales, check-ins and payouts.
+"""Load demo data in two steps, each applied once:
+
+1. Core scenario: one account per role and a few events whose bookings,
+   check-in, refund and payouts the READMEs refer to.
+2. Catalogue: more organizers, attendees, staff and 25 more events, with
+   randomized (but reproducible) online sales, cash sales, check-ins, refunds
+   and payouts, so every screen has realistic volume.
 
 Everything is created through the service layer, so the demo data obeys the
-same business rules (inventory, ledger, fees) as real usage.
+same business rules (inventory, ledger, fees) as real usage. Running the
+command again only adds a step that is missing.
 """
 
+import random
 from datetime import timedelta
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -15,29 +23,40 @@ from apps.accounts import services as account_services
 from apps.accounts.models import OrganizerProfile, Role, User
 from apps.bookings import services as booking_services
 from apps.events import services as event_services
-from apps.events.models import Event, EventCategory, TicketType
+from apps.bookings.models import Booking
+from apps.core.exceptions import DomainError
+from apps.events.models import Event, EventCategory, EventStatus, TicketType
 from apps.finance import services as finance_services
 from apps.finance.models import PayoutAccount, PlatformSettings
+from apps.finance.selectors import get_organizer_balance
 from apps.staff import services as staff_services
 from apps.staff.models import PointOfSaleAccount, ScannerAccount
+from apps.tickets.models import Ticket, TicketStatus
 from apps.tickets.services import check_in_ticket
+
+from . import _demo_catalogue as catalogue
 
 DEMO_PASSWORD = "Demo@12345"
 ADMIN_EMAIL = "admin@demo.test"
+CATALOGUE_MARKER = catalogue.ORGANIZERS[0][1]  # exists once the catalogue is loaded
 
 
 class Command(BaseCommand):
     help = "Create demo users for every role plus sample events, bookings, tickets and payouts."
 
     def handle(self, *args, **options):
-        if User.objects.filter(email=ADMIN_EMAIL).exists():
-            self.stdout.write(self.style.WARNING("Demo data already loaded; nothing to do."))
-            self._print_credentials()
-            return
-
-        with transaction.atomic():
-            self._seed()
-        self.stdout.write(self.style.SUCCESS("Demo data loaded."))
+        steps = [
+            ("Core demo data", ADMIN_EMAIL, self._seed),
+            ("Demo catalogue", CATALOGUE_MARKER, self._seed_catalogue),
+        ]
+        for label, marker_email, seed in steps:
+            if User.objects.filter(email=marker_email).exists():
+                self.stdout.write(self.style.WARNING(f"{label} already loaded; skipped."))
+                continue
+            with transaction.atomic():
+                seed()
+            self.stdout.write(self.style.SUCCESS(f"{label} loaded."))
+        self._print_summary()
         self._print_credentials()
 
     # ------------------------------------------------------------------
@@ -190,19 +209,215 @@ class Command(BaseCommand):
         )
 
     # ------------------------------------------------------------------
-    def _organizer(self, email: str, name: str, admin: User) -> OrganizerProfile:
+    def _seed_catalogue(self) -> None:
+        rng = random.Random(20261207)  # fixed seed: the same data on every machine
+        now = timezone.now()
+        admin = User.objects.get(email=ADMIN_EMAIL)
+
+        organizers = {
+            "addis_live": OrganizerProfile.objects.get(user__email="organizer@demo.test"),
+            "tech_hub": OrganizerProfile.objects.get(user__email="organizer2@demo.test"),
+        }
+        for key, email, name, description, phone, website in catalogue.ORGANIZERS:
+            organizers[key] = self._organizer(
+                email, name, admin, description=description, contact_phone=phone, website=website
+            )
+        rejected_email, rejected_name = catalogue.REJECTED_ORGANIZER
+        rejected = account_services.register_organizer(
+            email=rejected_email, password=DEMO_PASSWORD, organization_name=rejected_name
+        )
+        account_services.reject_organizer(
+            rejected.organizer_profile, reviewer=admin, notes="Business registration could not be verified."
+        )
+
+        attendees = list(User.objects.filter(email__in=["attendee@demo.test", "attendee2@demo.test"]))
+        for number, (first, last) in enumerate(catalogue.ATTENDEES, start=3):
+            attendees.append(
+                account_services.register_attendee(
+                    email=f"attendee{number}@demo.test", password=DEMO_PASSWORD, first_name=first, last_name=last
+                )
+            )
+
+        to_cancel = []
+        for org_key, title, category, venue, days, hours, description, types, status in catalogue.EVENTS:
+            event = self._event(
+                organizers[org_key],
+                title,
+                category,
+                venue,
+                now + timedelta(days=days, hours=rng.choice([0, 2, 4])),
+                hours=hours,
+                description=description,
+                ticket_types=[
+                    (name, price, quantity, now + timedelta(days=early) if early else None)
+                    for name, price, quantity, early in types
+                ],
+                publish=status != catalogue.DRAFT,
+            )
+            if status == catalogue.CANCELLED:
+                to_cancel.append(event)
+
+        desks, scanners = self._catalogue_staff(organizers)
+        on_sale = list(
+            Event.objects.filter(status=EventStatus.PUBLISHED).prefetch_related("ticket_types").order_by("pk")
+        )
+        confirmed = self._catalogue_sales(rng, on_sale, attendees, desks)
+        self._catalogue_check_ins(rng, confirmed, scanners)
+
+        cancelled_ids = {event.pk for event in to_cancel}
+        refundable = [b for b in confirmed if b.channel == "online" and b.event_id not in cancelled_ids]
+        for booking in rng.sample(refundable, k=min(3, len(refundable))):
+            if not booking.tickets.filter(status=TicketStatus.USED).exists():
+                booking_services.refund_booking(booking_id=booking.pk, reason="Customer can no longer attend.")
+        for event in to_cancel:
+            booking_services.cancel_event_and_refund(event_id=event.pk, reason="Venue unavailable.")
+
+        self._catalogue_payouts(organizers, admin)
+
+    def _catalogue_staff(self, organizers):
+        """One box office and one gate scanner per organizer, assigned to all its events."""
+        desks: dict[int, PointOfSaleAccount] = {}
+        scanners: dict[int, ScannerAccount] = {}
+        number = 2
+        for key, organizer in organizers.items():
+            events = list(organizer.events.exclude(status=EventStatus.DRAFT))
+            if key == "addis_live":  # already has pos@ and scanner@ from the core step
+                desk = PointOfSaleAccount.objects.get(user__email="pos@demo.test")
+                gate = ScannerAccount.objects.get(user__email="scanner@demo.test")
+                desk.events.add(*events)
+                gate.events.add(*events)
+            else:
+                name = organizer.organization_name
+                desk = staff_services.create_staff_account(
+                    PointOfSaleAccount,
+                    organizer=organizer,
+                    email=f"pos{number}@demo.test",
+                    password=DEMO_PASSWORD,
+                    display_name=f"{name} Box Office",
+                    location="Main entrance",
+                    events=events,
+                )
+                gate = staff_services.create_staff_account(
+                    ScannerAccount,
+                    organizer=organizer,
+                    email=f"scanner{number}@demo.test",
+                    password=DEMO_PASSWORD,
+                    display_name=f"{name} Gate",
+                    events=events,
+                )
+                number += 1
+            for event in events:
+                desks[event.pk] = desk
+                scanners[event.pk] = gate
+        return desks, scanners
+
+    def _catalogue_sales(self, rng, events, attendees, desks) -> list[Booking]:
+        """Online bookings (mostly paid, some failed or unpaid) and cash sales for every event."""
+        line = booking_services.OrderLine
+        confirmed: list[Booking] = []
+        for event in events:
+            types = list(event.ticket_types.all())
+
+            def pick_lines():
+                chosen = rng.sample(types, k=min(len(types), rng.choice([1, 1, 2])))
+                return [line(ticket_type.pk, rng.randint(1, 4)) for ticket_type in chosen]
+
+            for _ in range(rng.randint(2, 5)):
+                customer = rng.choice(attendees)
+                outcome = rng.random()
+                try:
+                    if outcome < 0.08:  # payment failed: the booking stays pending
+                        booking = booking_services.create_online_booking(
+                            customer=customer, event_id=event.pk, lines=pick_lines()
+                        )
+                        payment, _ = booking_services.initiate_online_payment(booking_id=booking.pk, customer=customer)
+                        booking_services.simulate_payment_result(
+                            payment_id=payment.pk, customer=customer, succeed=False
+                        )
+                    elif outcome < 0.14:  # booked but not paid yet
+                        booking_services.create_online_booking(
+                            customer=customer, event_id=event.pk, lines=pick_lines()
+                        )
+                    else:
+                        confirmed.append(self._buy_online(customer, event, pick_lines()))
+                except DomainError:  # e.g. a small ticket type sold out: skip this order
+                    continue
+
+            desk = desks.get(event.pk)
+            for _ in range(rng.randint(1, 3) if desk else 0):
+                try:
+                    confirmed.append(
+                        booking_services.create_pos_sale(
+                            pos_account=desk,
+                            event_id=event.pk,
+                            lines=pick_lines(),
+                            customer=booking_services.WalkInCustomer(name=rng.choice(catalogue.WALK_IN_NAMES)),
+                        )
+                    )
+                except DomainError:
+                    continue
+        return confirmed
+
+    @staticmethod
+    def _catalogue_check_ins(rng, bookings, scanners) -> None:
+        """Admit about a third of the paid tickets at the gate."""
+        for booking in bookings:
+            scanner = scanners.get(booking.event_id)
+            if scanner is None or rng.random() > 0.35:
+                continue
+            for ticket in booking.tickets.all()[: rng.randint(1, 2)]:
+                check_in_ticket(scanner=scanner, code=ticket.qr_token)
+
+    @staticmethod
+    def _catalogue_payouts(organizers, admin: User) -> None:
+        """Per organizer: an approved, a rejected and a pending payout request, sized to its balance."""
+        minimum = PlatformSettings.load().minimum_payout_amount
+        for key, organizer in organizers.items():
+            method, provider = catalogue.PAYOUT_PROVIDERS[key]
+            account = organizer.payout_accounts.filter(is_default=True).first() or finance_services.save_payout_account(
+                PayoutAccount(
+                    organizer=organizer,
+                    method=method,
+                    provider_name=provider,
+                    account_name=organizer.organization_name,
+                    account_number=f"10002{organizer.pk:08d}",
+                    is_default=True,
+                )
+            )
+            plan = [(Decimal("0.40"), "approve"), (Decimal("0.10"), "reject"), (Decimal("0.15"), "pending")]
+            if key == "addis_live":  # the core step already gave it an approved and a pending request
+                plan = [(Decimal("0.10"), "reject")]
+            for share, action in plan:
+                available = get_organizer_balance(organizer).available_balance
+                amount = (available * share).quantize(Decimal("1"), rounding=ROUND_DOWN)
+                if amount < minimum:
+                    continue
+                payout = finance_services.request_payout(organizer=organizer, payout_account=account, amount=amount)
+                if action == "approve":
+                    finance_services.approve_payout(
+                        payout_id=payout.pk, reviewer=admin, notes="Transferred (simulated)."
+                    )
+                elif action == "reject":
+                    finance_services.reject_payout(
+                        payout_id=payout.pk, reviewer=admin, notes="Please confirm the account holder name."
+                    )
+
+    # ------------------------------------------------------------------
+    def _organizer(self, email: str, name: str, admin: User, **profile) -> OrganizerProfile:
         user = account_services.register_organizer(
-            email=email, password=DEMO_PASSWORD, organization_name=name
+            email=email, password=DEMO_PASSWORD, organization_name=name, **profile
         )
         return account_services.approve_organizer(
             user.organizer_profile, reviewer=admin, notes="Demo account"
         )
 
-    def _event(self, organizer, title, category, venue, start, *, hours, ticket_types, publish=True) -> Event:
+    def _event(
+        self, organizer, title, category, venue, start, *, hours, ticket_types, publish=True, description=""
+    ) -> Event:
         event = event_services.create_event(
             organizer=organizer,
             title=title,
-            description=f"{title} — sample event created by the demo data loader.",
+            description=description or f"{title} — sample event created by the demo data loader.",
             category=category,
             venue=venue,
             start_at=start,
@@ -232,16 +447,26 @@ class Command(BaseCommand):
         booking.refresh_from_db()
         return booking
 
+    def _print_summary(self) -> None:
+        counts = {
+            "events": Event.objects.count(),
+            "published": Event.objects.filter(status=EventStatus.PUBLISHED).count(),
+            "organizers": OrganizerProfile.objects.count(),
+            "attendees": User.objects.filter(role=Role.ATTENDEE).count(),
+            "bookings": Booking.objects.count(),
+            "tickets": Ticket.objects.count(),
+        }
+        self.stdout.write("\n" + ", ".join(f"{value} {name}" for name, value in counts.items()))
+
     def _print_credentials(self) -> None:
         rows = [
             (Role.ADMIN, ADMIN_EMAIL),
-            (Role.ORGANIZER, "organizer@demo.test"),
-            (Role.ORGANIZER, "organizer2@demo.test"),
+            (Role.ORGANIZER, "organizer@demo.test … organizer5@demo.test"),
             (f"{Role.ORGANIZER} (pending)", "pending.organizer@demo.test"),
-            (Role.ATTENDEE, "attendee@demo.test"),
-            (Role.ATTENDEE, "attendee2@demo.test"),
-            (Role.POINT_OF_SALE, "pos@demo.test"),
-            (Role.SCANNER, "scanner@demo.test"),
+            (f"{Role.ORGANIZER} (rejected)", "rejected.organizer@demo.test"),
+            (Role.ATTENDEE, "attendee@demo.test … attendee22@demo.test"),
+            (Role.POINT_OF_SALE, "pos@demo.test … pos5@demo.test"),
+            (Role.SCANNER, "scanner@demo.test … scanner5@demo.test"),
         ]
         self.stdout.write(f"\nAll demo accounts use the password: {DEMO_PASSWORD}")
         for role, email in rows:
