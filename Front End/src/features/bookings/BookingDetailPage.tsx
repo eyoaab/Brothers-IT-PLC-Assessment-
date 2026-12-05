@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { bookingsApi, queryKeys, type BookingDetail } from '@/api'
 import { useCurrentUser } from '@/auth/useAuth'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -9,7 +9,6 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
 import { TextField } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { QueryView } from '@/components/ui/QueryView'
 import { Alert, MutationError } from '@/components/ui/States'
 import { Table } from '@/components/ui/Table'
@@ -56,20 +55,61 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
     }
   }
 
+  const channel = booking.channel === 'pos' ? `Point of sale · ${booking.point_of_sale_name || 'Box office'}` : 'Online'
+  const timeline = [
+    { label: 'Booked', at: booking.created_at, icon: 'receipt' as const },
+    booking.status === 'pending' && booking.expires_at ? { label: 'Hold expires', at: booking.expires_at, icon: 'clock' as const } : null,
+    booking.confirmed_at ? { label: 'Paid and confirmed', at: booking.confirmed_at, icon: 'check-circle' as const } : null,
+    booking.cancelled_at ? { label: booking.status === 'expired' ? 'Expired' : 'Cancelled', at: booking.cancelled_at, icon: 'x-circle' as const } : null,
+    booking.refunded_at ? { label: 'Refunded', at: booking.refunded_at, icon: 'reset' as const } : null,
+  ].filter((step) => step !== null)
+
   return (
     <div>
-      <PageHeader
-        back={back}
-        title={<span className="font-mono">{booking.reference}</span>}
-        description={`${booking.event.title} · ${formatDateTime(booking.event.start_at)}`}
-        actions={
-          <>
-            <StatusBadge status={booking.channel} />
-            <StatusBadge status={booking.status} />
+      <Link to={back.to} className="mb-4 inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-ink">
+        <Icon name="arrow-left" className="size-4" />
+        {back.label}
+      </Link>
+
+      {/* Summary band: what, when, where and how much. */}
+      <section className="mb-6 overflow-hidden rounded-3xl bg-panel text-panel-fg">
+        <div className="flex flex-wrap items-start justify-between gap-6 p-5 sm:p-7">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-panel-dim">Booking</p>
+            <h1 className="mt-1 font-mono text-2xl font-bold tracking-tight sm:text-3xl">{booking.reference}</h1>
+            <p className="mt-3 text-base font-semibold">{booking.event.title}</p>
+            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-panel-dim">
+              <li className="flex items-center gap-1.5">
+                <Icon name="calendar" className="size-4" />
+                {formatDateTime(booking.event.start_at)}
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Icon name="map-pin" className="size-4" />
+                {booking.event.venue}
+              </li>
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="rounded-lg bg-surface px-2 py-1">
+                <StatusBadge status={booking.status} />
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-panel-raised px-2.5 py-1 text-xs font-medium">
+                <Icon name={booking.channel === 'pos' ? 'cash' : 'ticket'} className="size-3.5 text-highlight" />
+                {channel}
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <div className="sm:text-right">
+              <p className="text-xs font-medium text-panel-dim">Total</p>
+              <p className="text-3xl font-bold tracking-tight text-highlight tabular-nums">{formatMoney(booking.total_amount)}</p>
+              <p className="text-sm text-panel-dim">
+                {booking.ticket_count} {booking.ticket_count === 1 ? 'ticket' : 'tickets'}
+              </p>
+            </div>
             {canRefund && <RefundButton booking={booking} />}
-          </>
-        }
-      />
+          </div>
+        </div>
+      </section>
 
       {booking.status === 'confirmed' && booking.channel === 'online' && user.role === 'attendee' && (
         <Alert tone="success" className="mb-6">
@@ -89,8 +129,8 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
-          <Card>
-            <CardHeader title="Booking summary" description={`${booking.event.venue}`} />
+          <Card className="overflow-hidden">
+            <CardHeader icon="receipt" title="Order summary" description="Prices are fixed when the booking is made." />
             <Table
               caption="Booking items"
               rows={booking.items}
@@ -102,17 +142,20 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
                 { header: 'Subtotal', align: 'right', cell: (item) => formatMoney(item.subtotal) },
               ]}
             />
-            <div className="flex items-center justify-between border-t border-line px-5 py-4">
-              <span className="text-sm text-dim">Total ({booking.ticket_count} tickets)</span>
-              <span className="text-lg font-semibold tabular-nums">{formatMoney(booking.total_amount)}</span>
+            <div className="flex items-center justify-between border-t border-line bg-surface-2 px-5 py-4">
+              <span className="text-sm text-dim">
+                Total ({booking.ticket_count} {booking.ticket_count === 1 ? 'ticket' : 'tickets'})
+              </span>
+              <span className="text-lg font-bold text-ink tabular-nums">{formatMoney(booking.total_amount)}</span>
             </div>
           </Card>
 
           {booking.tickets.length > 0 && (
-            <Card>
+            <Card className="overflow-hidden">
               <CardHeader
+                icon="ticket"
                 title="E-tickets"
-                description="Each ticket has its own QR code."
+                description="Each ticket has its own QR code. Open one to show it at the door."
                 actions={
                   booking.status === 'confirmed' && (
                     <Button variant="secondary" size="sm" loading={downloading} onClick={downloadAll}>
@@ -122,7 +165,7 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
                   )
                 }
               />
-              <div className="divide-y divide-line">
+              <div className="divide-y divide-line border-t border-line">
                 {booking.tickets.map((ticket) => (
                   <TicketCard key={ticket.id} ticket={ticket} />
                 ))}
@@ -133,45 +176,60 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
 
         <div className="space-y-6">
           {isPayable && <CheckoutPanel booking={booking} />}
+
           <Card>
-            <CardHeader title="Details" />
-            <dl className="divide-y divide-line text-sm">
+            <CardHeader icon="user" title="Customer" />
+            <dl className="space-y-3 px-5 pb-5 text-sm">
               {[
-                ['Customer', booking.customer_name || '—'],
+                ['Name', booking.customer_name || '—'],
                 ['Email', booking.customer_email || '—'],
                 ['Phone', booking.customer_phone || '—'],
                 ['Sold by', booking.point_of_sale_name || 'Online'],
-                ['Created', formatDateTime(booking.created_at)],
-                ['Confirmed', formatDateTime(booking.confirmed_at)],
               ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 px-5 py-2.5">
+                <div key={label} className="flex justify-between gap-4">
                   <dt className="text-dim">{label}</dt>
-                  <dd className="truncate text-right text-ink">{value}</dd>
+                  <dd className="truncate text-right font-medium text-ink">{value}</dd>
                 </div>
               ))}
             </dl>
-            {booking.payments.length > 0 && (
-              <>
-              <h3 className="border-t border-line px-5 pt-5 pb-2 text-sm font-semibold text-ink">Payments</h3>
-              <ul className="divide-y divide-line text-sm">
+          </Card>
+
+          <Card>
+            <CardHeader icon="clock" title="Timeline" />
+            <ol className="relative mx-5 mb-5 space-y-4 border-l border-line pl-5">
+              {timeline.map((step) => (
+                <li key={step.label} className="relative">
+                  <span className="absolute top-0 -left-[33px] flex size-6 items-center justify-center rounded-full bg-accent-soft text-accent ring-4 ring-surface">
+                    <Icon name={step.icon} className="size-3.5" />
+                  </span>
+                  <p className="text-sm font-medium text-ink">{step.label}</p>
+                  <p className="text-xs text-dim">{formatDateTime(step.at)}</p>
+                </li>
+              ))}
+            </ol>
+          </Card>
+
+          {booking.payments.length > 0 && (
+            <Card className="overflow-hidden">
+              <CardHeader icon="cash" title="Payments" />
+              <ul className="divide-y divide-line border-t border-line text-sm">
                 {booking.payments.map((payment) => (
                   <li key={payment.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                    <div>
-                      <p className="font-mono text-xs text-ink">{payment.reference}</p>
+                    <div className="min-w-0">
+                      <p className="truncate font-mono text-xs text-ink">{payment.reference}</p>
                       <p className="text-xs text-dim">
                         {titleCase(payment.method)} · {formatDateTime(payment.processed_at ?? payment.created_at)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-medium tabular-nums">{formatMoney(payment.amount)}</p>
+                      <p className="font-semibold tabular-nums">{formatMoney(payment.amount)}</p>
                       <StatusBadge status={payment.status} />
                     </div>
                   </li>
                 ))}
               </ul>
-              </>
-            )}
-          </Card>
+            </Card>
+          )}
         </div>
       </div>
     </div>
@@ -202,6 +260,8 @@ function RefundButton({ booking }: { booking: BookingDetail }) {
         open={open}
         onClose={() => setOpen(false)}
         title={`Refund ${booking.reference}?`}
+        icon="receipt"
+        tone="danger"
         description={`${formatMoney(booking.total_amount)} is returned to the customer and its tickets stop working. This cannot be undone.`}
         footer={
           <>

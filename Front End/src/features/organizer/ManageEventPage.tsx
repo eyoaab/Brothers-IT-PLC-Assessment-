@@ -229,6 +229,8 @@ function CancelEventDialog({ event, open, onClose }: { event: EventDetail; open:
       open={open}
       onClose={onClose}
       title="Cancel this event?"
+      icon="alert"
+      tone="danger"
       description="Sales stop immediately, unpaid bookings are cancelled and every paid booking is refunded. This cannot be undone."
       footer={
         <>

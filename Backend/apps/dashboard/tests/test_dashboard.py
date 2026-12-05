@@ -1,6 +1,10 @@
+from datetime import timedelta
 from decimal import Decimal
 
+from django.utils import timezone
+
 from apps.accounts.models import Role
+from apps.bookings.models import Booking
 from apps.core.testing import (
     ApiTestCase,
     buy_online,
@@ -93,3 +97,30 @@ class DashboardTests(ApiTestCase):
         self.assertEqual(own.json()["ticket_types"][0]["checked_in"], 1)
         self.assertEqual(own.json()["gross_revenue"], "300.00")
         self.assertEqual(rival.status_code, 404)
+
+    def test_sales_trend_has_one_entry_per_week_with_this_weeks_sales_last(self):
+        trend = self.get(self.organizer.user)["sales_trend"]
+
+        self.assertEqual(len(trend), 12)
+        self.assertEqual(trend[-1]["online"], "200.00")
+        self.assertEqual(trend[-1]["pos"], "100.00")
+        self.assertEqual(trend[-1]["bookings"], 2)
+        self.assertTrue(all(week["online"] == "0.00" for week in trend[:-1]))
+
+    def test_older_sales_land_in_their_own_week(self):
+        Booking.objects.filter(event=self.event, channel="pos").update(
+            confirmed_at=timezone.now() - timedelta(weeks=3)
+        )
+        trend = self.get(self.organizer.user)["sales_trend"]
+
+        self.assertEqual(trend[-1]["pos"], "0.00")
+        self.assertEqual(trend[-4]["pos"], "100.00")
+
+    def test_admin_and_pos_trends_and_scanner_check_ins(self):
+        admin = make_user(Role.ADMIN)
+        self.assertEqual(self.get(admin)["sales_trend"][-1]["online"], "1200.00")
+        self.assertEqual(self.get(self.desk.user)["sales_trend"][-1]["pos"], "100.00")
+
+        check_ins = self.get(self.scanner.user)["check_in_trend"]
+        self.assertEqual(len(check_ins), 14)
+        self.assertEqual(check_ins[-1]["check_ins"], 1)

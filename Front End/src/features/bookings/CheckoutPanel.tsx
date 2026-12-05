@@ -66,7 +66,7 @@ export function CheckoutPanel({ booking }: { booking: BookingDetail }) {
         <MutationError error={start.error ?? simulate.error ?? cancel.error} />
 
         {openPayment ? (
-          <div className="space-y-3 rounded-md border border-dashed border-line-strong bg-surface-2 p-4">
+          <div className="space-y-3 rounded-xl border border-dashed border-line-strong bg-surface-2 p-4">
             <div>
               <p className="text-sm font-medium text-ink">Simulated payment gateway</p>
               <p className="text-xs text-dim">

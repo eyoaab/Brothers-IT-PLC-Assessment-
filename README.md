@@ -100,8 +100,8 @@ docker compose exec backend python manage.py seed_demo_data
 ## Run the tests
 
 ```sh
-docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test   # 163 tests
-docker compose exec frontend npm run test -- --run                            # 44 tests
+docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test   # 167 tests
+docker compose exec frontend npm run test -- --run                            # 46 tests
 ```
 
 The backend tests run against **PostgreSQL**. The concurrency tests use real

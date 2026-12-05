@@ -167,6 +167,7 @@ function StaffDialog({ kind, account, onClose }: { kind: StaffKind; account?: St
       open
       onClose={onClose}
       title={account ? `Edit ${account.display_name}` : `New ${KIND_LABELS[kind].singular}`}
+      icon={kind === 'scanner' ? 'scan' : 'cash'}
       description={KIND_LABELS[kind].help}
       footer={
         <>
@@ -198,7 +199,7 @@ function StaffDialog({ kind, account, onClose }: { kind: StaffKind; account?: St
             control={form.control}
             name="events"
             render={({ field }) => (
-              <div className="mt-2 max-h-48 space-y-2 overflow-y-auto rounded-md border border-line p-3">
+              <div className="mt-2 max-h-48 space-y-2 overflow-y-auto rounded-xl border border-line p-3">
                 {events.isPending && <p className="text-sm text-dim">Loading events…</p>}
                 {events.data?.results.length === 0 && <p className="text-sm text-dim">Create an event first.</p>}
                 {events.data?.results.map((event) => (

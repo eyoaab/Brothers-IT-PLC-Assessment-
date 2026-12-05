@@ -76,6 +76,8 @@ export function TicketTypeDialog({ event, ticketType, open, onClose }: Props) {
       open={open}
       onClose={onClose}
       title={ticketType ? `Edit ${ticketType.name}` : 'Add ticket type'}
+      icon="ticket"
+      description="Name, price and how many are on sale."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

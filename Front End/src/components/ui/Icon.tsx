@@ -1,6 +1,7 @@
 import type { IconName } from '@/auth/roles'
 import { cn } from '@/lib/cn'
 
+export type IconGlyph = Name
 type Name =
   | IconName
   | 'logout'
@@ -21,6 +22,17 @@ type Name =
   | 'arrow-right'
   | 'sun'
   | 'moon'
+  | 'music'
+  | 'presentation'
+  | 'lightbulb'
+  | 'trophy'
+  | 'sparkles'
+  | 'tag'
+  | 'sliders'
+  | 'reset'
+  | 'calendar-start'
+  | 'calendar-end'
+  | 'info'
 
 // Stroke icons (24×24, 1.75 stroke) kept inline so the UI has no icon dependency.
 const PATHS: Record<Name, string> = {
@@ -54,6 +66,17 @@ const PATHS: Record<Name, string> = {
   alert: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
   'x-circle': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9 9l6 6',
   'check-circle': 'M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3',
+  music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  presentation: 'M2 3h20M4 3v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3M12 15v4M8 21l4-2 4 2M9 10l2-2 2 2 3-3',
+  lightbulb: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z',
+  trophy: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z',
+  sparkles: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 1.7L21.5 18l-1.7.8L19 20.5l-.8-1.7L16.5 18l1.7-.8zM5 2.5l.6 1.4L7 4.5l-1.4.6L5 6.5l-.6-1.4L3 4.5l1.4-.6z',
+  tag: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01',
+  sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+  reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+  'calendar-start': 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 13l3 2.5-3 2.5',
+  'calendar-end': 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 15.5l2 2 4-4',
+  info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',
   camera: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
 }
 
@@ -71,6 +94,27 @@ export function Icon({ name, className }: { name: Name; className?: string }) {
     >
       <path d={PATHS[name]} />
     </svg>
+  )
+}
+
+const CHIP_TONES = {
+  accent: 'bg-accent-soft text-accent',
+  panel: 'bg-panel-raised text-highlight',
+  success: 'bg-success-soft text-success',
+  danger: 'bg-danger-soft text-danger',
+  warning: 'bg-warning-soft text-warning',
+} as const
+
+export type ChipTone = keyof typeof CHIP_TONES
+
+/** A glyph on a soft rounded square: the leading icon of tiles, cards and dialogs. */
+export function IconChip({ name, tone = 'accent', size = 'md', className }: { name: Name; tone?: ChipTone; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const box = { sm: 'size-7 rounded-lg', md: 'size-9 rounded-xl', lg: 'size-11 rounded-2xl' }[size]
+  const glyph = { sm: 'size-4', md: 'size-[18px]', lg: 'size-5.5' }[size]
+  return (
+    <span aria-hidden="true" className={cn('inline-flex shrink-0 items-center justify-center', box, CHIP_TONES[tone], className)}>
+      <Icon name={name} className={glyph} />
+    </span>
   )
 }
 

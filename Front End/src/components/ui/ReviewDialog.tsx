@@ -24,6 +24,8 @@ export function ReviewDialog({ decision, title, description, pending, error, onC
       open
       onClose={onClose}
       title={title}
+      icon={decision === 'approve' ? 'check-circle' : 'x-circle'}
+      tone={decision === 'approve' ? 'success' : 'danger'}
       description={description}
       footer={
         <>

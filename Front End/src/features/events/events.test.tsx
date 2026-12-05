@@ -35,6 +35,30 @@ describe('Event browsing', () => {
     })
   })
 
+  it('filters by a labelled start and end date and can clear them', async () => {
+    const api = mockApi()
+    api.on('GET events/', { body: page([makeEvent()]) })
+    const user = userEvent.setup()
+    renderApp('/', { api })
+    await screen.findByText('Ethio-Jazz Night')
+
+    const start = screen.getByLabelText('Start date')
+    const end = screen.getByLabelText('End date')
+    await user.type(start, '2026-12-10')
+    await user.type(end, '2026-12-20')
+
+    await waitFor(() => {
+      const last = api.callsTo('GET events/').at(-1)
+      expect(last?.query.get('date_from')).toBe('2026-12-10')
+      expect(last?.query.get('date_to')).toBe('2026-12-20')
+    })
+    // The end date cannot be set before the start date.
+    expect(end).toHaveAttribute('min', '2026-12-10')
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => expect(api.callsTo('GET events/').at(-1)?.query.get('date_from')).toBeNull())
+  })
+
   it('pages through results', async () => {
     const api = mockApi()
     api.on('GET events/', ({ query }) => ({

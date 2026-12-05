@@ -77,10 +77,26 @@ src/
 `localStorage`. When a request gets a 401, the app refreshes the token once
 and retries; if the refresh fails, the user is signed out.
 
-**Design:** all colours are semantic tokens defined in `src/index.css`
-(`canvas`, `surface`, `ink`, `dim`, `line`, `accent`, `success`, `warning`,
-`danger`). That keeps the light and dark themes in sync. Pages are built from
-the shared components in `src/components/ui`.
+**Design:**
+
+- **Look:** a light grey-blue page with white rounded cards, and deep navy
+  panels for the key figures: the sidebar, stat tiles and charts. Accents are
+  cyan for highlights and lavender and indigo for chart series. The type is
+  Inter.
+- **Tokens:** all colours are semantic tokens in `src/index.css`:
+  - page and text: `canvas`, `surface`, `ink`, `dim`, `line`;
+  - navy panels: `panel`, `panel-fg`, `panel-dim`, `highlight`;
+  - charts: `chart-1` … `chart-3`;
+  - status: `success`, `warning`, `danger`.
+
+  This keeps the light and dark themes in sync.
+- **Components:** pages are built from the shared pieces in
+  `src/components/ui`: `Stat` tiles, `Panel`, `Banner`, `Card`, `Table`, and
+  the SVG `AreaChart` and `Sparkline` (no chart library).
+- **Dashboards:** each role's dashboard has the same layout. A navy band holds
+  a sales chart, stat tiles and a figures panel. Below it are a recent-activity
+  list, a call-out banner and an upcoming-events schedule. The weekly sales
+  and daily check-in figures come from `/api/dashboard/`.
 
 ## Tests
 
@@ -91,7 +107,7 @@ npm run lint
 npm run build
 ```
 
-44 tests. The API is mocked at the `fetch` level, so they exercise the real
+46 tests. The API is mocked at the `fetch` level, so they exercise the real
 client code.
 
 | Brief §6 requirement | Test file |

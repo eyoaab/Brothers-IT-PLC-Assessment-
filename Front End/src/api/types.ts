@@ -83,6 +83,14 @@ export interface EventCounts {
   cancelled: number
 }
 
+/** One week of confirmed sales, oldest first; the server fills empty weeks with zeros. */
+export interface SalesTrendPoint {
+  week_start: string
+  online: string
+  pos: string
+  bookings: number
+}
+
 export interface OrganizerDashboard {
   role: 'organizer'
   currency: string
@@ -98,6 +106,7 @@ export interface OrganizerDashboard {
   net_income: string
   payouts: Record<PayoutStatus, PayoutFigures>
   available_balance: string
+  sales_trend: SalesTrendPoint[]
 }
 
 export interface AdminDashboard {
@@ -114,6 +123,7 @@ export interface AdminDashboard {
   total_platform_fees: string
   total_paid_out: string
   payouts: Record<PayoutStatus, PayoutFigures>
+  sales_trend: SalesTrendPoint[]
 }
 
 export interface AttendeeDashboard {
@@ -131,6 +141,7 @@ export interface PosDashboard {
   assigned_events: number
   sales_today: SalesFigures
   sales_total: SalesFigures
+  sales_trend: SalesTrendPoint[]
 }
 
 export interface ScannerDashboard {
@@ -138,6 +149,7 @@ export interface ScannerDashboard {
   assigned_events: number
   check_ins_today: number
   check_ins_total: number
+  check_in_trend: Array<{ date: string; check_ins: number }>
   event_attendance: Array<{ id: number; title: string; start_at: string; checked_in: number }>
 }
 

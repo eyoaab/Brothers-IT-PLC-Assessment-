@@ -458,14 +458,14 @@ Interactive docs: **<http://localhost:8000/api/docs/>**.
 | GET | `/api/admin/transactions/` · `/organizer-balances/` | admin | Full ledger · every balance |
 | GET/PATCH | `/api/admin/settings/` | admin | Platform fees and minimum payout |
 | **Shared** | | | |
-| GET | `/api/dashboard/` | signed in | Dashboard data for the user's role |
+| GET | `/api/dashboard/` | signed in | Dashboard data for the user's role, incl. weekly sales (12 weeks) or daily check-ins (14 days) |
 | GET | `/api/reports/sales/` · `/transactions/` | approved organizer, admin | CSV exports |
 
 ---
 
 ## 7. Tests
 
-163 tests, run against **PostgreSQL**. The concurrency tests start real threads,
+167 tests, run against **PostgreSQL**. The concurrency tests start real threads,
 each with its own database connection.
 
 | Brief §6 requirement | Test file (`apps/…`) |

@@ -11,7 +11,7 @@ const FILTERS: EventFilterKey[] = ['search', 'category', 'date_from', 'date_to',
 
 /** Public catalogue of published events. */
 export function EventsPage() {
-  const { values, page, setFilter, setPage } = useListParams(FILTERS)
+  const { values, page, setFilter, resetFilters, setPage } = useListParams(FILTERS)
   const filters = { search: values.search, category: values.category, date_from: values.date_from, date_to: values.date_to, page, page_size: 12 }
   const query = useQuery({
     queryKey: queryKeys.events.list({ ...filters, public: true }),
@@ -32,8 +32,8 @@ export function EventsPage() {
           Concerts, conferences, workshops and sport. Pay online and get an e-ticket with its own QR code, ready at the door.
         </p>
       </section>
-      <div className="mb-10 border-t border-line pt-6">
-        <EventFilters values={values} onChange={setFilter} />
+      <div className="mb-8">
+        <EventFilters values={values} onChange={setFilter} onReset={resetFilters} />
       </div>
       {query.isPending || isRecoveringPage(query.error, page) ? (
         <PageLoader label="Loading events…" />
@@ -43,13 +43,13 @@ export function EventsPage() {
         <EmptyState icon="calendar" title="No events found" message="Try another search or clear the filters." />
       ) : (
         <>
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {query.data.results.map((event) => (
               <EventCard key={event.id} event={event} to={`/events/${event.id}`} />
             ))}
           </div>
           {query.data.total_pages > 1 && (
-            <div className="mt-12 overflow-hidden rounded-md border border-line bg-surface">
+            <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-surface">
               <Pagination data={query.data} onPageChange={setPage} />
             </div>
           )}

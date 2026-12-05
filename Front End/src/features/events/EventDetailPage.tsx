@@ -6,14 +6,14 @@ import { useAuth } from '@/auth/useAuth'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { buttonClass } from '@/components/ui/buttonClass'
-import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
+import { Card, CardHeader } from '@/components/ui/Card'
+import { Icon, IconChip, type IconGlyph } from '@/components/ui/Icon'
 import { QueryView } from '@/components/ui/QueryView'
 import { Alert, EmptyState, MutationError } from '@/components/ui/States'
-import { formatDateTime, formatMoney, formatTime } from '@/lib/format'
+import { formatMoney, formatTime } from '@/lib/format'
 import { estimateTotal, toOrderLines, type Quantities } from '../orders/order'
 import { TicketQuantityPicker } from '../orders/TicketQuantityPicker'
-import { CATEGORY_LABELS } from './categories'
+import { CATEGORY_META } from './categories'
 import { EventCover } from './EventCover'
 
 export function EventDetailPage() {
@@ -26,48 +26,86 @@ export function EventDetailPage() {
   )
 }
 
+const longDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+
+/** One fact (date, time, venue) as a small tile with an icon. */
+function InfoTile({ icon, label, value, detail }: { icon: IconGlyph; label: string; value: string; detail?: string }) {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+      <IconChip name={icon} />
+      <div className="min-w-0">
+        <dt className="text-xs font-medium text-dim">{label}</dt>
+        <dd className="mt-0.5 text-sm font-semibold text-ink">{value}</dd>
+        {detail && <dd className="text-xs text-dim">{detail}</dd>}
+      </div>
+    </div>
+  )
+}
+
 function EventDetailView({ event }: { event: EventDetail }) {
+  const meta = CATEGORY_META[event.category]
+  const start = new Date(event.start_at)
+  const hours = Math.round((new Date(event.end_at).getTime() - start.getTime()) / 36e5)
   return (
     <div>
-      <Link to="/" className="mb-4 inline-flex items-center gap-1.5 text-sm text-dim hover:text-ink">
+      <Link to="/" className="mb-4 inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-ink">
         <Icon name="arrow-left" className="size-4" />
         All events
       </Link>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <article>
-          {event.image && (
-            <div className="mb-8 aspect-[2/1] overflow-hidden rounded-md">
-              <EventCover event={event} />
-            </div>
-          )}
+
+      {/* Hero: cover with the title over a dark fade. */}
+      <section className="relative mb-8 overflow-hidden rounded-3xl bg-panel">
+        <div className="h-64 sm:h-80">
+          <EventCover event={event} />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="eyebrow">{CATEGORY_LABELS[event.category]}</span>
-            {event.status !== 'published' && <StatusBadge status={event.status} />}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+              <Icon name={meta.icon} className="size-3.5" />
+              {meta.label}
+            </span>
+            {event.status !== 'published' && (
+              <span className="rounded-lg bg-surface px-2 py-1">
+                <StatusBadge status={event.status} />
+              </span>
+            )}
           </div>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">{event.title}</h1>
-          <p className="mt-1 text-sm text-dim">by {event.organizer.organization_name}</p>
-          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="flex gap-3">
-              <Icon name="calendar" className="mt-0.5 text-dim" />
-              <div>
-                <dt className="text-sm text-dim">Date and time</dt>
-                <dd className="text-sm font-medium text-ink">
-                  {formatDateTime(event.start_at)} – {formatTime(event.end_at)}
-                </dd>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Icon name="map-pin" className="mt-0.5 text-dim" />
-              <div>
-                <dt className="text-sm text-dim">Venue</dt>
-                <dd className="text-sm font-medium text-ink">{event.venue}</dd>
-              </div>
-            </div>
+          <h1 className="mt-3 max-w-3xl text-3xl leading-tight font-bold tracking-tight text-white sm:text-4xl">{event.title}</h1>
+          <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80">
+            <Icon name="building" className="size-4" />
+            by {event.organizer.organization_name}
+          </p>
+        </div>
+      </section>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <article className="space-y-6">
+          <dl className="grid gap-3 sm:grid-cols-3">
+            <InfoTile icon="calendar" label="Date" value={longDate.format(start)} />
+            <InfoTile
+              icon="clock"
+              label="Time"
+              value={`${formatTime(event.start_at)} – ${formatTime(event.end_at)}`}
+              detail={hours > 0 ? `About ${hours} ${hours === 1 ? 'hour' : 'hours'}` : undefined}
+            />
+            <InfoTile icon="map-pin" label="Venue" value={event.venue} />
           </dl>
-          <div className="mt-8 border-t border-line pt-6">
-            <h2 className="font-semibold text-ink">About this event</h2>
-            <p className="mt-2 text-sm leading-6 whitespace-pre-line text-dim">{event.description}</p>
-          </div>
+
+          <Card>
+            <CardHeader icon="info" title="About this event" />
+            <p className="px-5 pb-5 text-sm leading-7 whitespace-pre-line text-dim">{event.description}</p>
+          </Card>
+
+          <Card className="flex items-center gap-4 p-5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-panel text-sm font-semibold text-highlight">
+              {event.organizer.organization_name.slice(0, 2).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs text-dim">Organized by</p>
+              <p className="truncate font-semibold text-ink">{event.organizer.organization_name}</p>
+            </div>
+          </Card>
         </article>
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <TicketPanel event={event} />
@@ -110,19 +148,17 @@ function TicketPanel({ event }: { event: EventDetail }) {
 
   const canBuy = user?.role === 'attendee'
   return (
-    <Card>
-      <div className="border-b border-line px-5 py-4">
-        <h2 className="font-semibold text-ink">Tickets</h2>
-      </div>
+    <Card className="overflow-hidden">
+      <CardHeader icon="ticket" title="Tickets" description="Choose how many of each type." />
       <div className="px-5">
         <TicketQuantityPicker ticketTypes={event.ticket_types} quantities={quantities} onChange={setQuantities} disabled={!canBuy || book.isPending} />
       </div>
-      <div className="space-y-3 border-t border-line px-5 py-4">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm text-dim">
+      <div className="space-y-3 border-t border-line bg-surface-2 px-5 py-4">
+        <div className="flex items-center justify-between rounded-xl bg-panel px-4 py-3 text-panel-fg">
+          <span className="text-sm text-panel-dim">
             {summary.tickets} {summary.tickets === 1 ? 'ticket' : 'tickets'}
           </span>
-          <span className="text-lg font-semibold text-ink tabular-nums">{formatMoney(summary.total)}</span>
+          <span className="text-xl font-bold tabular-nums">{formatMoney(summary.total)}</span>
         </div>
         <MutationError error={book.error} />
         {!user ? (
@@ -136,7 +172,8 @@ function TicketPanel({ event }: { event: EventDetail }) {
         ) : (
           <Alert tone="info">Online purchases are made with an attendee account.</Alert>
         )}
-        <p className="text-xs text-dim">
+        <p className="flex gap-2 text-xs leading-5 text-dim">
+          <Icon name="clock" className="mt-0.5 size-3.5" />
           The final price is confirmed on the next step. Tickets are held for you while you pay.
         </p>
       </div>

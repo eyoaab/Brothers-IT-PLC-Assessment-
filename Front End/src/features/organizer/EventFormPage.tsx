@@ -121,7 +121,7 @@ function EventForm({ event }: { event?: EventDetail }) {
               accept="image/*"
               hint={event?.image ? 'Leave empty to keep the current image.' : 'Optional. JPG or PNG, up to 5 MB.'}
               onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-              className="py-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm"
+              className="py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm"
             />
             <div className="flex justify-end gap-2 border-t border-line pt-5">
               <Button variant="ghost" onClick={() => navigate(-1)}>

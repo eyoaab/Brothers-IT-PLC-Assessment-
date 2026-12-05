@@ -1,15 +1,29 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { IconChip, type IconGlyph } from './Icon'
 
 export function Card({ className, ...rest }: ComponentProps<'section'>) {
-  return <section className={cn('rounded-md border border-line bg-surface', className)} {...rest} />
+  return <section className={cn('rounded-2xl border border-line bg-surface', className)} {...rest} />
 }
 
-export function CardHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
+export function CardHeader({
+  title,
+  description,
+  actions,
+  icon,
+}: {
+  title: ReactNode
+  description?: ReactNode
+  actions?: ReactNode
+  icon?: IconGlyph
+}) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
+    <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-3">
       <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        <h2 className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+          {icon && <IconChip name={icon} size="sm" />}
+          {title}
+        </h2>
         {description && <p className="mt-0.5 text-sm text-dim">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

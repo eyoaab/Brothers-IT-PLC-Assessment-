@@ -6,7 +6,7 @@ import { useCurrentUser } from '@/auth/useAuth'
 import { StatusBadge } from '@/components/ui/Badge'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
+import { Icon, IconChip } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { QueryView } from '@/components/ui/QueryView'
@@ -14,7 +14,7 @@ import { EmptyState } from '@/components/ui/States'
 import { Table } from '@/components/ui/Table'
 import { useListParams } from '@/hooks/useListParams'
 import { formatDateTime, formatMoney } from '@/lib/format'
-import { CATEGORY_LABELS } from '../events/categories'
+import { CATEGORY_META } from '../events/categories'
 import { EventFilters, type EventFilterKey } from '../events/EventFilters'
 
 const FILTERS: EventFilterKey[] = ['search', 'category', 'date_from', 'date_to', 'status']
@@ -23,7 +23,7 @@ const FILTERS: EventFilterKey[] = ['search', 'category', 'date_from', 'date_to',
 export function ManageEventsPage() {
   const user = useCurrentUser()
   const navigate = useNavigate()
-  const { values, page, setFilter, setPage } = useListParams(FILTERS)
+  const { values, page, setFilter, resetFilters, setPage } = useListParams(FILTERS)
   const filters = { ...values, page, mine: user.role === 'organizer' ? true : undefined, ordering: '-start_at' }
   const query = useQuery({ queryKey: queryKeys.events.list(filters), queryFn: () => eventsApi.list(filters), placeholderData: keepPreviousData })
 
@@ -43,7 +43,7 @@ export function ManageEventsPage() {
         }
       />
       <div className="mb-4">
-        <EventFilters values={values} onChange={setFilter} showStatus />
+        <EventFilters values={values} onChange={setFilter} onReset={resetFilters} showStatus />
       </div>
       <Card>
         <QueryView query={query}>
@@ -66,12 +66,15 @@ export function ManageEventsPage() {
                     {
                       header: 'Event',
                       cell: (e) => (
-                        <div className="min-w-0">
-                          <p className="max-w-72 truncate font-medium text-ink">{e.title}</p>
-                          <p className="text-xs text-dim">
-                            {CATEGORY_LABELS[e.category]}
-                            {user.role === 'admin' && ` · ${e.organizer.organization_name}`}
-                          </p>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <IconChip name={CATEGORY_META[e.category].icon} />
+                          <div className="min-w-0">
+                            <p className="max-w-72 truncate font-medium text-ink">{e.title}</p>
+                            <p className="text-xs text-dim">
+                              {CATEGORY_META[e.category].label}
+                              {user.role === 'admin' && ` · ${e.organizer.organization_name}`}
+                            </p>
+                          </div>
                         </div>
                       ),
                     },

@@ -5,6 +5,8 @@
 2. Catalogue: more organizers, attendees, staff and 25 more events, with
    randomized (but reproducible) online sales, cash sales, check-ins, refunds
    and payouts, so every screen has realistic volume.
+3. Sales history: paid bookings are spread over the last 12 weeks, so the
+   dashboard charts have a history to show.
 
 Everything is created through the service layer, so the demo data obeys the
 same business rules (inventory, ledger, fees) as real usage. Running the
@@ -17,17 +19,18 @@ from decimal import ROUND_DOWN, Decimal
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from apps.accounts import services as account_services
 from apps.accounts.models import OrganizerProfile, Role, User
 from apps.bookings import services as booking_services
 from apps.events import services as event_services
-from apps.bookings.models import Booking
+from apps.bookings.models import Booking, BookingStatus, Payment
 from apps.core.exceptions import DomainError
 from apps.events.models import Event, EventCategory, EventStatus, TicketType
 from apps.finance import services as finance_services
-from apps.finance.models import PayoutAccount, PlatformSettings
+from apps.finance.models import FinancialTransaction, PayoutAccount, PlatformSettings
 from apps.finance.selectors import get_organizer_balance
 from apps.staff import services as staff_services
 from apps.staff.models import PointOfSaleAccount, ScannerAccount
@@ -39,6 +42,8 @@ from . import _demo_catalogue as catalogue
 DEMO_PASSWORD = "Demo@12345"
 ADMIN_EMAIL = "admin@demo.test"
 CATALOGUE_MARKER = catalogue.ORGANIZERS[0][1]  # exists once the catalogue is loaded
+HISTORY_WEEKS = 12
+HISTORY_MARKER_AGE = timedelta(days=7)  # a sale this old means the history step already ran
 
 
 class Command(BaseCommand):
@@ -46,11 +51,16 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         steps = [
-            ("Core demo data", ADMIN_EMAIL, self._seed),
-            ("Demo catalogue", CATALOGUE_MARKER, self._seed_catalogue),
+            ("Core demo data", lambda: User.objects.filter(email=ADMIN_EMAIL).exists(), self._seed),
+            ("Demo catalogue", lambda: User.objects.filter(email=CATALOGUE_MARKER).exists(), self._seed_catalogue),
+            (
+                "Sales history",
+                lambda: Booking.objects.filter(confirmed_at__lt=timezone.now() - HISTORY_MARKER_AGE).exists(),
+                self._spread_sales_history,
+            ),
         ]
-        for label, marker_email, seed in steps:
-            if User.objects.filter(email=marker_email).exists():
+        for label, is_loaded, seed in steps:
+            if is_loaded():
                 self.stdout.write(self.style.WARNING(f"{label} already loaded; skipped."))
                 continue
             with transaction.atomic():
@@ -274,6 +284,30 @@ class Command(BaseCommand):
 
         self._catalogue_payouts(organizers, admin)
 
+    @staticmethod
+    def _spread_sales_history() -> None:
+        """Move every paid booking back by up to 12 weeks, so dashboards show a sales history.
+
+        Demo data only. Each booking moves as a whole (its payments, tickets and
+        ledger entries by the same amount), so the order of events inside a
+        booking is unchanged. Recent weeks get more sales than older ones.
+        """
+        rng = random.Random(1207)
+        paid = Booking.objects.filter(status__in=[BookingStatus.CONFIRMED, BookingStatus.REFUNDED]).order_by("pk")
+        for booking_id in paid.values_list("pk", flat=True):
+            shift = timedelta(days=rng.triangular(0, HISTORY_WEEKS * 7 - 1, 0), hours=rng.randint(0, 9))
+            back = {"created_at": F("created_at") - shift}
+            Booking.objects.filter(pk=booking_id).update(
+                **back, confirmed_at=F("confirmed_at") - shift, refunded_at=F("refunded_at") - shift
+            )
+            Payment.objects.filter(booking_id=booking_id).update(
+                **back, processed_at=F("processed_at") - shift, refunded_at=F("refunded_at") - shift
+            )
+            Ticket.objects.filter(booking_id=booking_id).update(**back)
+            # Ledger rows are immutable through the model; a queryset update is used
+            # here only to date the demo history, never in application code.
+            FinancialTransaction.objects.filter(booking_id=booking_id).update(**back)
+
     def _catalogue_staff(self, organizers):
         """One box office and one gate scanner per organizer, assigned to all its events."""
         desks: dict[int, PointOfSaleAccount] = {}
@@ -429,7 +463,7 @@ class Command(BaseCommand):
                 name=name,
                 price=Decimal(price),
                 quantity_total=quantity,
-                sale_start_at=timezone.now() - timedelta(days=1),
+                sale_start_at=timezone.now() - timedelta(weeks=HISTORY_WEEKS + 2),
                 sale_end_at=sale_end or start,
                 max_per_purchase=10,
             )

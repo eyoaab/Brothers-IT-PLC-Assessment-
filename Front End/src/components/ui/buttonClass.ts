@@ -26,7 +26,7 @@ export interface StyleProps {
 
 export function buttonClass({ variant = 'primary', size = 'md', block }: StyleProps = {}, extra?: string): string {
   return cn(
-    'inline-flex items-center justify-center rounded font-medium whitespace-nowrap transition-colors duration-150',
+    'inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors duration-150',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
     'disabled:cursor-not-allowed',
     VARIANTS[variant],

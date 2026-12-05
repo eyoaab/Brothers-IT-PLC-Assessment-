@@ -33,7 +33,7 @@ export function TicketDetailPage() {
 export function ETicket({ ticket }: { ticket: TicketDetail }) {
   const inactive = ticket.status !== 'valid'
   return (
-    <article className="mx-auto max-w-3xl overflow-hidden rounded-md border border-line bg-surface md:grid md:grid-cols-[minmax(0,1fr)_16rem]">
+    <article className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface md:grid md:grid-cols-[minmax(0,1fr)_16rem]">
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-3">
           <div>

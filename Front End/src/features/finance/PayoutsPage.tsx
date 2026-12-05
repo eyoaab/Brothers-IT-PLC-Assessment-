@@ -128,7 +128,7 @@ export function PayoutRequestForm({ available, currency, accounts }: { available
       className="space-y-4"
       noValidate
     >
-      <div className="rounded-md bg-surface-2 px-4 py-3">
+      <div className="rounded-xl bg-surface-2 px-4 py-3">
         <p className="text-xs text-dim">Available balance</p>
         <p className="text-xl font-semibold tabular-nums">{formatMoney(available, currency)}</p>
       </div>
@@ -241,6 +241,8 @@ function PayoutAccountDialog({ account, onClose }: { account?: PayoutAccount; on
       open
       onClose={onClose}
       title={account ? 'Edit payout account' : 'Add payout account'}
+      icon="wallet"
+      description="Where approved payouts are sent: a bank account or mobile money."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

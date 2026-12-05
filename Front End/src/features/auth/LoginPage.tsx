@@ -72,7 +72,7 @@ export function LoginPage() {
             <button
               key={email}
               type="button"
-              className="rounded border border-line bg-surface-2 px-2.5 py-1 text-xs text-ink transition-colors hover:border-line-strong"
+              className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs text-ink transition-colors hover:border-line-strong"
               onClick={() => {
                 form.setValue('email', email)
                 form.setValue('password', 'Demo@12345')

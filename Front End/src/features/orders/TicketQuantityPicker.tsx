@@ -39,7 +39,7 @@ export function TicketQuantityPicker({ ticketTypes, quantities, onChange, disabl
                 <span className={cn('ml-2', availability.tone)}>· {availability.text}</span>
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-1 rounded-md border border-line-strong bg-surface" role="group" aria-label={`${ticketType.name} quantity`}>
+            <div className="flex shrink-0 items-center gap-1 rounded-lg border border-line-strong bg-surface" role="group" aria-label={`${ticketType.name} quantity`}>
               <button
                 type="button"
                 aria-label={`Remove one ${ticketType.name}`}

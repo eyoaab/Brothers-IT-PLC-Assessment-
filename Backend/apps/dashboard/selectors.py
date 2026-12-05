@@ -2,11 +2,12 @@
 sales from confirmed bookings, money from the ledger, attendance from check-ins."""
 
 from dataclasses import asdict
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
 from django.db.models import Count, DecimalField, F, Q, QuerySet, Sum
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, TruncDate, TruncWeek
 from django.utils import timezone
 
 from apps.accounts.models import OrganizerProfile, OrganizerStatus, Role, User
@@ -55,6 +56,59 @@ def _sales_by_channel(confirmed_bookings: QuerySet[Booking]) -> dict[str, dict[s
     }
 
 
+TREND_WEEKS = 12
+CHECK_IN_TREND_DAYS = 14
+
+
+def _sales_trend(confirmed_bookings: QuerySet[Booking], weeks: int = TREND_WEEKS) -> list[dict[str, Any]]:
+    """Sales per week (by confirmation time) for the last ``weeks`` weeks, oldest first.
+
+    Every week is present, empty ones with zeros, so charts get an even axis.
+    """
+    today = timezone.localdate()
+    first_week = today - timedelta(days=today.weekday(), weeks=weeks - 1)
+    buckets: dict[date, dict[str, Any]] = {
+        first_week + timedelta(weeks=i): {
+            "week_start": first_week + timedelta(weeks=i),
+            "online": ZERO,
+            "pos": ZERO,
+            "bookings": 0,
+        }
+        for i in range(weeks)
+    }
+    rows = (
+        confirmed_bookings.filter(confirmed_at__date__gte=first_week)
+        .annotate(week=TruncWeek("confirmed_at"))
+        .order_by()
+        .values("week", "channel")
+        .annotate(amount=Sum("total_amount"), count=Count("id"))
+    )
+    for row in rows:
+        bucket = buckets.get(timezone.localtime(row["week"]).date())
+        if bucket is None:
+            continue
+        bucket["online" if row["channel"] == SalesChannel.ONLINE else "pos"] += row["amount"]
+        bucket["bookings"] += row["count"]
+    return list(buckets.values())
+
+
+def _check_in_trend(check_ins: QuerySet[TicketCheckIn], days: int = CHECK_IN_TREND_DAYS) -> list[dict[str, Any]]:
+    """Check-ins per day for the last ``days`` days, oldest first."""
+    today = timezone.localdate()
+    counts = {
+        row["day"]: row["count"]
+        for row in check_ins.filter(checked_in_at__date__gt=today - timedelta(days=days))
+        .annotate(day=TruncDate("checked_in_at"))
+        .order_by()
+        .values("day")
+        .annotate(count=Count("id"))
+    }
+    return [
+        {"date": day, "check_ins": counts.get(day, 0)}
+        for day in (today - timedelta(days=offset) for offset in range(days - 1, -1, -1))
+    ]
+
+
 def _payout_summary(payouts: QuerySet[PayoutRequest]) -> dict[str, dict[str, Any]]:
     rows = {
         row["status"]: row
@@ -100,6 +154,7 @@ def organizer_dashboard(organizer: OrganizerProfile) -> dict[str, Any]:
         "payouts": _payout_summary(PayoutRequest.objects.filter(organizer=organizer)),
         "available_balance": balance.available_balance,
         "balance": asdict(balance),
+        "sales_trend": _sales_trend(confirmed),
     }
 
 
@@ -132,6 +187,7 @@ def admin_dashboard() -> dict[str, Any]:
         ),
         "total_paid_out": -_sum(ledger.filter(type=TransactionType.PAYOUT), "amount"),
         "payouts": _payout_summary(PayoutRequest.objects.all()),
+        "sales_trend": _sales_trend(confirmed),
     }
 
 
@@ -174,6 +230,7 @@ def pos_dashboard(account: PointOfSaleAccount) -> dict[str, Any]:
             "tickets": _sum(BookingItem.objects.filter(booking__in=sales), "quantity", 0),
             "amount": _sum(sales, "total_amount"),
         },
+        "sales_trend": _sales_trend(sales),
     }
 
 
@@ -184,6 +241,7 @@ def scanner_dashboard(account: ScannerAccount) -> dict[str, Any]:
         "assigned_events": account.events.count(),
         "check_ins_today": mine.filter(checked_in_at__date=timezone.localdate()).count(),
         "check_ins_total": mine.count(),
+        "check_in_trend": _check_in_trend(mine),
         "event_attendance": list(
             account.events.annotate(
                 checked_in=Count("bookings__tickets__check_in", distinct=True),

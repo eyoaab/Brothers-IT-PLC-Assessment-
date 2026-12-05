@@ -2,8 +2,14 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const control =
-  'block w-full rounded border bg-surface px-3 text-sm text-ink placeholder:text-dim/70 ' +
+  'block w-full rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-dim/70 ' +
   'transition-colors focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:bg-surface-2 disabled:text-dim'
+
+/** Marks an empty date/time input so its dd/mm/yyyy template can be shown faded. */
+function emptyDate(input: ComponentProps<'input'>) {
+  const isDate = input.type === 'date' || input.type === 'datetime-local' || input.type === 'time'
+  return isDate && !input.value ? '' : undefined
+}
 
 function controlClass(invalid: boolean, extra?: string) {
   return cn(control, invalid ? 'border-danger focus:border-danger focus:ring-danger/15' : 'border-line-strong hover:border-dim/50', extra)
@@ -51,6 +57,7 @@ export function TextField({ label, error, hint, wrapperClassName, className, ...
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className={controlClass(invalid, cn('h-9', className))}
+          data-empty={emptyDate(input)}
           {...input}
         />
       )}
@@ -94,7 +101,7 @@ export function TextAreaField({ label, error, hint, wrapperClassName, className,
 
 /** Unlabelled control for toolbars (search boxes, filters); pass aria-label. */
 export function Input({ className, ...input }: ComponentProps<'input'>) {
-  return <input className={controlClass(false, cn('h-9', className))} {...input} />
+  return <input className={controlClass(false, cn('h-9', className))} data-empty={emptyDate(input)} {...input} />
 }
 
 export function Select({ className, ...select }: ComponentProps<'select'>) {

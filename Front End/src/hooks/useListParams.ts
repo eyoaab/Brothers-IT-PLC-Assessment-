@@ -33,6 +33,21 @@ export function useListParams<K extends string>(keys: readonly K[]) {
     [setParams],
   )
 
+  // One update for all keys: React Router does not chain several functional
+  // updates made in the same tick, so clearing key by key would keep all but the last.
+  const resetFilters = useCallback(
+    () =>
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          for (const key of [...keyList.split(','), 'page']) next.delete(key)
+          return next
+        },
+        { replace: true },
+      ),
+    [setParams, keyList],
+  )
+
   const setPage = useCallback(
     (value: number) =>
       setParams((current) => {
@@ -44,5 +59,5 @@ export function useListParams<K extends string>(keys: readonly K[]) {
     [setParams],
   )
 
-  return { values, page, setFilter, setPage }
+  return { values, page, setFilter, resetFilters, setPage }
 }
