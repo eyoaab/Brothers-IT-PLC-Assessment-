@@ -29,7 +29,7 @@ database:
 ```sh
 git clone https://github.com/eyoaab/Brothers-IT-PLC-Assessment-
 cd Brothers-IT-PLC-Assessment-/Backend
-cp .env.example .env          # then set DATABASE_URL
+cp .env.example .env          # optional: defaults use the PostgreSQL container
 docker compose up --build
 ```
 
@@ -84,7 +84,8 @@ All settings come from the environment. See [`.env.example`](.env.example).
 | `DJANGO_DEBUG` | `true` | `false` runs gunicorn and serves static files with WhiteNoise |
 | `DJANGO_SECRET_KEY` | dev-only value | **Required** when `DJANGO_DEBUG=false` |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,backend` | |
-| `DATABASE_URL` | **required** | Neon PostgreSQL connection string, `postgresql://user:pass@host/db?sslmode=require` |
+| `DATABASE_URL` | empty | Hosted PostgreSQL (e.g. Neon), `postgresql://user:pass@host/db?sslmode=require`. Empty uses the `POSTGRES_*` settings below, which point at the Compose `db` container |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` | set by Compose | The local PostgreSQL container |
 | `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` | `http://localhost:5173` | Frontend origin |
 | `JWT_ACCESS_MINUTES` / `JWT_REFRESH_DAYS` | `30` / `7` | Token lifetimes |
 | `AUTH_THROTTLE_RATE` | `20/min` | Login and registration rate limit |
@@ -190,16 +191,21 @@ erDiagram
     Booking ||--|{ BookingItem : contains
     TicketType ||--o{ BookingItem : "priced from"
     Booking ||--o{ Payment : "paid by"
+    User |o--o{ Payment : "records (cash)"
     Booking ||--o{ Ticket : issues
     BookingItem ||--o{ Ticket : "one per unit"
     Ticket ||--o| TicketCheckIn : "checked in once"
     ScannerAccount ||--o{ TicketCheckIn : records
     OrganizerProfile ||--o{ FinancialTransaction : ledger
     Booking ||--o{ FinancialTransaction : "sale + fee (+ reversal)"
+    Payment |o--o{ FinancialTransaction : "settles"
     OrganizerProfile ||--o{ PayoutAccount : registers
     OrganizerProfile ||--o{ PayoutRequest : submits
     PayoutAccount ||--o{ PayoutRequest : receives
     PayoutRequest ||--o| FinancialTransaction : "debit on approval"
+    User |o--o{ OrganizerProfile : "reviews (admin)"
+    User |o--o{ PayoutRequest : "reviews (admin)"
+    User |o--o{ PlatformSettings : "last updated by"
 ```
 
 **How it fits together.** Each user has exactly one role. Organizers,
@@ -235,7 +241,10 @@ organizer is one row in the `FinancialTransaction` ledger.
   not change later: the unit price at purchase time, and the fee charged at
   sale time.
 - **History is protected.** Foreign keys to sales and money records use
-  `PROTECT`, so nothing is deleted by cascade.
+  `PROTECT`, so they can't be removed by deleting a related row. The only
+  cascade is booking → booking items, and a booking with payments, tickets or
+  ledger entries can't be deleted at all. "Reviewed by" links to admin users
+  use `SET_NULL` (organizer review, platform settings) or `PROTECT` (payouts).
 - **Money is `Decimal`** everywhere. Floats are rejected, and fees round
   half-up to cents.
 - **Indexes** back the common queries:

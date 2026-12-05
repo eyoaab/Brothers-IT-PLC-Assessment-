@@ -7,8 +7,9 @@ accounts validate at the gate. An administrator approves organizers and payouts.
 **Stack:** Django 5.2 + Django REST Framework · PostgreSQL 17 · React 19 +
 TypeScript + Tailwind CSS · Docker Compose
 
-> You need **Docker** and a PostgreSQL connection string (the project uses
-> [Neon](https://neon.tech)). Nothing else is installed locally.
+> You only need **Docker**. PostgreSQL, Django and Node.js all run in containers.
+> A hosted PostgreSQL such as [Neon](https://neon.tech) is optional (set
+> `DATABASE_URL`).
 
 ---
 
@@ -21,10 +22,10 @@ Repository: <https://github.com/eyoaab/Brothers-IT-PLC-Assessment->
 git clone https://github.com/eyoaab/Brothers-IT-PLC-Assessment-
 cd Brothers-IT-PLC-Assessment-
 
-# 2. Configure environment: set DATABASE_URL to your Neon PostgreSQL connection string
+# 2. Configure environment (optional: the defaults work as they are)
 cp Backend/.env.example Backend/.env
 
-# 3. Start the API and the frontend (migrations run automatically on the database)
+# 3. Start PostgreSQL, the API and the frontend (migrations run automatically)
 docker compose up --build
 
 # 4. In a second terminal, load the demo data
@@ -92,9 +93,9 @@ docker compose exec backend python manage.py seed_demo_data
   creates duplicates.
 - **Timing:** on a remote database such as Neon it takes a few minutes,
   because every query crosses the network. Locally it takes seconds.
-- **Starting over:** delete and recreate the database (in Neon: *Databases →
-  delete*, or create a new branch), restart the backend so the migrations run
-  again, then run the command again.
+- **Starting over:** `docker compose down -v` deletes the local database
+  volume; `docker compose up` then migrates a fresh one, and you run the
+  command again. (On Neon: delete the database or create a new branch.)
 
 ## Run the tests
 
