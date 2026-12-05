@@ -4,23 +4,18 @@ import { titleCase } from '@/lib/format'
 
 export type Tone = 'neutral' | 'green' | 'amber' | 'red' | 'blue' | 'violet'
 
-const DOTS: Record<Tone, string> = {
-  neutral: 'bg-dim',
-  green: 'bg-success',
-  amber: 'bg-warning',
-  red: 'bg-danger',
-  blue: 'bg-info',
-  violet: 'bg-accent',
+const TEXT: Record<Tone, string> = {
+  neutral: 'text-dim',
+  green: 'text-success',
+  amber: 'text-warning',
+  red: 'text-danger',
+  blue: 'text-info',
+  violet: 'text-accent',
 }
 
-/** Status shown as a coloured dot beside plain text (no filled pills). */
+/** Status as coloured text, like a difficulty label: no pill, no dot. */
 export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return (
-    <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-ink', className)}>
-      <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', DOTS[tone])} />
-      {children}
-    </span>
-  )
+  return <span className={cn('inline-flex items-center text-xs font-medium whitespace-nowrap', TEXT[tone], className)}>{children}</span>
 }
 
 /** Every status value the API returns, mapped to a colour. */

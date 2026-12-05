@@ -11,7 +11,7 @@ export function EventCover({ event, className }: { event: Pick<Event, 'image' | 
   const meta = CATEGORY_META[event.category]
   return (
     <div
-      className={cn('relative h-full w-full overflow-hidden bg-panel', className)}
+      className={cn('relative h-full w-full overflow-hidden bg-cover', className)}
       style={{
         backgroundImage: `radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, ${meta.hue} 55%, transparent), transparent 62%), radial-gradient(90% 80% at 0% 100%, color-mix(in oklab, var(--chart-3) 45%, transparent), transparent 70%)`,
       }}

@@ -8,97 +8,109 @@
  * border-line, bg-accent, bg-panel …), never raw palette colours, so both themes
  * stay in sync.
  *
- * Light grey-blue canvas with white cards; deep navy "panels" (sidebar, stat
- * tiles, chart cards) carry the key figures, with a cyan highlight and
- * lavender / indigo chart colours.
+ * Developer-tool look: neutral grey layers (page → card → raised fill), one
+ * orange brand accent, and teal / amber / red for good / warning / bad states.
+ * Cards are flat: a hairline border in light mode, a lighter layer in dark mode.
  */
 :root {
   color-scheme: light;
-  --background: #f7f8fc;
-  --foreground: #1a1c2b;
+  --background: #f7f8fa;
+  --foreground: #262626;
   --card: #ffffff;
-  --card-subtle: #f0f1f6;
-  --muted: #eceef5;
-  --muted-foreground: #6b7085;
-  --border: #e7e8ef;
-  --border-strong: #d3d6e2;
-  --primary: #333c65;
-  --primary-hover: #262d50;
+  --card-subtle: #f7f8fa;
+  --muted: #f0f0f0;
+  --muted-foreground: #8c8c8c;
+  --border: #ebebeb;
+  --border-strong: #dcdcdc;
+  --primary: #ffa116;
+  --primary-hover: #f08f00;
   --primary-foreground: #ffffff;
-  --primary-soft: #daf3f8;
-  --success: #17807f;
-  --success-soft: #e3f5f5;
-  --warning: #946405;
-  --warning-soft: #fdf5e1;
-  --danger: #c2412b;
-  --danger-soft: #fdeeea;
-  --info: #5148b8;
-  --info-soft: #eeedfd;
+  --primary-soft: #fff4e3;
+  --success: #00a38f;
+  --success-soft: #e3f7f4;
+  --warning: #c98800;
+  --warning-soft: #fff7e0;
+  --danger: #f2264b;
+  --danger-soft: #ffebef;
+  --info: #007aff;
+  --info-soft: #e6f2ff;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
+  --popover-shadow: 0 4px 24px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
 
-  /* Navy panels and the colours used on them. */
-  --panel: #333c65;
-  --panel-raised: #3d4776;
-  --panel-foreground: #ffffff;
-  --panel-muted: #a3abd2;
-  --panel-border: rgb(255 255 255 / 0.1);
-  --highlight: #a5e0ed;
-  --highlight-foreground: #1f2647;
-  --chart-1: #a5e0ed;
-  --chart-2: #9d97f5;
-  --chart-3: #625ac8;
-  --dot-good: #57c0c2;
-  --dot-warn: #f0cd76;
-  --dot-bad: #e76147;
+  /* "Panels" (stat tiles, chart cards) are plain cards here; the key figure is orange. */
+  --panel: #ffffff;
+  --panel-raised: #f0f0f0;
+  --panel-foreground: #262626;
+  --panel-muted: #8c8c8c;
+  --panel-border: #ebebeb;
+  --highlight: #ffa116;
+  --highlight-foreground: #ffffff;
+  /* Fixed dark base for event covers, so artwork looks the same in both themes. */
+  --cover: #262626;
+  --chart-1: #ffa116;
+  --chart-2: #00b8a3;
+  --chart-3: #ffc01e;
+  --dot-good: #00b8a3;
+  --dot-warn: #ffc01e;
+  --dot-bad: #ff375f;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #10132a;
-  --foreground: #eceefa;
-  --card: #181c37;
-  --card-subtle: #1e2342;
-  --muted: #252a4d;
-  --muted-foreground: #a3abd2;
-  --border: #282e56;
-  --border-strong: #39406e;
-  --primary: #a5e0ed;
-  --primary-hover: #c2ecf4;
-  --primary-foreground: #161a33;
-  --primary-soft: #183240;
-  --success: #6fd0d1;
-  --success-soft: #12292e;
-  --warning: #f0cd76;
-  --warning-soft: #2a2414;
-  --danger: #f08a75;
-  --danger-soft: #2e1a1d;
-  --info: #a9a3ff;
-  --info-soft: #1f1d3f;
+  --background: #1a1a1a;
+  --foreground: #eff1f6;
+  --card: #282828;
+  --card-subtle: #303030;
+  --muted: #3a3a3a;
+  --muted-foreground: #9e9fa3;
+  --border: #353535;
+  --border-strong: #474747;
+  --primary: #ffa116;
+  --primary-hover: #ffb340;
+  --primary-foreground: #1a1a1a;
+  --primary-soft: #3b2f1c;
+  --success: #00b8a3;
+  --success-soft: #16302c;
+  --warning: #ffc01e;
+  --warning-soft: #3a3220;
+  --danger: #ff375f;
+  --danger-soft: #3d1f26;
+  --info: #0a84ff;
+  --info-soft: #182c44;
+  --card-shadow: none;
+  --popover-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
 
-  --panel: #222a52;
-  --panel-raised: #2b3463;
-  --panel-foreground: #ffffff;
-  --panel-muted: #a3abd2;
-  --panel-border: rgb(255 255 255 / 0.08);
-  --highlight: #a5e0ed;
-  --highlight-foreground: #161a33;
-  --chart-1: #a5e0ed;
-  --chart-2: #9d97f5;
-  --chart-3: #7d74e8;
-  --dot-good: #57c0c2;
-  --dot-warn: #f0cd76;
-  --dot-bad: #e76147;
+  --panel: #282828;
+  --panel-raised: #3a3a3a;
+  --panel-foreground: #eff1f6;
+  --panel-muted: #9e9fa3;
+  --panel-border: #353535;
+  --highlight: #ffa116;
+  --highlight-foreground: #1a1a1a;
+  --cover: #1f1f1f;
+  --chart-1: #ffa116;
+  --chart-2: #00b8a3;
+  --chart-3: #ffc01e;
+  --dot-good: #00b8a3;
+  --dot-warn: #ffc01e;
+  --dot-bad: #ff375f;
 }
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* System UI font, as developer tools use: crisp at small sizes, no download. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: Menlo, SFMono-Regular, Consolas, "Liberation Mono", Courier, monospace;
 
-  /* Type scale: 12px meta, 14px UI text, 15px reading text. */
+  --shadow-card: var(--card-shadow);
+  --shadow-popover: var(--popover-shadow);
+
+  /* Type scale: 12px meta, 14px UI and reading text. */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.125rem;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.375rem;
-  --text-base: 0.9375rem;
-  --text-base--line-height: 1.625rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.5rem;
 
   --color-canvas: var(--background);
   --color-ink: var(--foreground);
@@ -128,6 +140,7 @@
   --color-panel-line: var(--panel-border);
   --color-highlight: var(--highlight);
   --color-highlight-fg: var(--highlight-foreground);
+  --color-cover: var(--cover);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -154,7 +167,7 @@
   }
 
   h1, h2, h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 
   ::selection {
@@ -189,14 +202,22 @@
 
   /* Modal: soft blurred backdrop and a short rise-in. */
   .dialog::backdrop {
-    background: color-mix(in oklab, var(--panel) 55%, transparent);
-    backdrop-filter: blur(4px);
+    background: rgb(0 0 0 / 0.5);
   }
   .dialog[open] {
-    animation: dialog-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    animation: dialog-in 150ms ease-out;
   }
   .dialog[open]::backdrop {
-    animation: backdrop-in 200ms ease-out;
+    animation: backdrop-in 150ms ease-out;
+  }
+  /* Dropdown menus: a short fade and drop from the trigger. */
+  .popover-in {
+    animation: popover-in 120ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .popover-in {
+      animation: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .dialog[open],
@@ -217,7 +238,14 @@
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: scale(0.96);
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 

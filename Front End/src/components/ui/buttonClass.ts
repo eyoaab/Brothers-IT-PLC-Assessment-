@@ -4,12 +4,12 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
 type Size = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
-  primary:
-    'bg-accent text-accent-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-accent-hover disabled:bg-muted disabled:text-dim disabled:shadow-none',
-  secondary: 'border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2 disabled:text-dim',
+  primary: 'bg-accent font-semibold text-accent-fg hover:bg-accent-hover disabled:bg-muted disabled:text-dim',
+  // Grey fill, no border: the default for everything that is not the main action.
+  secondary: 'bg-muted text-ink hover:bg-line-strong disabled:text-dim',
   ghost: 'text-dim hover:bg-muted hover:text-ink disabled:opacity-50',
-  danger: 'border border-line bg-surface text-danger hover:border-danger/40 hover:bg-danger-soft disabled:opacity-50',
-  success: 'bg-success text-surface hover:opacity-90 disabled:bg-muted disabled:text-dim',
+  danger: 'bg-danger-soft text-danger hover:bg-danger hover:text-white disabled:opacity-50',
+  success: 'bg-success font-semibold text-white hover:opacity-90 disabled:bg-muted disabled:text-dim',
 }
 
 const SIZES: Record<Size, string> = {

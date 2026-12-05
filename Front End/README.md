@@ -79,13 +79,14 @@ and retries; if the refresh fails, the user is signed out.
 
 **Design:**
 
-- **Look:** a light grey-blue page with white rounded cards, and deep navy
-  panels for the key figures: the sidebar, stat tiles and charts. Accents are
-  cyan for highlights and lavender and indigo for chart series. The type is
-  Inter.
+- **Look:** a developer-tool style. There is a slim top navigation bar with an
+  account drop-down menu (no sidebar), flat cards on neutral grey layers, an
+  orange brand accent, and teal, amber and red for good, warning and bad states.
+  Dark mode is near-black. Tables use striped rows, tabs are pills, and statuses
+  show as coloured text. Type is the system UI font at 14px.
 - **Tokens:** all colours are semantic tokens in `src/index.css`:
   - page and text: `canvas`, `surface`, `ink`, `dim`, `line`;
-  - navy panels: `panel`, `panel-fg`, `panel-dim`, `highlight`;
+  - stat and chart cards: `panel`, `panel-fg`, `panel-dim`, `highlight` (orange);
   - charts: `chart-1` … `chart-3`;
   - status: `success`, `warning`, `danger`.
 
@@ -93,7 +94,7 @@ and retries; if the refresh fails, the user is signed out.
 - **Components:** pages are built from the shared pieces in
   `src/components/ui`: `Stat` tiles, `Panel`, `Banner`, `Card`, `Table`, and
   the SVG `AreaChart` and `Sparkline` (no chart library).
-- **Dashboards:** each role's dashboard has the same layout. A navy band holds
+- **Dashboards:** each role's dashboard has the same layout. The top row holds
   a sales chart, stat tiles and a figures panel. Below it are a recent-activity
   list, a call-out banner and an upcoming-events schedule. The weekly sales
   and daily check-in figures come from `/api/dashboard/`.

@@ -31,7 +31,7 @@ const longDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'num
 /** One fact (date, time, venue) as a small tile with an icon. */
 function InfoTile({ icon, label, value, detail }: { icon: IconGlyph; label: string; value: string; detail?: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+    <div className="flex items-start gap-3 rounded-lg border border-line bg-surface p-4">
       <IconChip name={icon} />
       <div className="min-w-0">
         <dt className="text-xs font-medium text-dim">{label}</dt>
@@ -54,7 +54,7 @@ function EventDetailView({ event }: { event: EventDetail }) {
       </Link>
 
       {/* Hero: cover with the title over a dark fade. */}
-      <section className="relative mb-8 overflow-hidden rounded-3xl bg-panel">
+      <section className="relative mb-6 overflow-hidden rounded-xl bg-cover">
         <div className="h-64 sm:h-80">
           <EventCover event={event} />
         </div>
@@ -98,7 +98,7 @@ function EventDetailView({ event }: { event: EventDetail }) {
           </Card>
 
           <Card className="flex items-center gap-4 p-5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-panel text-sm font-semibold text-highlight">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">
               {event.organizer.organization_name.slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0">
@@ -154,8 +154,8 @@ function TicketPanel({ event }: { event: EventDetail }) {
         <TicketQuantityPicker ticketTypes={event.ticket_types} quantities={quantities} onChange={setQuantities} disabled={!canBuy || book.isPending} />
       </div>
       <div className="space-y-3 border-t border-line bg-surface-2 px-5 py-4">
-        <div className="flex items-center justify-between rounded-xl bg-panel px-4 py-3 text-panel-fg">
-          <span className="text-sm text-panel-dim">
+        <div className="flex items-center justify-between rounded-lg bg-muted px-4 py-3 text-ink">
+          <span className="text-sm text-dim">
             {summary.tickets} {summary.tickets === 1 ? 'ticket' : 'tickets'}
           </span>
           <span className="text-xl font-bold tabular-nums">{formatMoney(summary.total)}</span>

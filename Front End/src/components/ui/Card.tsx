@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 import { IconChip, type IconGlyph } from './Icon'
 
 export function Card({ className, ...rest }: ComponentProps<'section'>) {
-  return <section className={cn('rounded-2xl border border-line bg-surface', className)} {...rest} />
+  return <section className={cn('rounded-lg border border-line bg-surface shadow-card', className)} {...rest} />
 }
 
 export function CardHeader({

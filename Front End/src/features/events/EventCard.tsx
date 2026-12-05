@@ -22,14 +22,14 @@ export function EventCard({ event, to }: { event: Event; to: string }) {
   return (
     <Link
       to={to}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-xl hover:shadow-panel/10"
+      className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition duration-200 shadow-card hover:border-line-strong hover:shadow-popover"
     >
       <div className="relative aspect-[16/9] overflow-hidden">
         <EventCover event={event} className="transition-transform duration-500 group-hover:scale-[1.04]" />
 
         {/* Calendar leaf with the event day. */}
         <div className="absolute top-3 left-3 flex w-12 flex-col items-center overflow-hidden rounded-xl bg-surface text-center shadow-sm">
-          <span className="w-full bg-highlight py-0.5 text-[10px] font-semibold tracking-wider text-highlight-fg uppercase">{month.format(start)}</span>
+          <span className="w-full bg-accent py-0.5 text-[10px] font-semibold tracking-wider text-accent-fg uppercase">{month.format(start)}</span>
           <span className="py-1 text-lg leading-none font-bold text-ink tabular-nums">{start.getDate()}</span>
         </div>
 
@@ -76,7 +76,7 @@ export function EventCard({ event, to }: { event: Event; to: string }) {
             )}
             <span
               aria-hidden="true"
-              className="flex size-8 items-center justify-center rounded-full bg-panel text-highlight transition group-hover:bg-highlight group-hover:text-highlight-fg"
+              className="flex size-8 items-center justify-center rounded-full bg-muted text-dim transition group-hover:bg-accent group-hover:text-accent-fg"
             >
               <Icon name="arrow-right" className="size-4" />
             </span>

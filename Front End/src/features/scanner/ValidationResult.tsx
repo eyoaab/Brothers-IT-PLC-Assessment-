@@ -22,7 +22,7 @@ export function ValidationResult({ outcome }: { outcome: ScanOutcome }) {
   if (outcome.kind === 'valid') {
     const { ticket } = outcome.result
     return (
-      <div role="status" className="rounded-2xl border border-success/30 bg-success-soft p-5 text-success">
+      <div role="status" className="rounded-lg border border-success/30 bg-success-soft p-5 text-success">
         <div className="flex items-center gap-3">
           <Icon name="check-circle" className="size-8 text-success" />
           <div>
@@ -46,7 +46,7 @@ export function ValidationResult({ outcome }: { outcome: ScanOutcome }) {
   const checkedInAt = typeof details.checked_in_at === 'string' ? details.checked_in_at : null
   const scanner = typeof details.scanner === 'string' ? details.scanner : null
   return (
-    <div role="alert" className={cn('rounded-2xl border p-5', 'border-danger/30 bg-danger-soft text-danger')}>
+    <div role="alert" className={cn('rounded-lg border p-5', 'border-danger/30 bg-danger-soft text-danger')}>
       <div className="flex items-center gap-3">
         <Icon name="x-circle" className="size-8 text-danger" />
         <div>

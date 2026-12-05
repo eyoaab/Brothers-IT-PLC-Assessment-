@@ -62,13 +62,15 @@ describe('Authentication', () => {
     const user = userEvent.setup()
     renderApp('/app', { api, user: makeUser({ role: 'scanner', first_name: 'Gate' }) })
 
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('button', { name: 'Account menu' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     const dialog = screen.getByRole('dialog', { name: 'Sign out?' })
     await user.click(within(dialog).getByRole('button', { name: 'Stay signed in' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getAllByRole('navigation', { name: 'Main' })[0]).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Sign out' }))
+    await user.click(screen.getByRole('button', { name: 'Account menu' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     await user.click(within(screen.getByRole('dialog', { name: 'Sign out?' })).getByRole('button', { name: 'Sign out' }))
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })

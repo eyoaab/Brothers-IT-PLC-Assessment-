@@ -44,29 +44,25 @@ export function Dialog({ open, onClose, title, description, children, footer, ic
         if (event.target === event.currentTarget) onClose()
       }}
       aria-labelledby="dialog-title"
-      className="dialog m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-3xl border border-line bg-surface p-0 text-ink shadow-2xl shadow-panel/30"
+      className="dialog m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-popover"
     >
-      <div className="relative px-6 pt-6 pb-4">
-        <div className="flex items-start gap-4 pr-8">
-          {icon && <IconChip name={icon} tone={tone} size="lg" />}
-          <div className="min-w-0 pt-0.5">
-            <h2 id="dialog-title" className="text-lg leading-snug font-semibold">
-              {title}
-            </h2>
-            {description && <p className="mt-1.5 text-sm leading-6 text-dim">{description}</p>}
-          </div>
-        </div>
+      <div className="relative px-5 pt-5 pb-3">
+        <h2 id="dialog-title" className="flex items-center gap-2.5 pr-8 text-base leading-snug font-semibold">
+          {icon && <IconChip name={icon} tone={tone} size="sm" />}
+          {title}
+        </h2>
+        {description && <p className="mt-2 text-sm leading-6 text-dim">{description}</p>}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-dim transition-colors hover:bg-muted hover:text-ink"
+          className="absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-dim transition-colors hover:bg-muted hover:text-ink"
           aria-label="Close"
         >
-          <Icon name="close" className="size-4.5" />
+          <Icon name="close" className="size-4" />
         </button>
       </div>
-      {children && <div className="max-h-[65vh] overflow-y-auto px-6 pb-5">{children}</div>}
-      {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-surface-2 px-6 py-4">{footer}</div>}
+      {children && <div className="max-h-[65vh] overflow-y-auto px-5 pb-4">{children}</div>}
+      {footer && <div className="flex flex-wrap justify-end gap-2 px-5 pt-1 pb-5">{footer}</div>}
     </dialog>
   )
 }

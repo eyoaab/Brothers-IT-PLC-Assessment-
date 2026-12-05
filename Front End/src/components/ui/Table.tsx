@@ -33,7 +33,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
                 key={column.header}
                 scope="col"
                 className={cn(
-                  'eyebrow px-5 py-2.5 whitespace-nowrap',
+                  'eyebrow px-4 py-2.5 whitespace-nowrap first:pl-5 last:pr-5',
                   column.align === 'right' && 'text-right',
                   column.hideOnMobile && 'hidden md:table-cell',
                   column.className,
@@ -44,18 +44,19 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, caption }: TablePr
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        {/* Striped rows instead of dividers. */}
+        <tbody className="[&>tr:nth-child(even)]:bg-surface-2">
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn('text-ink transition-colors', onRowClick && 'cursor-pointer hover:bg-surface-2')}
+              className={cn('text-ink transition-colors', onRowClick && 'cursor-pointer hover:!bg-muted')}
             >
               {columns.map((column) => (
                 <td
                   key={column.header}
                   className={cn(
-                    'px-5 py-3 align-middle',
+                    'px-4 py-3 align-middle first:pl-5 last:pr-5',
                     !column.wrap && 'whitespace-nowrap',
                     column.align === 'right' && 'text-right whitespace-nowrap',
                     column.hideOnMobile && 'hidden md:table-cell',

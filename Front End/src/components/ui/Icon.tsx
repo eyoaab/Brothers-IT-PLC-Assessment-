@@ -109,7 +109,7 @@ export type ChipTone = keyof typeof CHIP_TONES
 
 /** A glyph on a soft rounded square: the leading icon of tiles, cards and dialogs. */
 export function IconChip({ name, tone = 'accent', size = 'md', className }: { name: Name; tone?: ChipTone; size?: 'sm' | 'md' | 'lg'; className?: string }) {
-  const box = { sm: 'size-7 rounded-lg', md: 'size-9 rounded-xl', lg: 'size-11 rounded-2xl' }[size]
+  const box = { sm: 'size-7 rounded-lg', md: 'size-9 rounded-xl', lg: 'size-11 rounded-lg' }[size]
   const glyph = { sm: 'size-4', md: 'size-[18px]', lg: 'size-5.5' }[size]
   return (
     <span aria-hidden="true" className={cn('inline-flex shrink-0 items-center justify-center', box, CHIP_TONES[tone], className)}>

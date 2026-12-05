@@ -5,7 +5,7 @@ import { Icon, IconChip, type IconGlyph } from './Icon'
 
 /** Navy container for headline figures and charts. */
 export function Panel({ className, ...rest }: ComponentProps<'section'>) {
-  return <section className={cn('rounded-2xl bg-panel p-5 text-panel-fg', className)} {...rest} />
+  return <section className={cn('rounded-lg border border-line bg-panel p-5 text-panel-fg shadow-card', className)} {...rest} />
 }
 
 export function PanelHeader({
@@ -65,7 +65,7 @@ export function SeeAll({ to, label = 'See all', onPanel = false }: { to: string;
 /** Light cyan call-out with an optional action link, e.g. "3 payouts waiting · Review now". */
 export function Banner({ title, message, action }: { title: ReactNode; message?: ReactNode; action?: { to: string; label: string } }) {
   return (
-    <div className="rounded-2xl border border-highlight/60 bg-accent-soft px-5 py-4">
+    <div className="rounded-lg border border-highlight/60 bg-accent-soft px-5 py-4">
       <p className="font-semibold text-ink">{title}</p>
       {message && <p className="mt-1 text-sm text-dim">{message}</p>}
       {action && (

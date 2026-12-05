@@ -55,7 +55,7 @@ export function EventFilters({ values, onChange, onReset, showStatus }: Props) {
   }
 
   return (
-    <section aria-label="Filter events" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+    <section aria-label="Filter events" className="rounded-lg border border-line bg-surface p-4 sm:p-5">
       <div
         className={
           showStatus

@@ -72,7 +72,7 @@ function BookingView({ booking, back }: { booking: BookingDetail; back: { to: st
       </Link>
 
       {/* Summary band: what, when, where and how much. */}
-      <section className="mb-6 overflow-hidden rounded-3xl bg-panel text-panel-fg">
+      <section className="mb-6 overflow-hidden rounded-xl border border-line bg-panel text-panel-fg shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-6 p-5 sm:p-7">
           <div className="min-w-0">
             <p className="text-xs font-medium text-panel-dim">Booking</p>

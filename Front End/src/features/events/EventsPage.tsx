@@ -22,9 +22,9 @@ export function EventsPage() {
   usePageRecovery(query.error, page, setPage)
   return (
     <div>
-      <section className="mb-12 max-w-3xl">
+      <section className="mb-8 max-w-3xl">
         <p className="eyebrow mb-4">Events in Addis Ababa</p>
-        <h1 className="text-[40px] leading-[1.05] font-semibold tracking-[-0.04em] text-ink sm:text-[56px]">
+        <h1 className="text-[32px] leading-[1.15] font-bold tracking-tight text-ink sm:text-[44px]">
           Find your next event.
           <span className="block text-dim">Book it in a minute.</span>
         </h1>
@@ -49,7 +49,7 @@ export function EventsPage() {
             ))}
           </div>
           {query.data.total_pages > 1 && (
-            <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-surface">
+            <div className="mt-12 overflow-hidden rounded-lg border border-line bg-surface">
               <Pagination data={query.data} onPageChange={setPage} />
             </div>
           )}
