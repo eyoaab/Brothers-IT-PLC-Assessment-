@@ -77,10 +77,18 @@ src/
 `localStorage`. When a request gets a 401, the app refreshes the token once
 and retries; if the refresh fails, the user is signed out.
 
+**Role access:** `src/auth/access.ts` lists which roles may open each screen.
+The route guards read it, and so does sign-in: every role lands on its
+dashboard (`/app`). The page someone was sent away from is reopened only if the
+account that signs in may open it, so an attendee never lands on an admin page.
+
 **Design:**
 
-- **Look:** a developer-tool style. There is a slim top navigation bar with an
-  account drop-down menu (no sidebar), flat cards on neutral grey layers, an
+- **Look:** a developer-tool style. Visitors' landing pages (events, event
+  details, sign-in, registration) use a slim top navigation bar. Once signed in,
+  pages have a sidebar with the role's screens; it collapses to an icon rail
+  (remembered between visits) and becomes a slide-in drawer on phones. The top
+  bar holds the account drop-down menu. Cards are flat on neutral grey layers, with an
   orange brand accent, and teal, amber and red for good, warning and bad states.
   Dark mode is near-black. Tables use striped rows, tabs are pills, and statuses
   show as coloured text. Type is the system UI font at 14px.
@@ -108,7 +116,7 @@ npm run lint
 npm run build
 ```
 
-46 tests. The API is mocked at the `fetch` level, so they exercise the real
+60 tests. The API is mocked at the `fetch` level, so they exercise the real
 client code.
 
 | Brief §6 requirement | Test file |

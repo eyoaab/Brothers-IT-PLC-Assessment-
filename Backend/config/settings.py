@@ -231,6 +231,9 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Ticketing Platform <no-rep
 # How long an unpaid online booking holds its tickets before they are released.
 BOOKING_HOLD_MINUTES = env_int("BOOKING_HOLD_MINUTES", 15)
 
+# Times are stored in UTC; tickets and emails print them in the events' local time.
+EVENT_TIME_ZONE = os.getenv("EVENT_TIME_ZONE", "Africa/Addis_Ababa")
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

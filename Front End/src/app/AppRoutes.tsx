@@ -2,8 +2,9 @@ import { Suspense, type ReactNode } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import type { Role } from '@/api'
 import { RequireAuth } from '@/auth/RequireAuth'
+import { SCREEN_ROLES } from '@/auth/access'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { PublicLayout } from '@/components/layout/PublicLayout'
+import { AuthLayout, PublicLayout } from '@/components/layout/PublicLayout'
 import { PageLoader } from '@/components/ui/States'
 import { lazyNamed } from './lazy'
 import { NotFoundPage } from './NotFoundPage'
@@ -39,7 +40,7 @@ const ScanPage = lazyNamed(() => import('@/features/scanner/ScanPage'), 'ScanPag
 const CheckInsPage = lazyNamed(() => import('@/features/scanner/CheckInsPage'), 'CheckInsPage')
 
 /** Route guard + lazy-loading boundary for one screen. */
-function Screen({ roles, approved, children }: { roles?: Role[]; approved?: boolean; children: ReactNode }) {
+function Screen({ roles, approved, children }: { roles: readonly Role[]; approved?: boolean; children: ReactNode }) {
   const content = approved ? <ApprovalGate>{children}</ApprovalGate> : children
   return (
     <RequireAuth roles={roles}>
@@ -48,7 +49,6 @@ function Screen({ roles, approved, children }: { roles?: Role[]; approved?: bool
   )
 }
 
-const MANAGERS: Role[] = ['organizer', 'admin']
 
 export function AppRoutes() {
   return (
@@ -56,6 +56,8 @@ export function AppRoutes() {
       <Route element={<PublicLayout />}>
         <Route index element={<EventsPage />} />
         <Route path="events/:id" element={<EventDetailPage />} />
+      </Route>
+      <Route element={<AuthLayout />}>
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="register/organizer" element={<OrganizerRegisterPage />} />
@@ -69,39 +71,39 @@ export function AppRoutes() {
           </RequireAuth>
         }
       >
-        <Route index element={<Screen><DashboardPage /></Screen>} />
-        <Route path="profile" element={<Screen><ProfilePage /></Screen>} />
+        <Route index element={<Screen roles={SCREEN_ROLES['/app']}><DashboardPage /></Screen>} />
+        <Route path="profile" element={<Screen roles={SCREEN_ROLES['/app/profile']}><ProfilePage /></Screen>} />
 
         {/* Attendee */}
-        <Route path="bookings" element={<Screen roles={['attendee']}><MyBookingsPage /></Screen>} />
-        <Route path="bookings/:id" element={<Screen roles={['attendee', 'organizer', 'admin', 'pos']}><BookingDetailPage /></Screen>} />
-        <Route path="tickets" element={<Screen roles={['attendee']}><TicketsPage /></Screen>} />
-        <Route path="tickets/:id" element={<Screen><TicketDetailPage /></Screen>} />
+        <Route path="bookings" element={<Screen roles={SCREEN_ROLES['/app/bookings']}><MyBookingsPage /></Screen>} />
+        <Route path="bookings/:id" element={<Screen roles={SCREEN_ROLES['/app/bookings/:id']}><BookingDetailPage /></Screen>} />
+        <Route path="tickets" element={<Screen roles={SCREEN_ROLES['/app/tickets']}><TicketsPage /></Screen>} />
+        <Route path="tickets/:id" element={<Screen roles={SCREEN_ROLES['/app/tickets/:id']}><TicketDetailPage /></Screen>} />
 
         {/* Organizer and admin */}
-        <Route path="events" element={<Screen roles={MANAGERS} approved><ManageEventsPage /></Screen>} />
-        <Route path="events/new" element={<Screen roles={['organizer']} approved><EventFormPage /></Screen>} />
-        <Route path="events/:id" element={<Screen roles={MANAGERS} approved><ManageEventPage /></Screen>} />
-        <Route path="events/:id/edit" element={<Screen roles={['organizer']} approved><EventFormPage /></Screen>} />
-        <Route path="sales" element={<Screen roles={MANAGERS} approved><SalesPage /></Screen>} />
-        <Route path="staff" element={<Screen roles={['organizer']} approved><StaffPage /></Screen>} />
-        <Route path="finance" element={<Screen roles={['organizer']} approved><OrganizerFinancePage /></Screen>} />
-        <Route path="payouts" element={<Screen roles={['organizer']} approved><PayoutsPage /></Screen>} />
+        <Route path="events" element={<Screen roles={SCREEN_ROLES['/app/events']} approved><ManageEventsPage /></Screen>} />
+        <Route path="events/new" element={<Screen roles={SCREEN_ROLES['/app/events/new']} approved><EventFormPage /></Screen>} />
+        <Route path="events/:id" element={<Screen roles={SCREEN_ROLES['/app/events/:id']} approved><ManageEventPage /></Screen>} />
+        <Route path="events/:id/edit" element={<Screen roles={SCREEN_ROLES['/app/events/:id/edit']} approved><EventFormPage /></Screen>} />
+        <Route path="sales" element={<Screen roles={SCREEN_ROLES['/app/sales']} approved><SalesPage /></Screen>} />
+        <Route path="staff" element={<Screen roles={SCREEN_ROLES['/app/staff']} approved><StaffPage /></Screen>} />
+        <Route path="finance" element={<Screen roles={SCREEN_ROLES['/app/finance']} approved><OrganizerFinancePage /></Screen>} />
+        <Route path="payouts" element={<Screen roles={SCREEN_ROLES['/app/payouts']} approved><PayoutsPage /></Screen>} />
 
         {/* Administrator */}
-        <Route path="admin/organizers" element={<Screen roles={['admin']}><OrganizersPage /></Screen>} />
-        <Route path="admin/users" element={<Screen roles={['admin']}><UsersPage /></Screen>} />
-        <Route path="admin/payouts" element={<Screen roles={['admin']}><AdminPayoutsPage /></Screen>} />
-        <Route path="admin/finance" element={<Screen roles={['admin']}><AdminFinancePage /></Screen>} />
-        <Route path="admin/settings" element={<Screen roles={['admin']}><SettingsPage /></Screen>} />
+        <Route path="admin/organizers" element={<Screen roles={SCREEN_ROLES['/app/admin/organizers']}><OrganizersPage /></Screen>} />
+        <Route path="admin/users" element={<Screen roles={SCREEN_ROLES['/app/admin/users']}><UsersPage /></Screen>} />
+        <Route path="admin/payouts" element={<Screen roles={SCREEN_ROLES['/app/admin/payouts']}><AdminPayoutsPage /></Screen>} />
+        <Route path="admin/finance" element={<Screen roles={SCREEN_ROLES['/app/admin/finance']}><AdminFinancePage /></Screen>} />
+        <Route path="admin/settings" element={<Screen roles={SCREEN_ROLES['/app/admin/settings']}><SettingsPage /></Screen>} />
 
         {/* Point of sale */}
-        <Route path="pos/sell" element={<Screen roles={['pos']}><PosSellPage /></Screen>} />
-        <Route path="pos/sales" element={<Screen roles={['pos']}><PosSalesPage /></Screen>} />
+        <Route path="pos/sell" element={<Screen roles={SCREEN_ROLES['/app/pos/sell']}><PosSellPage /></Screen>} />
+        <Route path="pos/sales" element={<Screen roles={SCREEN_ROLES['/app/pos/sales']}><PosSalesPage /></Screen>} />
 
         {/* Scanner */}
-        <Route path="scan" element={<Screen roles={['scanner']}><ScanPage /></Screen>} />
-        <Route path="check-ins" element={<Screen roles={['scanner', 'organizer', 'admin']}><CheckInsPage /></Screen>} />
+        <Route path="scan" element={<Screen roles={SCREEN_ROLES['/app/scan']}><ScanPage /></Screen>} />
+        <Route path="check-ins" element={<Screen roles={SCREEN_ROLES['/app/check-ins']}><CheckInsPage /></Screen>} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

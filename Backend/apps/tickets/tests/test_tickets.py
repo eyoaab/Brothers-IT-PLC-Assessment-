@@ -86,6 +86,31 @@ class TicketGenerationTests(ApiTestCase):
         self.assertIn(ticket.ticket_number, single["Content-Disposition"])
         self.assertEqual(len(re.findall(rb"/Type /Page\b(?!s)", booking.content)), 3)  # one page per ticket
 
+    def test_ticket_pdf_renders_every_status_and_long_text(self):
+        from apps.tickets.documents import render_tickets_pdf
+        from apps.tickets.models import TicketStatus
+
+        self.event.title = "A Very Long Event Title " * 6
+        self.event.venue = "An Extremely Long Venue Name, Somewhere Far Away " * 3
+        self.event.save(update_fields=["title", "venue"])
+        tickets = list(self.booking.tickets.select_related("booking__event__organizer", "booking_item__ticket_type"))
+        for ticket, status in zip(tickets, (TicketStatus.VALID, TicketStatus.USED, TicketStatus.CANCELLED), strict=False):
+            ticket.status = status
+
+        pdf = render_tickets_pdf(tickets)
+
+        self.assertTrue(pdf.startswith(b"%PDF"))
+        self.assertEqual(len(re.findall(rb"/Type /Page\b(?!s)", pdf)), len(tickets))
+
+    def test_printed_times_use_the_event_time_zone(self):
+        from datetime import UTC, datetime
+
+        from apps.core.timezones import event_local
+
+        with self.settings(EVENT_TIME_ZONE="Africa/Addis_Ababa"):
+            local = event_local(datetime(2026, 12, 19, 18, 54, tzinfo=UTC))
+        self.assertEqual((local.hour, local.minute, local.tzname()), (21, 54, "EAT"))
+
     def test_ticket_pdfs_are_private_and_need_a_paid_booking(self):
         from apps.bookings.services import create_online_booking
         from apps.core.testing import line

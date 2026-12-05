@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { errorMessage } from '@/api'
+import { landingPath } from '@/auth/access'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Field'
@@ -28,17 +29,17 @@ export function LoginPage() {
   const { login, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/app'
+  const from = (location.state as { from?: string } | null)?.from
   const [error, setError] = useState<string | null>(null)
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
 
-  if (user) return <Navigate to={from} replace />
+  if (user) return <Navigate to={landingPath(user.role, from)} replace />
 
   const onSubmit = form.handleSubmit(async ({ email, password }) => {
     setError(null)
     try {
-      await login(email, password)
-      navigate(from, { replace: true })
+      const signedIn = await login(email, password)
+      navigate(landingPath(signedIn.role, from), { replace: true })
     } catch (err) {
       setError(errorMessage(err))
     }

@@ -1,6 +1,6 @@
-from django.utils import timezone
 
 from apps.core.notifications import send_notification
+from apps.core.timezones import event_local
 
 from .models import Booking
 
@@ -11,7 +11,7 @@ def _recipient(booking: Booking) -> str:
 
 def _event_lines(booking: Booking) -> str:
     event = booking.event
-    start = timezone.localtime(event.start_at).strftime("%A %d %B %Y, %H:%M %Z")
+    start = event_local(event.start_at).strftime("%A %d %B %Y, %H:%M %Z")
     return f"{event.title}\n{event.venue}\n{start}"
 
 

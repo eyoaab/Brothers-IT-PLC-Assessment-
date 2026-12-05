@@ -89,6 +89,7 @@ All settings come from the environment. See [`.env.example`](.env.example).
 | `JWT_ACCESS_MINUTES` / `JWT_REFRESH_DAYS` | `30` / `7` | Token lifetimes |
 | `AUTH_THROTTLE_RATE` | `20/min` | Login and registration rate limit |
 | `BOOKING_HOLD_MINUTES` | `15` | How long an unpaid booking holds its tickets |
+| `EVENT_TIME_ZONE` | `Africa/Addis_Ababa` | Time zone printed on tickets and emails |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | console backend | SMTP settings for notifications |
 
 ---
@@ -465,7 +466,7 @@ Interactive docs: **<http://localhost:8000/api/docs/>**.
 
 ## 7. Tests
 
-167 tests, run against **PostgreSQL**. The concurrency tests start real threads,
+169 tests, run against **PostgreSQL**. The concurrency tests start real threads,
 each with its own database connection.
 
 | Brief §6 requirement | Test file (`apps/…`) |

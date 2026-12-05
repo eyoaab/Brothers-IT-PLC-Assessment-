@@ -9,7 +9,7 @@ import { useAuth } from './useAuth'
  * Route guard for convenience only: it hides screens a role cannot use. Every
  * request is still authorized by the backend.
  */
-export function RequireAuth({ roles, children }: { roles?: Role[]; children: ReactNode }) {
+export function RequireAuth({ roles, children }: { roles?: readonly Role[]; children: ReactNode }) {
   const { status, user } = useAuth()
   const location = useLocation()
 
