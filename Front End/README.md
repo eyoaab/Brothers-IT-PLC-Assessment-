@@ -1,119 +1,115 @@
 # Front End
 
-React + TypeScript single-page app for the Brothers IT PLC ticket sales and
-event booking platform. It talks only to the Django API in `../Backend`.
+React + TypeScript single-page app for the ticketing platform. It only talks to
+the Django API in [`../Backend`](../Backend/README.md).
 
-## Stack
+**Stack:** React 19 · TypeScript (strict, no `any`) · Vite · Tailwind CSS v4 ·
+TanStack Query · React Router · React Hook Form + Zod · Vitest + React Testing Library
 
-- React 19 and TypeScript (strict, `noUncheckedIndexedAccess`, no `any`), built with Vite
-- Tailwind CSS v4 with a small semantic design system (below), light and dark themes, responsive from 360 px phones up
-- React Router (lazy-loaded screen per route)
-- TanStack Query for server state (loading, error and retry states on every screen)
-- React Hook Form + Zod for forms; server validation errors are mapped onto fields
-- Vitest + React Testing Library
+---
 
-## Design system
+## Running
 
-All styling goes through semantic tokens defined once in `src/index.css`;
-components never use raw palette colours, so both themes stay in sync.
+The usual way is the full stack from the repository root:
 
-| Token | Use |
-|---|---|
-| `canvas`, `surface`, `surface-2`, `muted` | page, panels, subtle fills, hover/active fills |
-| `ink`, `dim` | primary and secondary text |
-| `line`, `line-strong` | hairline borders and dividers, input borders |
-| `accent` (+ `-hover`, `-fg`, `-soft`) | primary actions, active navigation, key figures |
-| `success`, `warning`, `danger`, `info` (+ `-soft`) | status dots, alerts, validation |
+```sh
+docker compose up --build        # then open http://localhost:5173
+```
 
-- Warm neutrals with a single ember accent; light by default, dark via the
-  header toggle (remembered, follows the OS setting until chosen).
-- Inter at 400/500/600. Type scale: 12 px meta, 13 px UI text (`text-sm`),
-  15 px reading text (`text-base`); headings use tight tracking.
-- `.eyebrow` for uppercase section kickers, stat labels and table headers;
-  `.link` for inline text links.
-- 4 px radius on controls, 6 px on panels, hairline borders, no shadows.
-  Status is a coloured dot beside plain text.
-- Building blocks live in `src/components/ui` (Button, Field, Card, Table,
-  StatGrid, Badge, Tabs, Dialog, PageHeader, states); pages compose them
-  rather than adding one-off styles.
+Demo accounts and data are described in the
+[root README](../README.md#test-accounts). The sign-in page has one-click demo
+buttons for each role.
 
-## Run
-
-With the whole stack, from the repository root: `docker compose up --build`,
-then open <http://localhost:5173>. Load demo data with
-`docker compose exec backend python manage.py seed_demo_data`; every demo
-account uses the password `Demo@12345`, and the login page has one-click demo
-buttons.
-
-Locally (Node.js 22.12+), with the API running on port 8000:
+To run it without Docker (Node.js 22.12+, with the API on port 8000):
 
 ```sh
 npm install
 npm run dev
 ```
 
-`VITE_API_BASE_URL` sets the API root (default `http://localhost:8000/api`).
+`VITE_API_BASE_URL` sets the API address (default `http://localhost:8000/api`).
 
 ## Screens by role
 
-| Role | Screens |
+| Role | What they can do |
 |---|---|
-| Visitor | Event listing (search, category, date range, pagination), event detail with ticket selection, sign in, register (attendee or organizer) |
-| Attendee | Dashboard, checkout with hold countdown and simulated payment, bookings, e-tickets with QR code and PDF download |
-| Organizer | Dashboard, events (create/edit with image, ticket types, publish, cancel with automatic refunds), sales with CSV export and refunds, POS and scanner staff accounts, financial report (balance, ledger, CSV), payout accounts and payout requests |
-| Point of sale | Sell tickets for assigned events (cash), receipt with tickets, sales history |
-| Scanner | Scan by camera (where the browser supports `BarcodeDetector`) or typed code, clear admit/refuse result, check-in history |
-| Admin | Platform dashboard, organizer approval, users, payout review, platform finance, platform settings |
+| Visitor | Browse events (search, category, dates), open event details, sign in, register as attendee or organizer |
+| Attendee | Book tickets, pay (simulated) within the hold countdown, see bookings and payments, open e-tickets with QR code, download PDF |
+| Organizer | Dashboard. Create, edit, publish and cancel events. Ticket types. Sales with refunds and CSV. POS and scanner accounts. Balance and ledger. Payout accounts and requests |
+| Point of sale | Sell tickets for assigned events for cash, get a receipt with the new e-tickets, see own sales |
+| Scanner | Scan with the camera or type a code; see a clear *admit* or *refuse* result and the check-in history |
+| Admin | Platform dashboard, organizer approval, users, payout review, platform finance, fee settings |
+
+Every screen handles loading, empty, error and success states. All lists are
+paginated, and their page and filters live in the URL, so reload and the back
+button work.
+
+## The server is the source of truth
+
+- **Prices:** a booking sends only ticket type ids and quantities. The total
+  shown before checkout is labelled an estimate; after that the server's total
+  is shown.
+- **Availability, payment status, balances and ticket validity:** these always
+  come from the API. Each screen refetches after a change.
+- **Refusals:** every refusal from the API (sold out, hold expired, already
+  checked in, insufficient balance, …) is shown with the server's message.
+- **Money:** amounts arrive as decimal strings and are formatted without
+  floating-point arithmetic.
+- **Permissions:** route guards only hide screens a role can't use. The
+  backend enforces every permission.
 
 ## Structure
 
 ```
 src/
-  api/          typed client: token refresh, error envelope, downloads, endpoints per domain
-    schema.d.ts generated from Backend/docs/openapi.yaml (npm run generate:api)
-  auth/         session provider, role guard, per-role navigation
-  components/   ui/ (reusable building blocks) and layout/
-  features/     one folder per domain: events, orders, bookings, tickets, pos,
-                scanner, organizer, finance, admin, dashboard, profile
-  hooks/ lib/   URL-synced list params, debouncing, money/date formatting
-  app/          routes, providers, query client
-  test/         fetch mock, fixtures, renderApp helper
+  api/         typed API client (token refresh, error handling, downloads), one file per domain
+               schema.d.ts is generated from Backend/docs/openapi.yaml
+  auth/        session, role guards, navigation per role
+  components/  ui/ shared building blocks · layout/ app and public shells
+  features/    one folder per area: events, bookings, tickets, pos, scanner,
+               organizer, finance, admin, dashboard, profile
+  hooks/ lib/  URL-synced list state, formatting of money and dates
+  app/         routes and providers
+  test/        API mock, fixtures, render helper
 ```
 
-## The server is the source of truth
+**Sessions:** the access token is kept in memory and the refresh token in
+`localStorage`. When a request gets a 401, the app refreshes the token once
+and retries; if the refresh fails, the user is signed out.
 
-The UI never decides prices, availability, payment status, balances or ticket
-validity. Bookings send only ticket type ids and quantities; totals shown
-before checkout are labelled as estimates (computed in integer cents) and the
-server's figure is shown afterwards. Money arrives as decimal strings and is
-formatted without floating point. Every refusal from the API (sold out, hold
-expired, already checked in, insufficient balance …) is shown with the
-server's message.
+**Design:** all colours are semantic tokens defined in `src/index.css`
+(`canvas`, `surface`, `ink`, `dim`, `line`, `accent`, `success`, `warning`,
+`danger`). That keeps the light and dark themes in sync. Pages are built from
+the shared components in `src/components/ui`.
 
-Tokens: the access token lives in memory, the refresh token in
-`localStorage`. A 401 triggers one shared refresh (refresh tokens rotate) and
-a retry; a failed refresh signs the user out.
-
-## Checks
+## Tests
 
 ```sh
+npm run test -- --run     # or: docker compose exec frontend npm run test -- --run
 npm run typecheck
 npm run lint
-npm run test -- --run      # or: docker compose exec frontend npm run test -- --run
 npm run build
-npm run generate:api       # after backend API changes
 ```
 
-The tests cover event browsing and filters, ticket selection limits, booking
-creation (no prices sent), payment success and failure, POS sales, scanner
-results (valid, already used, not found, wrong event, cancelled), payout
-submission and refusal, auth and role guards, and API error handling
-(error envelope, network failure, token refresh).
+44 tests. The API is mocked at the `fetch` level, so they exercise the real
+client code.
+
+| Brief §6 requirement | Test file |
+|---|---|
+| Event browsing and ticket selection | `features/events/events.test.tsx` |
+| Online booking and payment | `features/bookings/checkout.test.tsx` |
+| Point-of-sale sales | `features/pos/pos.test.tsx` |
+| Ticket validation results | `features/scanner/scanner.test.tsx` (valid, used, not found, wrong event, cancelled) |
+| Payout request submission | `features/finance/payouts.test.tsx` |
+| API error handling | `api/client.test.ts` (error format, network failure, token refresh) |
+| Also covered | Sign-in and role guards, pagination, money formatting, theme |
+
+After a backend API change, run `npm run generate:api` to regenerate the types.
 
 ## Known limitations
 
 - Payments are simulated by the backend; there is no real payment provider.
-- Camera scanning needs `BarcodeDetector` (Chrome, Edge, Android); other
-  browsers fall back to typing or pasting the ticket code.
-- The refresh token in `localStorage` is a pragmatic choice for this
-  assessment; an httpOnly cookie would be stronger in production.
+- Camera scanning needs `BarcodeDetector` (Chrome, Edge, Android). Other
+  browsers fall back to typing or pasting the code.
+- The refresh token is kept in `localStorage` for simplicity. In production an
+  httpOnly cookie would be safer.
