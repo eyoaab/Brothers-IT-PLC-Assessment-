@@ -43,6 +43,22 @@ describe('Authentication', () => {
     expect(api.callsTo('GET admin/users/')).toHaveLength(0)
   })
 
+  it('shows and hides the password with the toggle at the end of the field', async () => {
+    const user = userEvent.setup()
+    renderApp('/login', { api: mockApi() })
+
+    const password = await screen.findByLabelText('Password')
+    await user.type(password, 'Demo@12345')
+    expect(password).toHaveAttribute('type', 'password')
+
+    await user.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(password).toHaveAttribute('type', 'text')
+    expect(password).toHaveValue('Demo@12345')
+
+    await user.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(password).toHaveAttribute('type', 'password')
+  })
+
   it('shows the API message for wrong credentials', async () => {
     const api = mockApi()
     api.on('POST auth/login/', api.error(401, 'authentication_failed', 'No active account found with the given credentials'))

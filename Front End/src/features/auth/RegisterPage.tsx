@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { authApi } from '@/api'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/Button'
-import { TextAreaField, TextField } from '@/components/ui/Field'
+import { PasswordField, TextAreaField, TextField } from '@/components/ui/Field'
 import { Alert } from '@/components/ui/States'
 import { applyServerErrors } from '@/lib/forms'
 import { AuthCard } from './AuthCard'
@@ -77,7 +77,7 @@ function RegisterForm({ organizer }: { organizer: boolean }) {
       </div>
       <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...form.register('email')} />
       <TextField label="Phone number" type="tel" autoComplete="tel" hint="Optional" error={errors.phone_number?.message} {...form.register('phone_number')} />
-      <TextField label="Password" type="password" autoComplete="new-password" hint="At least 8 characters; avoid common passwords." error={errors.password?.message} {...form.register('password')} />
+      <PasswordField label="Password" autoComplete="new-password" hint="At least 8 characters; avoid common passwords." error={errors.password?.message} {...form.register('password')} />
       <Button type="submit" block loading={form.formState.isSubmitting}>
         {organizer ? 'Apply as organizer' : 'Create account'}
       </Button>

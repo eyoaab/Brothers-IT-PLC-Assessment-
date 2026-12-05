@@ -1,5 +1,6 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { Icon } from './Icon'
 
 const control =
   'block w-full rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-dim/70 ' +
@@ -60,6 +61,40 @@ export function TextField({ label, error, hint, wrapperClassName, className, ...
           data-empty={emptyDate(input)}
           {...input}
         />
+      )}
+    </Field>
+  )
+}
+
+/** Password input with a show / hide toggle at the end of the field. */
+export function PasswordField({ label, error, hint, wrapperClassName, className, ...input }: Omit<ComponentProps<'input'>, 'type'> & Labelled) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <Field label={label} error={error} hint={hint} className={wrapperClassName}>
+      {({ id, invalid, describedBy }) => (
+        <div className="relative">
+          <input
+            id={id}
+            type={visible ? 'text' : 'password'}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            autoCapitalize="off"
+            spellCheck={false}
+            className={controlClass(invalid, cn('h-9 pr-10', className))}
+            {...input}
+          />
+          <button
+            type="button"
+            onClick={() => setVisible((value) => !value)}
+            aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+            aria-pressed={visible}
+            title={visible ? 'Hide password' : 'Show password'}
+            disabled={input.disabled}
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-dim transition-colors hover:text-ink focus-visible:outline-offset-[-2px] disabled:opacity-50"
+          >
+            <Icon name={visible ? 'eye-off' : 'eye'} className="size-4" />
+          </button>
+        </div>
       )}
     </Field>
   )

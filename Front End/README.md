@@ -17,8 +17,7 @@ docker compose up --build        # then open http://localhost:5173
 ```
 
 Demo accounts and data are described in the
-[root README](../README.md#test-accounts). The sign-in page has one-click demo
-buttons for each role.
+[root README](../README.md#test-accounts).
 
 To run it without Docker (Node.js 22.12+, with the API on port 8000):
 
@@ -116,7 +115,7 @@ npm run lint
 npm run build
 ```
 
-60 tests. The API is mocked at the `fetch` level, so they exercise the real
+61 tests. The API is mocked at the `fetch` level, so they exercise the real
 client code.
 
 | Brief §6 requirement | Test file |

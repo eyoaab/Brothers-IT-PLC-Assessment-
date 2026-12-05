@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
-import { Checkbox, TextField } from '@/components/ui/Field'
+import { Checkbox, PasswordField, TextField } from '@/components/ui/Field'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
@@ -185,9 +185,8 @@ function StaffDialog({ kind, account, onClose }: { kind: StaffKind; account?: St
         <TextField label="Display name" placeholder={kind === 'pos' ? 'Main box office' : 'Gate A'} error={errors.display_name?.message} {...form.register('display_name')} />
         {kind === 'pos' && <TextField label="Location" hint="Optional" error={errors.location?.message} {...form.register('location')} />}
         <TextField label="Sign-in email" type="email" autoComplete="off" error={errors.email?.message} {...form.register('email')} />
-        <TextField
+        <PasswordField
           label={account ? 'New password' : 'Password'}
-          type="password"
           autoComplete="new-password"
           hint={account ? 'Leave empty to keep the current password. Changing it signs the account out everywhere.' : undefined}
           error={errors.password?.message}

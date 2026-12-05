@@ -41,8 +41,7 @@ docker compose exec backend python manage.py seed_demo_data
 
 ## Test accounts
 
-Every demo account uses the password **`Demo@12345`**. The sign-in page also
-has one-click buttons for each role.
+Every demo account uses the password **`Demo@12345`**.
 
 The demo data holds **31 events** (26 on sale, plus drafts and a cancelled one)
 from 5 organizers, about **150 bookings** and **400 tickets**. That covers online
@@ -101,7 +100,7 @@ docker compose exec backend python manage.py seed_demo_data
 
 ```sh
 docker compose exec -e DJANGO_LOG_LEVEL=ERROR backend python manage.py test   # 169 tests
-docker compose exec frontend npm run test -- --run                            # 60 tests
+docker compose exec frontend npm run test -- --run                            # 61 tests
 ```
 
 The backend tests run against **PostgreSQL**. The concurrency tests use real

@@ -9,7 +9,7 @@ import { useAuth, useCurrentUser } from '@/auth/useAuth'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
-import { TextAreaField, TextField } from '@/components/ui/Field'
+import { PasswordField, TextAreaField, TextField } from '@/components/ui/Field'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { QueryView } from '@/components/ui/QueryView'
 import { Alert } from '@/components/ui/States'
@@ -170,10 +170,10 @@ function ChangePassword() {
           noValidate
         >
           {banner.length > 0 && <Alert tone="error">{banner.join(' ')}</Alert>}
-          <TextField label="Current password" type="password" autoComplete="current-password" error={errors.current_password?.message} {...form.register('current_password')} />
+          <PasswordField label="Current password" autoComplete="current-password" error={errors.current_password?.message} {...form.register('current_password')} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="New password" type="password" autoComplete="new-password" error={errors.new_password?.message} {...form.register('new_password')} />
-            <TextField label="Confirm new password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...form.register('confirm')} />
+            <PasswordField label="New password" autoComplete="new-password" error={errors.new_password?.message} {...form.register('new_password')} />
+            <PasswordField label="Confirm new password" autoComplete="new-password" error={errors.confirm?.message} {...form.register('confirm')} />
           </div>
           <div className="flex justify-end">
             <Button type="submit" loading={change.isPending}>

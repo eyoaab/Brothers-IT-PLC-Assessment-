@@ -7,7 +7,7 @@ import { errorMessage } from '@/api'
 import { landingPath } from '@/auth/access'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/Button'
-import { TextField } from '@/components/ui/Field'
+import { PasswordField, TextField } from '@/components/ui/Field'
 import { Alert } from '@/components/ui/States'
 import { AuthCard } from './AuthCard'
 
@@ -16,14 +16,6 @@ const schema = z.object({
   password: z.string().min(1, 'Enter your password.'),
 })
 type Values = z.infer<typeof schema>
-
-const DEMO_ACCOUNTS = [
-  ['Attendee', 'attendee@demo.test'],
-  ['Organizer', 'organizer@demo.test'],
-  ['Admin', 'admin@demo.test'],
-  ['Point of sale', 'pos@demo.test'],
-  ['Scanner', 'scanner@demo.test'],
-] as const
 
 export function LoginPage() {
   const { login, user } = useAuth()
@@ -60,30 +52,11 @@ export function LoginPage() {
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {error && <Alert tone="error">{error}</Alert>}
         <TextField label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register('email')} />
-        <TextField label="Password" type="password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register('password')} />
+        <PasswordField label="Password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register('password')} />
         <Button type="submit" block loading={form.formState.isSubmitting}>
           Sign in
         </Button>
       </form>
-      <details className="mt-7 border-t border-line pt-5 text-sm text-dim">
-        <summary className="cursor-pointer font-medium text-ink">Demo accounts</summary>
-        <p className="mt-2 text-xs">Password for all: <code className="font-mono">Demo@12345</code></p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {DEMO_ACCOUNTS.map(([label, email]) => (
-            <button
-              key={email}
-              type="button"
-              className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs text-ink transition-colors hover:border-line-strong"
-              onClick={() => {
-                form.setValue('email', email)
-                form.setValue('password', 'Demo@12345')
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </details>
     </AuthCard>
   )
 }
