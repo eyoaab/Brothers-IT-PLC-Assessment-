@@ -7,6 +7,10 @@ accounts validate at the gate. An administrator approves organizers and payouts.
 **Stack:** Django 5.2 + Django REST Framework · PostgreSQL 17 · React 19 +
 TypeScript + Tailwind CSS · Docker Compose
 
+**Live demo:** frontend <https://brotherstest.vercel.app> · API docs
+<https://brothers-it-plc-assessment.onrender.com/api/docs/> (free hosting: the
+first request after a quiet period can take up to a minute while the API wakes up).
+
 > You only need **Docker**. PostgreSQL, Django and Node.js all run in containers.
 > A hosted PostgreSQL such as [Neon](https://neon.tech) is optional (set
 > `DATABASE_URL`).
