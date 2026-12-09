@@ -27,9 +27,12 @@ def create_staff_account(
     password: str,
     display_name: str,
     events: Iterable[Event] = (),
+    is_active: bool = True,
     **extra,
 ) -> StaffAccount:
-    user = User.objects.create_user(email=email, password=password, role=_ROLE_FOR_MODEL[model])
+    user = User.objects.create_user(
+        email=email, password=password, role=_ROLE_FOR_MODEL[model], is_active=is_active
+    )
     account = model.objects.create(user=user, organizer=organizer, display_name=display_name, **extra)
     account.events.set(events)
     return account
